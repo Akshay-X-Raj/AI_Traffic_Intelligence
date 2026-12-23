@@ -1,0 +1,325 @@
+dataset,model,file,horizon,actual_onsets,caught,predicted_onsets,correct_predicted
+metr_la,HA,ha,15min,8590,2201,19049,9597
+metr_la,HA,ha,30min,8590,2201,22144,13811
+metr_la,HA,ha,60min,8590,2201,30207,22808
+metr_la,"ARIMA(6,1,2)",arima612,15min,8590,773,2836,1997
+metr_la,"ARIMA(6,1,2)",arima612,30min,8590,1358,2733,1701
+metr_la,"ARIMA(6,1,2)",arima612,60min,8590,1252,2783,1519
+metr_la,Persistence,persistence,15min,8590,1064,0,0
+metr_la,Persistence,persistence,30min,8590,2249,0,0
+metr_la,Persistence,persistence,60min,8590,2192,0,0
+metr_la,Ridge (12 lags + HA),ridge,15min,8590,838,4678,3726
+metr_la,Ridge (12 lags + HA),ridge,30min,8590,1407,8504,6792
+metr_la,Ridge (12 lags + HA),ridge,60min,8590,1700,20258,16824
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s0,15min,8590,1119,4932,3858
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s0,30min,8590,1711,6041,4605
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s0,60min,8590,1544,7173,5353
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s1,15min,8590,1101,5114,4035
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s1,30min,8590,1689,6012,4597
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s1,60min,8590,1527,7536,5637
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s2,15min,8590,1128,5059,3971
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s2,30min,8590,1722,5988,4568
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s2,60min,8590,1513,7309,5469
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s3,15min,8590,1114,5230,4082
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s3,30min,8590,1723,6289,4762
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s3,60min,8590,1525,7635,5655
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s4,15min,8590,1108,5128,4021
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s4,30min,8590,1693,5961,4591
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s4,60min,8590,1520,7154,5392
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s5,15min,8590,1113,5014,3956
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s5,30min,8590,1754,6215,4738
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s5,60min,8590,1503,7417,5549
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s6,15min,8590,1107,5079,4031
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s6,30min,8590,1734,6386,4891
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s6,60min,8590,1518,7398,5557
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s7,15min,8590,1099,4891,3869
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s7,30min,8590,1740,6092,4663
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s7,60min,8590,1516,7605,5656
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s8,15min,8590,1119,5073,4012
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s8,30min,8590,1706,6031,4593
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s8,60min,8590,1533,7357,5506
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s9,15min,8590,1138,5217,4108
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s9,30min,8590,1736,5984,4569
+metr_la,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s9,60min,8590,1536,7670,5692
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s0,15min,8590,1094,4710,3722
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s0,30min,8590,1671,5659,4336
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s0,60min,8590,1486,6266,4681
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s1,15min,8590,1077,4780,3771
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s1,30min,8590,1647,5759,4363
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s1,60min,8590,1484,6255,4692
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s2,15min,8590,1061,4570,3606
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s2,30min,8590,1641,5426,4122
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s2,60min,8590,1465,5641,4243
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s3,15min,8590,1105,5008,3909
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s3,30min,8590,1686,5689,4306
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s3,60min,8590,1461,6131,4589
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s4,15min,8590,1069,4644,3663
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s4,30min,8590,1655,5495,4209
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s4,60min,8590,1485,6624,4973
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s5,15min,8590,1050,4661,3694
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s5,30min,8590,1663,5554,4230
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s5,60min,8590,1458,6181,4683
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s6,15min,8590,1043,4532,3563
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s6,30min,8590,1636,5337,4060
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s6,60min,8590,1461,5889,4416
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s7,15min,8590,1066,4547,3564
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s7,30min,8590,1679,5687,4301
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s7,60min,8590,1485,6416,4804
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s8,15min,8590,1055,4474,3542
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s8,30min,8590,1665,5402,4104
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s8,60min,8590,1465,6134,4666
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s9,15min,8590,1079,4694,3703
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s9,30min,8590,1694,5578,4234
+metr_la,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s9,60min,8590,1514,6058,4579
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s0,15min,8590,2136,11851,9772
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s0,30min,8590,2355,17404,14184
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s0,60min,8590,2276,28110,23172
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s1,15min,8590,2387,12959,10503
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s1,30min,8590,2607,20077,15821
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s1,60min,8590,2448,30981,24654
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s2,15min,8590,1956,10623,8860
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s2,30min,8590,2289,16768,13750
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s2,60min,8590,2211,27349,22403
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s3,15min,8590,1962,10973,9111
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s3,30min,8590,2259,16836,13755
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s3,60min,8590,2077,26482,21951
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s4,15min,8590,2068,11648,9643
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s4,30min,8590,2477,18684,14983
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s4,60min,8590,2417,30878,24616
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s5,15min,8590,2227,12115,9972
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s5,30min,8590,2433,18234,14713
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s5,60min,8590,2393,29679,24124
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s6,15min,8590,2241,12009,9829
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s6,30min,8590,2498,19161,15129
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s6,60min,8590,2445,31040,24685
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s7,15min,8590,2085,11403,9451
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s7,30min,8590,2302,17258,14067
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s7,60min,8590,2233,27772,22786
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s8,15min,8590,2188,11814,9842
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s8,30min,8590,2475,18895,15212
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s8,60min,8590,2383,29846,24232
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s9,15min,8590,2265,12262,10100
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s9,30min,8590,2491,18931,15169
+metr_la,STGCN,stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_s9,60min,8590,2457,30171,24549
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s0,15min,8590,1612,8527,6840
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s0,30min,8590,2127,13864,10817
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s0,60min,8590,1961,21022,16722
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s1,15min,8590,1643,8895,7198
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s1,30min,8590,2098,13623,10728
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s1,60min,8590,1963,21201,16916
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s2,15min,8590,1680,9694,7628
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s2,30min,8590,2178,14847,11364
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s2,60min,8590,2164,23873,18584
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s3,15min,8590,1616,8906,7142
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s3,30min,8590,2037,13613,10702
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s3,60min,8590,1992,21407,17070
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s4,15min,8590,1717,9698,7681
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s4,30min,8590,2193,14894,11481
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s4,60min,8590,2110,23297,18246
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s5,15min,8590,1806,9913,7784
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s5,30min,8590,2283,15336,11722
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s5,60min,8590,2108,22923,18016
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s6,15min,8590,1663,9488,7488
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s6,30min,8590,2154,14482,11204
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s6,60min,8590,2006,22146,17532
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s7,15min,8590,1726,9769,7755
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s7,30min,8590,2156,14966,11537
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s7,60min,8590,2011,22125,17508
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s8,15min,8590,1731,9845,7711
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s8,30min,8590,2103,14686,11242
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s8,60min,8590,2127,23603,18435
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s9,15min,8590,1578,8875,7129
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s9,30min,8590,2037,13553,10675
+metr_la,"LSTM (shared, wide grid)",lstm_lr0.002_batch32_dropout0.0_hidden128_emb16_s9,60min,8590,1952,21537,17229
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s0,15min,8590,1633,9143,7293
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s0,30min,8590,2188,15250,11732
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s0,60min,8590,2063,23385,18307
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s1,15min,8590,1490,7771,6272
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s1,30min,8590,2002,13465,10520
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s1,60min,8590,1901,20676,16482
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s2,15min,8590,1513,8010,6550
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s2,30min,8590,2006,12815,10204
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s2,60min,8590,1808,19029,15533
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s3,15min,8590,1584,8775,7021
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s3,30min,8590,2096,14348,11072
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s3,60min,8590,1941,21418,17060
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s4,15min,8590,1603,8784,7042
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s4,30min,8590,2086,13814,10793
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s4,60min,8590,1992,21122,16829
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s5,15min,8590,1615,8792,7067
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s5,30min,8590,2091,14116,10965
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s5,60min,8590,1978,21267,16935
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s6,15min,8590,1835,10455,8205
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s6,30min,8590,2324,16329,12296
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s6,60min,8590,2119,24076,18665
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s7,15min,8590,1725,9720,7651
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s7,30min,8590,2187,15437,11816
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s7,60min,8590,2102,24038,18746
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s8,15min,8590,1593,8883,7086
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s8,30min,8590,2119,14579,11127
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s8,60min,8590,2049,22656,17711
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s9,15min,8590,1732,9767,7577
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s9,30min,8590,2281,15740,11879
+metr_la,"GRU (shared, wide grid)",gru_lr0.002_batch32_dropout0.0_hidden128_emb16_s9,60min,8590,2193,24296,18909
+pems_bay,HA,ha,15min,9671,3137,30035,11792
+pems_bay,HA,ha,30min,9666,3137,37291,21144
+pems_bay,HA,ha,60min,9659,3137,54978,39563
+pems_bay,"ARIMA(6,1,2)",arima612,15min,9671,945,4504,3393
+pems_bay,"ARIMA(6,1,2)",arima612,30min,9666,1356,4788,3395
+pems_bay,"ARIMA(6,1,2)",arima612,60min,9659,1206,5078,3385
+pems_bay,Persistence,persistence,15min,9671,547,0,0
+pems_bay,Persistence,persistence,30min,9666,1411,0,0
+pems_bay,Persistence,persistence,60min,9659,1404,0,0
+pems_bay,Ridge (12 lags + HA),ridge,15min,9671,1266,6456,5163
+pems_bay,Ridge (12 lags + HA),ridge,30min,9666,1765,15639,11915
+pems_bay,Ridge (12 lags + HA),ridge,60min,9659,2458,42325,32637
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s0,15min,9671,1851,8548,6384
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s0,30min,9666,1753,11550,8227
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s0,60min,9659,1594,16818,11766
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s1,15min,9671,1745,8147,6131
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s1,30min,9666,1715,11153,8011
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s1,60min,9659,1574,16055,11334
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s2,15min,9671,1935,8755,6471
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s2,30min,9666,1762,11558,8183
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s2,60min,9659,1578,16074,11239
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s3,15min,9671,1870,8544,6366
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s3,30min,9666,1724,11309,8083
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s3,60min,9659,1610,16812,11778
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s4,15min,9671,1904,8636,6407
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s4,30min,9666,1722,11366,8077
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s4,60min,9659,1594,16315,11354
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s5,15min,9671,1829,8498,6347
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s5,30min,9666,1699,11084,7910
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s5,60min,9659,1565,15664,11029
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s6,15min,9671,1906,8788,6558
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s6,30min,9666,1776,11679,8293
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s6,60min,9659,1597,16495,11578
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s7,15min,9671,1856,8595,6412
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s7,30min,9666,1746,11585,8252
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s7,60min,9659,1612,17047,11818
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s8,15min,9671,1898,8780,6529
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s8,30min,9666,1722,11720,8322
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s8,60min,9659,1584,16443,11557
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s9,15min,9671,1808,8296,6188
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s9,30min,9666,1698,10948,7859
+pems_bay,LSTM (shared),lstm_lr0.001_batch32_dropout0.0_hidden64_s9,60min,9659,1569,16025,11294
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s0,15min,9671,1824,8466,6260
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s0,30min,9666,1710,11311,7957
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s0,60min,9659,1578,15615,10777
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s1,15min,9671,1744,8109,6047
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s1,30min,9666,1689,10813,7717
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s1,60min,9659,1530,15145,10617
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s2,15min,9671,1795,8298,6180
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s2,30min,9666,1722,11118,7896
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s2,60min,9659,1590,16130,11218
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s3,15min,9671,1798,8468,6332
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s3,30min,9666,1682,11060,7842
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s3,60min,9659,1546,15523,10921
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s4,15min,9671,1758,8240,6117
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s4,30min,9666,1686,10596,7523
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s4,60min,9659,1529,15297,10744
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s5,15min,9671,1769,8173,6109
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s5,30min,9666,1687,10914,7750
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s5,60min,9659,1551,15240,10656
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s6,15min,9671,1782,8319,6265
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s6,30min,9666,1703,10995,7821
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s6,60min,9659,1569,15700,10996
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s7,15min,9671,1755,8088,6050
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s7,30min,9666,1676,10727,7654
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s7,60min,9659,1559,15696,10902
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s8,15min,9671,1799,8453,6295
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s8,30min,9666,1699,11025,7811
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s8,60min,9659,1513,15094,10545
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s9,15min,9671,1849,8408,6283
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s9,30min,9666,1732,11471,8108
+pems_bay,GRU (shared),gru_lr0.001_batch32_dropout0.0_hidden64_s9,60min,9659,1568,16114,11202
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s0,15min,9671,3631,15522,11959
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s0,30min,9666,3591,30869,22939
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s0,60min,9659,3520,54835,42782
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s1,15min,9671,3492,14894,11501
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s1,30min,9666,3475,29817,22320
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s1,60min,9659,3512,54408,42470
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s2,15min,9671,3553,15400,11932
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s2,30min,9666,3466,29723,22261
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s2,60min,9659,3504,54895,42664
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s3,15min,9671,3483,14890,11540
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s3,30min,9666,3547,29704,22217
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s3,60min,9659,3447,53722,42042
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s4,15min,9671,3774,16249,12328
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s4,30min,9666,3735,31620,23458
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s4,60min,9659,3379,54050,42234
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s5,15min,9671,3479,14913,11598
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s5,30min,9666,3479,29624,22326
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s5,60min,9659,3388,53279,41843
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s6,15min,9671,3608,15332,11926
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s6,30min,9666,3524,29675,22350
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s6,60min,9659,3462,53759,42061
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s7,15min,9671,3526,15261,11829
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s7,30min,9666,3480,29556,22238
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s7,60min,9659,3440,53449,41973
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s8,15min,9671,3626,15627,12044
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s8,30min,9666,3621,31002,22979
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s8,60min,9659,3372,53416,41897
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s9,15min,9671,3554,15472,11873
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s9,30min,9666,3465,29999,22347
+pems_bay,STGCN,stgcn_lr0.001_batch32_dropout0.0_K3_kt3_gateglu_s9,60min,9659,3340,53261,41616
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s0,15min,9671,3142,14086,10510
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s0,30min,9666,3123,26756,19283
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s0,60min,9659,3212,48249,36260
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s1,15min,9671,3124,13712,10317
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s1,30min,9666,3113,26772,19119
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s1,60min,9659,3237,49812,36942
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s2,15min,9671,3046,13646,10330
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s2,30min,9666,3043,25703,18813
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s2,60min,9659,3208,47766,36121
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s3,15min,9671,3076,13423,10262
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s3,30min,9666,3034,25163,18543
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s3,60min,9659,3009,47295,35627
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s4,15min,9671,3098,13759,10358
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s4,30min,9666,3079,25586,18677
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s4,60min,9659,3229,47824,36101
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s5,15min,9671,3064,13574,10276
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s5,30min,9666,3018,25710,18869
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s5,60min,9659,3074,47541,35944
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s6,15min,9671,3150,13939,10546
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s6,30min,9666,3145,26170,19218
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s6,60min,9659,3228,47672,36122
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s7,15min,9671,3072,13672,10303
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s7,30min,9666,2989,25497,18678
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s7,60min,9659,3078,47751,35913
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s8,15min,9671,2987,13293,10049
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s8,30min,9666,2943,24625,18149
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s8,60min,9659,2939,45162,34520
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s9,15min,9671,3143,14095,10565
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s9,30min,9666,3146,27041,19420
+pems_bay,"LSTM (shared, wide grid)",lstm_lr0.001_batch32_dropout0.0_hidden256_emb16_s9,60min,9659,3187,48625,36313
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s0,15min,9671,2892,12983,9941
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s0,30min,9666,3113,26241,19183
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s0,60min,9659,3063,47660,35915
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s1,15min,9671,2935,12963,9888
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s1,30min,9666,2996,24969,18413
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s1,60min,9659,3038,46354,35147
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s2,15min,9671,2815,12385,9584
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s2,30min,9666,2898,24043,17973
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s2,60min,9659,2970,45776,35058
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s3,15min,9671,2898,12835,9819
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s3,30min,9666,2998,24369,18179
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s3,60min,9659,3092,46452,35458
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s4,15min,9671,2926,12956,9921
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s4,30min,9666,2997,24669,18430
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s4,60min,9659,2817,44677,34163
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s5,15min,9671,2918,12779,9824
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s5,30min,9666,2892,23789,17787
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s5,60min,9659,2853,43799,33821
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s6,15min,9671,2809,12491,9616
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s6,30min,9666,3107,25542,18947
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s6,60min,9659,3045,46479,35453
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s7,15min,9671,2879,12630,9744
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s7,30min,9666,2982,24475,18196
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s7,60min,9659,2880,44542,34154
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s8,15min,9671,3157,14045,10545
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s8,30min,9666,3186,26897,19558
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s8,60min,9659,3117,48926,36723
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s9,15min,9671,3027,13543,10252
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s9,30min,9666,3044,25284,18606
+pems_bay,"GRU (shared, wide grid)",gru_lr0.001_batch32_dropout0.0_hidden256_emb16_s9,60min,9659,2974,46839,35262

@@ -1,0 +1,13 @@
+# E4: STGCN + all nine incident channels; severity from DistilBERT, type/lanes/closure from the team-annotated NER (Table R5 row 3)
+# Same STGCN and the same configuration as the E2 baseline (selected on validation in E2: lr 0.001, batch 32, dropout 0),
+# so the only change is the extra input channels; seeds 0-2 compare with E2 seeds 0-2 (blueprint: three seeds per row).
+id: E4_inc_full
+dataset: pems_bay
+inputs: [speed, tod, inc_full]
+training: {max_epochs: 100, patience: 10, inputs: [speed, tod, inc_full]}
+tune_seed: 0
+seeds: [0, 1, 2]
+grid: {batch: [32], lr: [0.001], dropout: [0.0]}
+models:
+  stgcn: {model: stgcn, K: 3, kt: 3, gate: glu, channels: [64, 16, 64]}
+labels: {stgcn: "STGCN + incidents (all 9)"}

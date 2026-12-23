@@ -1,0 +1,16 @@
+# E2 - forecasting benchmark on PeMS-BAY (blueprint 19.4). Same protocol as E1.
+id: E2_pems_bay
+dataset: pems_bay
+inputs: [speed, tod]
+training: {max_epochs: 100, patience: 10, micro_batch: 16}   # micro_batch: gradient accumulation to fit 4 GB VRAM (same gradient); added 2026-11-18 after GPU memory spilled to shared RAM
+tune_seed: 0
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]   # extended from 3 to 10 seeds on 2026-11-19 (seeds 0-2 reused)
+grid:                     # batch-major order so the batch-64 half finishes first
+  batch: [64, 32]
+  lr: [0.001, 0.0005]
+  dropout: [0.0, 0.3]
+models:                   # STGCN first (main model)
+  stgcn: {model: stgcn, K: 3, kt: 3, gate: glu, channels: [64, 16, 64]}
+  gru:   {model: gru, hidden: 64, layers: 2}
+  lstm:  {model: lstm, hidden: 64, layers: 2}
+labels: {lstm: LSTM (shared), gru: GRU (shared), stgcn: STGCN}

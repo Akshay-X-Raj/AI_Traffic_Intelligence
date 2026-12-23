@@ -1,0 +1,27 @@
+# Severity classifier results (3 real classes, template-disjoint test subset)
+
+Test: 50,000 records (natural mix: Low 84.1%, Medium 15.0%, High 0.9%). Masked test: the same records with closure words replaced by [MASK] (1,167 records changed). Leak-free subset check: 0 of 3,497 PeMS-BAY 2017 incidents in train/val; `test_no_bay` excludes the 84 Bay incidents present in the legacy test split.
+
+| Model | Macro-F1 | Accuracy | F1 Low | F1 Medium | F1 High | Macro-F1 masked | Macro-F1 (`test_no_bay`) | Bay 2017 F1 (all) |
+|---|---|---|---|---|---|---|---|---|
+| TF-IDF + LR | 0.7765 | 0.9369 | 0.963 | 0.845 | 0.522 | 0.7158 | 0.7765 | 0.7717 |
+| Majority (Low) | 0.3045 | 0.8407 | 0.913 | 0.000 | 0.000 | 0.3045 | 0.3045 | 0.2730 |
+| bert_s0 | 0.8524 | 0.9542 | 0.973 | 0.872 | 0.713 | 0.7568 | 0.8524 | — |
+| bert_s1 | 0.8534 | 0.9525 | 0.972 | 0.868 | 0.721 | 0.7611 | 0.8534 | — |
+| bert_s2 | 0.8514 | 0.9526 | 0.972 | 0.868 | 0.714 | 0.7548 | 0.8514 | — |
+| deberta_v3_small_s0 | 0.8508 | 0.9519 | 0.972 | 0.866 | 0.715 | 0.7566 | 0.8508 | 0.9597 |
+| deberta_v3_small_s1 | 0.8499 | 0.9521 | 0.972 | 0.867 | 0.711 | 0.7580 | 0.8498 | 0.9594 |
+| deberta_v3_small_s2 | 0.8497 | 0.9505 | 0.971 | 0.863 | 0.716 | 0.7571 | 0.8497 | 0.9604 |
+| deberta_v3_small_s3 | 0.8506 | 0.9518 | 0.972 | 0.866 | 0.714 | 0.7691 | 0.8506 | 0.9611 |
+| deberta_v3_small_s4 | 0.8529 | 0.9521 | 0.972 | 0.867 | 0.720 | 0.7615 | 0.8529 | 0.9608 |
+| deberta_v3_small_s5 | 0.8498 | 0.9507 | 0.971 | 0.863 | 0.715 | 0.7555 | 0.8497 | 0.9533 |
+| deberta_v3_small_s6 | 0.8538 | 0.9551 | 0.974 | 0.874 | 0.714 | 0.7704 | 0.8538 | 0.9663 |
+| deberta_v3_small_s7 | 0.8510 | 0.9516 | 0.971 | 0.865 | 0.716 | 0.7620 | 0.8510 | 0.9594 |
+| deberta_v3_small_s8 | 0.8522 | 0.9524 | 0.972 | 0.868 | 0.717 | 0.7651 | 0.8522 | 0.9618 |
+| deberta_v3_small_s9 | 0.8515 | 0.9516 | 0.971 | 0.865 | 0.718 | 0.7621 | 0.8515 | 0.9570 |
+| distilbert_clean_s0 | 0.8495 | 0.9514 | 0.971 | 0.865 | 0.712 | 0.7549 | 0.8495 | 0.9576 |
+| distilbert_s0 | 0.8516 | 0.9530 | 0.972 | 0.869 | 0.713 | 0.7542 | 0.8516 | — |
+| distilbert_s0_runC | 0.8516 | 0.9530 | 0.972 | 0.869 | 0.713 | 0.7542 | 0.8516 | 0.9590 |
+
+**bert** (mean ± std over 3 seeds): macro-F1 **0.8524 ± 0.0010**; with closure words masked 0.7576 ± 0.0032.
+**deberta_v3_small** (mean ± std over 10 seeds): macro-F1 **0.8512 ± 0.0014**; with closure words masked 0.7617 ± 0.0052.

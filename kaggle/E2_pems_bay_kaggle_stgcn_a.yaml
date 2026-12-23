@@ -1,0 +1,20 @@
+# E2 on Kaggle (2 x T4): PeMS-BAY STGCN final seeds, part a of 2 (one part per GPU), added 2026-11-19.
+# Identical to experiments/E2_pems_bay.yaml except:
+#   - seeds 3-9 only (seeds 0-2 and the tuning grid were run on the laptop; their done.json records are in the package);
+#   - no micro_batch: 16 GB of GPU memory needs no gradient accumulation (same gradient, see deviation 7 in the report).
+# Run with --stage final so no tuning run is repeated. GRU/LSTM seeds 3-9 run in a separate Kaggle notebook.
+id: E2_pems_bay
+dataset: pems_bay
+inputs: [speed, tod]
+training: {max_epochs: 100, patience: 10}
+tune_seed: 0
+seeds: [3, 4, 5, 6]
+grid:
+  batch: [64, 32]
+  lr: [0.001, 0.0005]
+  dropout: [0.0, 0.3]
+models:
+  stgcn: {model: stgcn, K: 3, kt: 3, gate: glu, channels: [64, 16, 64]}
+  gru:   {model: gru, hidden: 64, layers: 2}
+  lstm:  {model: lstm, hidden: 64, layers: 2}
+labels: {lstm: LSTM (shared), gru: GRU (shared), stgcn: STGCN}

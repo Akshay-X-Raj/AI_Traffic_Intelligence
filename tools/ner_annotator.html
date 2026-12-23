@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NER Annotator</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #1d2433; --muted: #5f6b7a; --line: #d9dee6; --accent: #1f4e96;
+    --ROAD: #cfe3ff; --ROAD-b: #2f6fd1; --LOC: #d6f5e3; --LOC-b: #1f8f55; --INCIDENT: #ffd9d6; --INCIDENT-b: #c8372d;
+    --SEVERITY: #ffe9c2; --SEVERITY-b: #b8740a; --DURATION: #ead9ff; --DURATION-b: #7646c2; --LANES: #fff3a8; --LANES-b: #8a7a00;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
+  header h1 { font-size: 16px; margin: 0 8px 0 0; }
+  input[type=text] { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; width: 150px; }
+  button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  .grow { flex: 1; }
+  .progress { min-width: 200px; color: var(--muted); font-size: 13px; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 3px; }
+  .bar > div { height: 100%; background: #1f8f55; width: 0; }
+  main { display: grid; grid-template-columns: 1fr 300px; gap: 16px; padding: 16px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .meta { color: var(--muted); font-size: 13px; display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
+  .status-pill { padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+  .st-todo { background: #eceff3; color: #5f6b7a; } .st-done { background: #d6f5e3; color: #146b3e; } .st-flag { background: #ffe9c2; color: #8a5600; }
+  #text { font-size: 21px; line-height: 2.5; padding: 14px 6px; user-select: text; word-wrap: break-word; white-space: pre-wrap; min-height: 90px; }
+  mark { border-radius: 4px; padding: 2px 0; border-bottom: 3px solid; cursor: pointer; position: relative; color: inherit; }
+  mark.sel { outline: 2px solid var(--ink); }
+  mark .tag { font-size: 10px; font-weight: 700; letter-spacing: .03em; position: absolute; left: 0; top: -1.15em; line-height: 1; white-space: nowrap; color: var(--muted); }
+  .labels { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .labels button { border-width: 2px; font-weight: 600; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  .spans { margin-top: 12px; font-size: 13px; }
+  .spans table { border-collapse: collapse; width: 100%; }
+  .spans td { padding: 3px 6px; border-bottom: 1px solid var(--line); }
+  .hint { color: var(--muted); font-size: 13px; }
+  .diff { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  #comment { width: 100%; margin-top: 8px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 4px; max-height: 260px; overflow: auto; margin-top: 8px; }
+  .grid button { padding: 3px 0; font-size: 11px; }
+  .grid .g-done { background: #d6f5e3; } .grid .g-flag { background: #ffe9c2; } .grid .g-cur { outline: 2px solid var(--accent); }
+  .cheat td { padding: 3px 4px; vertical-align: top; font-size: 12.5px; border-bottom: 1px solid var(--line); }
+  .empty { color: var(--muted); padding: 40px; text-align: center; }
+  kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; font-size: 12px; background: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>NER Annotator</h1>
+  <label>Name <input id="who" type="text" placeholder="your name" autocomplete="off"></label>
+  <label><button onclick="document.getElementById('file').click()">Load batch…</button>
+    <input id="file" type="file" accept=".jsonl,.json,.txt" hidden></label>
+  <span id="fname" class="hint"></span>
+  <span class="grow"></span>
+  <div class="progress"><span id="prog">no file</span><div class="bar"><div id="barfill"></div></div></div>
+  <button onclick="nextTodo()" title="Jump to the next record not yet done">Next to do</button>
+  <button class="primary" id="exportBtn" onclick="exportFile()" disabled>Export</button>
+</header>
+<main>
+  <section class="card" id="work"><div class="empty">Type your name, then load a batch file from <code>datasets/annotations/ner/batches/</code>.</div></section>
+  <aside>
+    <div class="card">
+      <b>Records</b> <span class="hint">(green = done, orange = flagged)</span>
+      <div class="grid" id="grid"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <b>Labels — short guide</b>
+      <table class="cheat">
+        <tr><td><b>1 ROAD</b></td><td>road the incident is ON (no direction words)</td></tr>
+        <tr><td><b>2 LOC</b></td><td>cross street, exit, place that locates it</td></tr>
+        <tr><td><b>3 INCIDENT</b></td><td>accident, crash, stalled vehicle…</td></tr>
+        <tr><td><b>4 SEVERITY</b></td><td>slow/stationary traffic, serious, fatal…</td></tr>
+        <tr><td><b>5 DURATION</b></td><td>30 mins, 2 hours (not clock times)</td></tr>
+        <tr><td><b>6 LANES</b></td><td>#3 lane blocked, road closed, shoulder blocked</td></tr>
+      </table>
+      <p class="hint">Select text → <kbd>1</kbd>–<kbd>6</kbd>. Click a span to select it; <kbd>Del</kbd> removes it, a number relabels it.
+        <kbd>Enter</kbd> Done + next · <kbd>←</kbd>/<kbd>→</kbd> move · <kbd>F</kbd> flag · <kbd>C</kbd> comment · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo.
+        Full rules: <code>docs/annotation/NER_ANNOTATION_GUIDELINE.md</code>.</p>
+    </div>
+  </aside>
+</main>
+<script>
+"use strict";
+const LABELS = ["ROAD", "LOC", "INCIDENT", "SEVERITY", "DURATION", "LANES"];
+const TOOL = "ner_annotator v1";
+let recs = [], state = {}, cur = 0, fileName = "", selSpan = null, undo = {};
+const $ = id => document.getElementById(id);
+const store = (() => { try { const k = "__t"; localStorage.setItem(k, "1"); localStorage.removeItem(k); return localStorage; } catch (e) { return null; } })();
+try { $("who").value = (store && store.getItem("ner_who")) || ""; } catch (e) {}
+$("who").addEventListener("change", () => { try { store && store.setItem("ner_who", $("who").value.trim()); } catch (e) {} load(); render(); });
+
+function key() { return "ner:" + fileName + ":" + $("who").value.trim(); }
+function save() { if (!store || !fileName) return; try { store.setItem(key(), JSON.stringify(state)); } catch (e) {} }
+function load() {
+  state = {};
+  if (store && fileName) { try { state = JSON.parse(store.getItem(key()) || "{}"); } catch (e) { state = {}; } }
+  for (const r of recs) {
+    if (!state[r.id]) {
+      const a = r.annotation || {};
+      const hasOwn = a.reviewed || (r.label && r.label.length);
+      state[r.id] = { spans: clone(hasOwn ? r.label : (r.suggested || [])), reviewed: !!a.reviewed, flag: !!a.flag,
+                      comment: a.comment || "", time: a.time || null };
+    }
+  }
+}
+function clone(x) { return JSON.parse(JSON.stringify(x || [])); }
+
+$("file").addEventListener("change", ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  if (!$("who").value.trim()) { alert("Please type your name first."); ev.target.value = ""; return; }
+  const rd = new FileReader();
+  rd.onload = () => {
+    const lines = String(rd.result).split(/\r?\n/).filter(l => l.trim());
+    const out = [];
+    for (let i = 0; i < lines.length; i++) {
+      try { const r = JSON.parse(lines[i]); if (typeof r.text === "string" && r.id !== undefined) out.push(r); }
+      catch (e) { alert("Line " + (i + 1) + " is not valid JSON; it was skipped."); }
+    }
+    if (!out.length) { alert("No records found."); return; }
+    recs = out; fileName = f.name.replace(/__[^_]+\.jsonl$/i, ".jsonl"); cur = 0;
+    $("fname").textContent = f.name + " — " + recs.length + " records";
+    load(); $("exportBtn").disabled = false;
+    const first = recs.findIndex(r => !state[r.id].reviewed); cur = first < 0 ? 0 : first;
+    render();
+  };
+  rd.readAsText(f, "utf-8");
+  ev.target.value = "";
+});
+
+function render() {
+  if (!recs.length) return;
+  const r = recs[cur], s = state[r.id], text = r.text;
+  const w = $("work"); w.replaceChildren();
+  // meta line
+  const meta = el("div", "meta");
+  meta.append(el("span", "", `#${cur + 1} of ${recs.length}`), el("span", "", "id " + r.id));
+  if (r.meta && r.meta.source) meta.append(el("span", "", r.meta.source));
+  const pill = el("span", "status-pill " + (s.reviewed ? "st-done" : "st-todo"), s.reviewed ? "DONE" : "TO DO");
+  meta.append(pill); if (s.flag) meta.append(el("span", "status-pill st-flag", "FLAGGED"));
+  w.append(meta);
+  // text with marks
+  const box = el("div"); box.id = "text";
+  const spans = s.spans.slice().sort((a, b) => a[0] - b[0]);
+  let i = 0;
+  const addChars = (parent, a, b) => { for (let k = a; k < b; k++) { const c = el("span", "", text[k]); c.dataset.i = k; parent.append(c); } };
+  for (const sp of spans) {
+    addChars(box, i, sp[0]);
+    const m = el("mark"); m.style.background = `var(--${sp[2]})`; m.style.borderColor = `var(--${sp[2]}-b)`;
+    if (selSpan && selSpan[0] === sp[0] && selSpan[1] === sp[1]) m.classList.add("sel");
+    const tag = el("span", "tag", sp[2]); m.append(tag); addChars(m, sp[0], sp[1]);
+    m.addEventListener("mousedown", e => e.stopPropagation());
+    m.addEventListener("click", e => { e.stopPropagation(); if (window.getSelection().toString()) return; selSpan = sp.slice(); render(); });
+    box.append(m); i = sp[1];
+  }
+  addChars(box, i, text.length);
+  box.addEventListener("mouseup", () => setTimeout(captureSelection, 0));
+  w.append(box);
+  // label buttons
+  const lb = el("div", "labels");
+  LABELS.forEach((L, k) => {
+    const b = el("button", "", `${k + 1} ${L}`); b.style.background = `var(--${L})`; b.style.borderColor = `var(--${L}-b)`;
+    b.onclick = () => applyLabel(L); lb.append(b);
+  });
+  w.append(lb);
+  // action row
+  const row = el("div", "row");
+  const prev = el("button", "", "← Prev"); prev.onclick = () => go(cur - 1); prev.disabled = cur === 0;
+  const done = el("button", "primary", s.reviewed ? "Done ✓ (next)" : "Done — next (Enter)"); done.onclick = markDone;
+  const flag = el("button", "", s.flag ? "Unflag (F)" : "Flag (F)"); flag.onclick = toggleFlag;
+  const reset = el("button", "", "Reset to suggestion"); reset.onclick = () => { push(); s.spans = clone(r.suggested); s.reviewed = false; selSpan = null; save(); render(); };
+  const clear = el("button", "", "Clear all"); clear.onclick = () => { push(); s.spans = []; s.reviewed = false; selSpan = null; save(); render(); };
+  const next = el("button", "", "Next →"); next.onclick = () => go(cur + 1); next.disabled = cur === recs.length - 1;
+  row.append(prev, done, flag, reset, clear, el("span", "grow"), next);
+  w.append(row);
+  // comment
+  const cm = el("input"); cm.id = "comment"; cm.type = "text"; cm.placeholder = "Comment (optional, e.g. why it is flagged)"; cm.value = s.comment || "";
+  cm.addEventListener("input", () => { s.comment = cm.value; save(); });
+  w.append(cm);
+  // span table + difference from suggestion
+  const tbl = el("div", "spans"); const t = el("table");
+  for (const sp of spans) {
+    const tr = el("tr"); const x = el("button", "", "✕"); x.title = "remove"; x.onclick = () => { push(); s.spans = s.spans.filter(q => !(q[0] === sp[0] && q[1] === sp[1])); s.reviewed = false; selSpan = null; save(); render(); };
+    const tdL = el("td", "", sp[2]); tdL.style.color = `var(--${sp[2]}-b)`; tdL.style.fontWeight = "700";
+    tr.append(tdL, el("td", "", "“" + text.slice(sp[0], sp[1]) + "”"), el("td", "hint", `${sp[0]}–${sp[1]}`), wrapTd(x)); t.append(tr);
+  }
+  tbl.append(t); w.append(tbl);
+  const d = diffCount(r.suggested || [], s.spans);
+  w.append(el("div", "diff", `Changes vs. rule suggestion: ${d}. ` + (s.time ? `Last done: ${s.time}` : "")));
+  // grid + progress
+  const g = $("grid"); g.replaceChildren();
+  recs.forEach((q, k) => { const st = state[q.id]; const b = el("button", (st.flag ? "g-flag " : st.reviewed ? "g-done " : "") + (k === cur ? "g-cur" : ""), String(k + 1)); b.onclick = () => go(k); g.append(b); });
+  const nDone = recs.filter(q => state[q.id].reviewed).length, nFlag = recs.filter(q => state[q.id].flag).length;
+  $("prog").textContent = `${nDone} / ${recs.length} done · ${nFlag} flagged`;
+  $("barfill").style.width = (100 * nDone / recs.length) + "%";
+}
+function wrapTd(n) { const td = el("td"); td.append(n); return td; }
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
+function diffCount(a, b) { const A = new Set(a.map(x => x.join("|"))), B = new Set(b.map(x => x.join("|"))); let n = 0; A.forEach(x => { if (!B.has(x)) n++; }); B.forEach(x => { if (!A.has(x)) n++; }); return n; }
+
+let pending = null;
+function captureSelection() {
+  const sel = window.getSelection(); if (!sel || sel.isCollapsed) { pending = null; return; }
+  const idx = n => { let e = n && (n.nodeType === 3 ? n.parentElement : n); while (e && e.dataset && e.dataset.i === undefined && e.id !== "text") e = e.parentElement; return e && e.dataset && e.dataset.i !== undefined ? +e.dataset.i : null; };
+  let a = idx(sel.anchorNode), b = idx(sel.focusNode); if (a === null || b === null) { pending = null; return; }
+  if (a > b) [a, b] = [b, a];
+  pending = snap(recs[cur].text, a, b + 1); selSpan = null;
+}
+function snap(t, s, e) {
+  const w = c => /[A-Za-z0-9#\-\/'&]/.test(c);
+  while (s > 0 && w(t[s - 1]) && w(t[s])) s--;
+  while (e < t.length && w(t[e]) && w(t[e - 1])) e++;
+  while (s < e && /[\s(,;:]/.test(t[s])) s++;
+  while (e > s && /[\s.,;:)]/.test(t[e - 1])) e--;
+  return e > s ? [s, e] : null;
+}
+function push() { const id = recs[cur].id; (undo[id] = undo[id] || []).push(clone(state[id].spans)); }
+function applyLabel(L) {
+  const s = state[recs[cur].id];
+  if (selSpan) { push(); s.spans = s.spans.map(q => (q[0] === selSpan[0] && q[1] === selSpan[1]) ? [q[0], q[1], L] : q); selSpan = null; s.reviewed = false; save(); render(); return; }
+  if (!pending) return;
+  push();
+  const [a, b] = pending; s.spans = s.spans.filter(q => q[1] <= a || q[0] >= b); s.spans.push([a, b, L]);
+  pending = null; s.reviewed = false; window.getSelection().removeAllRanges(); save(); render();
+}
+function markDone() {
+  const s = state[recs[cur].id]; s.reviewed = true; s.time = new Date().toISOString().slice(0, 19) + "Z"; save();
+  if (cur < recs.length - 1) go(cur + 1); else render();
+}
+function toggleFlag() { const s = state[recs[cur].id]; s.flag = !s.flag; save(); render(); }
+function go(k) { if (k < 0 || k >= recs.length) return; cur = k; selSpan = null; pending = null; render(); window.scrollTo(0, 0); }
+function nextTodo() { if (!recs.length) return; for (let k = 1; k <= recs.length; k++) { const j = (cur + k) % recs.length; if (!state[recs[j].id].reviewed) { go(j); return; } } alert("Every record is done."); }
+
+document.addEventListener("keydown", e => {
+  if (!recs.length || e.target.tagName === "INPUT") return;
+  if (e.ctrlKey && e.key.toLowerCase() === "z") { const id = recs[cur].id; const u = undo[id]; if (u && u.length) { state[id].spans = u.pop(); state[id].reviewed = false; save(); render(); } e.preventDefault(); return; }
+  if (/^[1-6]$/.test(e.key)) { applyLabel(LABELS[+e.key - 1]); e.preventDefault(); }
+  else if (e.key === "Enter") { markDone(); e.preventDefault(); }
+  else if (e.key === "ArrowRight") go(cur + 1);
+  else if (e.key === "ArrowLeft") go(cur - 1);
+  else if (e.key === "Delete" || e.key === "Backspace") { if (selSpan) { push(); const s = state[recs[cur].id]; s.spans = s.spans.filter(q => !(q[0] === selSpan[0] && q[1] === selSpan[1])); s.reviewed = false; selSpan = null; save(); render(); e.preventDefault(); } }
+  else if (e.key.toLowerCase() === "f") toggleFlag();
+  else if (e.key.toLowerCase() === "c") { const c = $("comment"); if (c) { c.focus(); e.preventDefault(); } }
+  else if (e.key === "Escape") { selSpan = null; pending = null; render(); }
+});
+
+function exportFile() {
+  const who = $("who").value.trim(); if (!who) { alert("Type your name first."); return; }
+  const lines = recs.map(r => {
+    const s = state[r.id];
+    const out = Object.assign({}, r, { label: s.spans.slice().sort((a, b) => a[0] - b[0]) });
+    out.annotation = { annotator: who, reviewed: !!s.reviewed, time: s.time, flag: !!s.flag, comment: s.comment || "",
+                       changed_vs_suggestion: diffCount(r.suggested || [], s.spans), tool: TOOL };
+    return JSON.stringify(out);
+  });
+  const blob = new Blob([lines.join("\n") + "\n"], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = fileName.replace(/\.jsonl$/i, "") + "__" + who.replace(/[^A-Za-z0-9_-]/g, "") + ".jsonl";
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+window.addEventListener("beforeunload", save);
+</script>
+</body>
+</html>

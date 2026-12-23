@@ -1,0 +1,175 @@
+{"text": "route from Jackson Ave to Lark Ave", "intent": "route_query", "synthetic": true}
+{"text": "route from Old Middlefield Way to Montague Expy", "intent": "route_query", "synthetic": true}
+{"text": "route from Moffett Blvd to Guadalupe Pky", "intent": "route_query", "synthetic": true}
+{"text": "how do i get from Bascom Ave to Fair Oaks Ave", "intent": "route_query", "synthetic": true}
+{"text": "how do i get from Union Ave to Curtner Ave", "intent": "route_query", "synthetic": true}
+{"text": "how do i get from 1st St to Saratoga", "intent": "route_query", "synthetic": true}
+{"text": "fastest way from Saratoga Ave to 1st St", "intent": "route_query", "synthetic": true}
+{"text": "fastest way from Fremont Ave to Trimble Rd", "intent": "route_query", "synthetic": true}
+{"text": "fastest way from Moffett Blvd to MC Laughlin Ave", "intent": "route_query", "synthetic": true}
+{"text": "take me to Campbell from Santa Teresa Blvd", "intent": "route_query", "synthetic": true}
+{"text": "take me to Virginia St from CA-85 / US 101 interchange", "intent": "route_query", "synthetic": true}
+{"text": "take me to Great America Pkwy from Mountain View Alviso Rd", "intent": "route_query", "synthetic": true}
+{"text": "directions to Calaveras Blvd", "intent": "route_query", "synthetic": true}
+{"text": "directions to Santa Clara St", "intent": "route_query", "synthetic": true}
+{"text": "directions to Fremont Ave", "intent": "route_query", "synthetic": true}
+{"text": "best route to Santa Teresa Blvd avoiding traffic", "intent": "route_query", "synthetic": true}
+{"text": "best route to Great America Pkwy avoiding traffic", "intent": "route_query", "synthetic": true}
+{"text": "best route to Stevens Creek Blvd avoiding traffic", "intent": "route_query", "synthetic": true}
+{"text": "drive from 11th St to Story Rd at 17:45", "intent": "route_query", "synthetic": true}
+{"text": "drive from Skyport Dr to Coleman Ave at 5:30 pm", "intent": "route_query", "synthetic": true}
+{"text": "drive from Calaveras Blvd to Brokaw Rd at noon", "intent": "route_query", "synthetic": true}
+{"text": "i need to go to De Anza Blvd", "intent": "route_query", "synthetic": true}
+{"text": "i need to go to I-280 / I-680 interchange", "intent": "route_query", "synthetic": true}
+{"text": "i need to go to Sunnyvale", "intent": "route_query", "synthetic": true}
+{"text": "shortest route between Ellis St and Park Ave", "intent": "route_query", "synthetic": true}
+{"text": "shortest route between I-280 / I-680 interchange and Stevens Creek Blvd", "intent": "route_query", "synthetic": true}
+{"text": "shortest route between Ellis St and Mathilda Ave", "intent": "route_query", "synthetic": true}
+{"text": "get me to Gish Rd without accidents", "intent": "route_query", "synthetic": true}
+{"text": "get me to Virginia St without accidents", "intent": "route_query", "synthetic": true}
+{"text": "get me to Cupertino without accidents", "intent": "route_query", "synthetic": true}
+{"text": "navigate to Homestead Rd", "intent": "route_query", "synthetic": true}
+{"text": "navigate to San Jose", "intent": "route_query", "synthetic": true}
+{"text": "navigate to Milpitas", "intent": "route_query", "synthetic": true}
+{"text": "which way should i take to W Calaveras Blvd", "intent": "route_query", "synthetic": true}
+{"text": "which way should i take to Almaden Expy", "intent": "route_query", "synthetic": true}
+{"text": "which way should i take to Alma Ave", "intent": "route_query", "synthetic": true}
+{"text": "Cupertino to Calaveras Blvd please", "intent": "route_query", "synthetic": true}
+{"text": "Moffett Blvd to Capitol Ave please", "intent": "route_query", "synthetic": true}
+{"text": "Santa Clara St to Lawrence Expy please", "intent": "route_query", "synthetic": true}
+{"text": "plan a trip from Santa Clara to Caribbean Dr", "intent": "route_query", "synthetic": true}
+{"text": "plan a trip from Guadalupe Pkwy to Lelong St", "intent": "route_query", "synthetic": true}
+{"text": "plan a trip from Oakland Rd to McLaughlin Ave", "intent": "route_query", "synthetic": true}
+{"text": "quickest path to Julian St", "intent": "route_query", "synthetic": true}
+{"text": "quickest path to Meridian Ave", "intent": "route_query", "synthetic": true}
+{"text": "quickest path to I-280 / I-680 interchange", "intent": "route_query", "synthetic": true}
+{"text": "show me a route to Race St leaving at 8 am", "intent": "route_query", "synthetic": true}
+{"text": "show me a route to MC Laughlin Ave leaving at 8 am", "intent": "route_query", "synthetic": true}
+{"text": "show me a route to I-880 / CA-17 interchange leaving at noon", "intent": "route_query", "synthetic": true}
+{"text": "how should i drive to Foothill Expy from Old Middlefield Way", "intent": "route_query", "synthetic": true}
+{"text": "how should i drive to Curtner Ave from Zanker Rd", "intent": "route_query", "synthetic": true}
+{"text": "how should i drive to McKee Rd from Campbell", "intent": "route_query", "synthetic": true}
+{"text": "best road to Santa Clara St skipping freeways", "intent": "route_query", "synthetic": true}
+{"text": "best road to Moffett Blvd skipping freeways", "intent": "route_query", "synthetic": true}
+{"text": "best road to I-280 / I-680 interchange skipping freeways", "intent": "route_query", "synthetic": true}
+{"text": "how long from W Calaveras Blvd to Union Ave", "intent": "eta_query", "synthetic": true}
+{"text": "how long from Jackson Ave to Lark Ave", "intent": "eta_query", "synthetic": true}
+{"text": "how long from Story Rd to Calaveras Blvd", "intent": "eta_query", "synthetic": true}
+{"text": "how long will it take to get to Caribbean Dr", "intent": "eta_query", "synthetic": true}
+{"text": "how long will it take to get to Shoreline Blvd", "intent": "eta_query", "synthetic": true}
+{"text": "how long will it take to get to Shoreline Blvd", "intent": "eta_query", "synthetic": true}
+{"text": "eta to Mathilda Ave", "intent": "eta_query", "synthetic": true}
+{"text": "eta to Mathilda Ave", "intent": "eta_query", "synthetic": true}
+{"text": "eta to Alviso", "intent": "eta_query", "synthetic": true}
+{"text": "travel time from Gish Rd to Foothill Expy", "intent": "eta_query", "synthetic": true}
+{"text": "travel time from Lark Ave to Calaveras Blvd", "intent": "eta_query", "synthetic": true}
+{"text": "travel time from Campbell to King Rd", "intent": "eta_query", "synthetic": true}
+{"text": "when will i reach Capitol Expy if i leave at 8 am", "intent": "eta_query", "synthetic": true}
+{"text": "when will i reach Race St if i leave at 5:30 pm", "intent": "eta_query", "synthetic": true}
+{"text": "when will i reach Taylor St if i leave at 17:45", "intent": "eta_query", "synthetic": true}
+{"text": "how many minutes to Brokaw Rd", "intent": "eta_query", "synthetic": true}
+{"text": "how many minutes to Virginia St", "intent": "eta_query", "synthetic": true}
+{"text": "how many minutes to Mathilda Ave", "intent": "eta_query", "synthetic": true}
+{"text": "how much time from Bascom Ave to Wolfe Rd", "intent": "eta_query", "synthetic": true}
+{"text": "how much time from Bird Ave to Ellis St", "intent": "eta_query", "synthetic": true}
+{"text": "how much time from Milpitas to Capitol Ave", "intent": "eta_query", "synthetic": true}
+{"text": "estimated arrival at Hamilton Ave", "intent": "eta_query", "synthetic": true}
+{"text": "estimated arrival at Mountain View Alviso Rd", "intent": "eta_query", "synthetic": true}
+{"text": "estimated arrival at San Tomas Expy", "intent": "eta_query", "synthetic": true}
+{"text": "how long is the drive to Stevens Creek Blvd right now", "intent": "eta_query", "synthetic": true}
+{"text": "how long is the drive to Bird Ave right now", "intent": "eta_query", "synthetic": true}
+{"text": "how long is the drive to Homestead Rd right now", "intent": "eta_query", "synthetic": true}
+{"text": "time to reach Los Gatos from Union Ave", "intent": "eta_query", "synthetic": true}
+{"text": "time to reach Bird Ave from Blossom Hill Rd", "intent": "eta_query", "synthetic": true}
+{"text": "time to reach Santa Teresa Blvd from Julian St", "intent": "eta_query", "synthetic": true}
+{"text": "if i leave Alma Ave at 8 am when do i get to Moffett Blvd", "intent": "eta_query", "synthetic": true}
+{"text": "if i leave Foothill Expy at 17:45 when do i get to Branham Ln", "intent": "eta_query", "synthetic": true}
+{"text": "if i leave King Rd at 9 when do i get to Great America Pkwy", "intent": "eta_query", "synthetic": true}
+{"text": "duration of the trip to 1st St", "intent": "eta_query", "synthetic": true}
+{"text": "duration of the trip to Almaden Expy", "intent": "eta_query", "synthetic": true}
+{"text": "duration of the trip to Lawrence Expy", "intent": "eta_query", "synthetic": true}
+{"text": "how is traffic on I-880", "intent": "traffic_status", "synthetic": true}
+{"text": "how is traffic on CA-17", "intent": "traffic_status", "synthetic": true}
+{"text": "how is traffic on I-680", "intent": "traffic_status", "synthetic": true}
+{"text": "is US 101 congested", "intent": "traffic_status", "synthetic": true}
+{"text": "is CA-85 congested", "intent": "traffic_status", "synthetic": true}
+{"text": "is I-680 congested", "intent": "traffic_status", "synthetic": true}
+{"text": "traffic near Sunnyvale", "intent": "traffic_status", "synthetic": true}
+{"text": "traffic near Southwest Expy", "intent": "traffic_status", "synthetic": true}
+{"text": "traffic near Guadalupe Pky", "intent": "traffic_status", "synthetic": true}
+{"text": "how busy is Race St right now", "intent": "traffic_status", "synthetic": true}
+{"text": "how busy is Mountain View Alviso Rd right now", "intent": "traffic_status", "synthetic": true}
+{"text": "how busy is Winchester Blvd right now", "intent": "traffic_status", "synthetic": true}
+{"text": "any jams on I-680", "intent": "traffic_status", "synthetic": true}
+{"text": "any jams on I-880", "intent": "traffic_status", "synthetic": true}
+{"text": "any jams on I-880", "intent": "traffic_status", "synthetic": true}
+{"text": "what are speeds like on CA-17", "intent": "traffic_status", "synthetic": true}
+{"text": "what are speeds like on CA-87", "intent": "traffic_status", "synthetic": true}
+{"text": "what are speeds like on I-680", "intent": "traffic_status", "synthetic": true}
+{"text": "is it slow around Trimble Rd", "intent": "traffic_status", "synthetic": true}
+{"text": "is it slow around Fremont Ave", "intent": "traffic_status", "synthetic": true}
+{"text": "is it slow around Berryessa Rd", "intent": "traffic_status", "synthetic": true}
+{"text": "traffic conditions in Southwest Expy", "intent": "traffic_status", "synthetic": true}
+{"text": "traffic conditions in Sunnyvale", "intent": "traffic_status", "synthetic": true}
+{"text": "traffic conditions in Caribbean Dr", "intent": "traffic_status", "synthetic": true}
+{"text": "how's the traffic", "intent": "traffic_status", "synthetic": true}
+{"text": "is CA-237 moving", "intent": "traffic_status", "synthetic": true}
+{"text": "is US 101 moving", "intent": "traffic_status", "synthetic": true}
+{"text": "is I-280 moving", "intent": "traffic_status", "synthetic": true}
+{"text": "current speed on CA-17", "intent": "traffic_status", "synthetic": true}
+{"text": "current speed on I-680", "intent": "traffic_status", "synthetic": true}
+{"text": "current speed on I-880", "intent": "traffic_status", "synthetic": true}
+{"text": "is there congestion near Oakland Rd at 17:45", "intent": "traffic_status", "synthetic": true}
+{"text": "is there congestion near Santa Clara at 17:45", "intent": "traffic_status", "synthetic": true}
+{"text": "is there congestion near Landess Ave at 8 am", "intent": "traffic_status", "synthetic": true}
+{"text": "is I-880 backed up", "intent": "traffic_status", "synthetic": true}
+{"text": "is US 101 backed up", "intent": "traffic_status", "synthetic": true}
+{"text": "is I-880 backed up", "intent": "traffic_status", "synthetic": true}
+{"text": "show me traffic around Taylor St", "intent": "traffic_status", "synthetic": true}
+{"text": "show me traffic around Landess Ave", "intent": "traffic_status", "synthetic": true}
+{"text": "show me traffic around McKee Rd", "intent": "traffic_status", "synthetic": true}
+{"text": "any accidents near Bird Ave", "intent": "incident_query", "synthetic": true}
+{"text": "any accidents near Union Ave", "intent": "incident_query", "synthetic": true}
+{"text": "any accidents near Santa Teresa Blvd", "intent": "incident_query", "synthetic": true}
+{"text": "are there incidents on I-280", "intent": "incident_query", "synthetic": true}
+{"text": "are there incidents on CA-87", "intent": "incident_query", "synthetic": true}
+{"text": "are there incidents on CA-85", "intent": "incident_query", "synthetic": true}
+{"text": "crashes on I-280 right now", "intent": "incident_query", "synthetic": true}
+{"text": "crashes on CA-17 right now", "intent": "incident_query", "synthetic": true}
+{"text": "crashes on CA-237 right now", "intent": "incident_query", "synthetic": true}
+{"text": "what happened on US 101", "intent": "incident_query", "synthetic": true}
+{"text": "what happened on US 101", "intent": "incident_query", "synthetic": true}
+{"text": "what happened on I-680", "intent": "incident_query", "synthetic": true}
+{"text": "is there a crash near 11th St", "intent": "incident_query", "synthetic": true}
+{"text": "is there a crash near Foothill Expy", "intent": "incident_query", "synthetic": true}
+{"text": "is there a crash near Shoreline Blvd", "intent": "incident_query", "synthetic": true}
+{"text": "accidents around Lark Ave at 9", "intent": "incident_query", "synthetic": true}
+{"text": "accidents around Bird Ave at 9", "intent": "incident_query", "synthetic": true}
+{"text": "accidents around I-880 / CA-17 interchange at 9", "intent": "incident_query", "synthetic": true}
+{"text": "any road closures near Gish Rd", "intent": "incident_query", "synthetic": true}
+{"text": "any road closures near Saratoga", "intent": "incident_query", "synthetic": true}
+{"text": "any road closures near Guadalupe Pkwy", "intent": "incident_query", "synthetic": true}
+{"text": "incidents in Hamilton Ave", "intent": "incident_query", "synthetic": true}
+{"text": "incidents in Alviso", "intent": "incident_query", "synthetic": true}
+{"text": "incidents in First St", "intent": "incident_query", "synthetic": true}
+{"text": "show collisions on I-880", "intent": "incident_query", "synthetic": true}
+{"text": "show collisions on CA-87", "intent": "incident_query", "synthetic": true}
+{"text": "show collisions on I-680", "intent": "incident_query", "synthetic": true}
+{"text": "was there an accident on CA-85", "intent": "incident_query", "synthetic": true}
+{"text": "was there an accident on CA-87", "intent": "incident_query", "synthetic": true}
+{"text": "was there an accident on I-280", "intent": "incident_query", "synthetic": true}
+{"text": "any wrecks near Southwest Expy", "intent": "incident_query", "synthetic": true}
+{"text": "any wrecks near Berryessa Rd", "intent": "incident_query", "synthetic": true}
+{"text": "any wrecks near Old Middlefield Way", "intent": "incident_query", "synthetic": true}
+{"text": "hello", "intent": "fallback", "synthetic": true}
+{"text": "what can you do", "intent": "fallback", "synthetic": true}
+{"text": "thanks", "intent": "fallback", "synthetic": true}
+{"text": "who made you", "intent": "fallback", "synthetic": true}
+{"text": "tell me a joke", "intent": "fallback", "synthetic": true}
+{"text": "what's the weather", "intent": "fallback", "synthetic": true}
+{"text": "help", "intent": "fallback", "synthetic": true}
+{"text": "good morning", "intent": "fallback", "synthetic": true}
+{"text": "what is stgcn", "intent": "fallback", "synthetic": true}
+{"text": "can you book a cab", "intent": "fallback", "synthetic": true}
+{"text": "play some music", "intent": "fallback", "synthetic": true}
+{"text": "how are you", "intent": "fallback", "synthetic": true}

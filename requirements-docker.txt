@@ -1,0 +1,13 @@
+# Docker image of the replay API (docker/api.Dockerfile): CPU only, no torch. Versions as in the project .venv.
+fastapi==0.165.0
+starlette==1.10.0
+uvicorn==0.40.0
+pydantic==2.13.4
+numpy==2.4.6
+pandas==3.0.3
+pyarrow==23.0.1
+scipy==1.18.0
+networkx==3.6.1
+pyproj==3.8.0
+shapely==2.2.0
+spacy==3.8.18

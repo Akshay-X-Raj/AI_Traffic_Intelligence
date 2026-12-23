@@ -1,0 +1,31 @@
+baseline,strategy,subset,n,routes_differ_pct,mean_reduction_pct,ci_low,ci_high,mean_diff_s,diff_ci_low_s,diff_ci_high_s,median_diff_s,win,tie,loss,wilcoxon_p_nonzero,congestion_avoid_rate,n_base_congested
+reactive,STGCN predictive,all,1000,8.1,-0.004,-0.033,0.023,-0.21,-0.8,0.29,0.0,43,927,30,0.3080402246844339,0.056,323
+reactive,STGCN predictive,weekday peak,334,18.3,-0.032,-0.116,0.043,-0.95,-2.67,0.6,0.0,31,279,24,0.7876572136609651,0.05,259
+reactive,STGCN predictive,weekday off-peak,333,4.8,0.021,-0.008,0.051,0.32,-0.02,0.67,0.0,11,318,4,0.116668701171875,0.091,55
+reactive,STGCN predictive,weekend,333,1.2,-0.001,-0.003,0.002,-0.01,-0.06,0.03,0.0,1,330,2,,0.0,9
+reactive,STGCN predictive,trips over 30 min,74,32.4,-0.212,-0.491,0.041,-4.92,-10.4,0.77,0.0,8,50,16,0.26434290409088135,0.099,71
+reactive,HA predictive,all,1000,18.4,-0.407,-0.675,-0.223,-6.18,-9.84,-3.48,0.0,37,828,135,1.890553512644931e-14,0.046,323
+reactive,HA predictive,weekday peak,334,43.1,-1.06,-1.732,-0.572,-16.34,-25.62,-9.29,0.0,28,200,106,9.775682234788211e-13,0.046,259
+reactive,HA predictive,weekday off-peak,333,9.0,-0.083,-0.16,-0.019,-1.28,-2.56,-0.22,0.0,8,304,21,0.054921628907322884,0.055,55
+reactive,HA predictive,weekend,333,3.0,-0.077,-0.151,-0.021,-0.9,-1.66,-0.29,0.0,1,324,8,0.009765625,0.0,9
+reactive,HA predictive,trips over 30 min,74,54.1,-0.985,-1.717,-0.303,-19.99,-35.08,-6.35,0.0,10,34,30,0.0016823487039800966,0.085,71
+HA predictive,STGCN predictive,all,1000,16.1,0.329,0.212,0.485,5.97,3.34,9.43,0.0,132,844,24,1.36298067426771e-16,0.205,331
+HA predictive,STGCN predictive,weekday peak,334,37.4,0.815,0.526,1.169,15.39,9.02,24.23,0.0,101,214,19,3.599397597639905e-13,0.189,264
+HA predictive,STGCN predictive,weekday off-peak,333,8.1,0.099,0.036,0.185,1.6,0.56,3.01,0.0,23,306,4,0.0013849586248397827,0.246,57
+HA predictive,STGCN predictive,weekend,333,2.7,0.072,0.022,0.138,0.89,0.32,1.64,0.0,8,324,1,,0.4,10
+HA predictive,STGCN predictive,trips over 30 min,74,44.6,0.685,0.124,1.319,15.07,1.71,28.99,0.0,23,41,10,0.007389149162918329,0.292,72
+STGCN predictive,STGCN + NLP predictive,all,1000,3.5,-0.006,-0.027,0.015,-0.09,-0.49,0.35,0.0,14,967,19,0.38546567782759666,0.015,323
+STGCN predictive,STGCN + NLP predictive,weekday peak,334,8.4,-0.01,-0.063,0.048,-0.08,-1.19,1.11,0.0,13,308,13,0.7621389999985695,0.019,259
+STGCN predictive,STGCN + NLP predictive,weekday off-peak,333,1.2,-0.001,-0.021,0.026,-0.12,-0.45,0.18,0.0,1,329,3,,0.0,54
+STGCN predictive,STGCN + NLP predictive,weekend,333,0.9,-0.009,-0.021,0.0,-0.07,-0.17,-0.01,0.0,0,330,3,,0.0,10
+STGCN predictive,STGCN + NLP predictive,trips over 30 min,74,21.6,-0.079,-0.312,0.122,-1.14,-6.24,3.66,0.0,7,58,9,0.4637451171875,0.028,72
+reactive,single-horizon,all,1000,9.6,-0.02,-0.052,0.01,-0.38,-0.91,0.08,0.0,45,914,41,0.9854222202548423,0.043,323
+reactive,single-horizon,weekday peak,334,22.2,-0.067,-0.147,0.008,-1.23,-2.62,0.1,0.0,33,267,34,0.6220605742189638,0.039,259
+reactive,single-horizon,weekday off-peak,333,5.4,0.008,-0.029,0.041,0.08,-0.38,0.53,0.0,11,317,5,0.39273834228515625,0.073,55
+reactive,single-horizon,weekend,333,1.2,-0.0,-0.002,0.002,-0.01,-0.03,0.03,0.0,1,330,2,,0.0,9
+reactive,single-horizon,trips over 30 min,74,32.4,-0.2,-0.502,0.043,-4.1,-9.91,1.02,0.0,7,51,16,0.08937323093414307,0.056,71
+reactive,oracle,all,1000,10.4,0.087,0.059,0.117,1.42,0.94,1.96,0.0,88,911,1,6.54365051550548e-18,0.099,323
+reactive,oracle,weekday peak,334,23.1,0.179,0.128,0.233,3.11,2.13,4.18,0.0,65,268,1,2.0644326480400817e-13,0.093,259
+reactive,oracle,weekday off-peak,333,7.2,0.063,0.036,0.092,0.91,0.53,1.32,0.0,21,312,0,1.1920928955078125e-07,0.127,55
+reactive,oracle,weekend,333,0.9,0.021,0.0,0.066,0.24,0.0,0.77,0.0,2,331,0,,0.111,9
+reactive,oracle,trips over 30 min,74,43.2,0.379,0.198,0.594,7.9,4.29,12.1,0.0,30,43,1,2.0815059542655945e-07,0.211,71

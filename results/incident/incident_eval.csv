@@ -1,0 +1,37 @@
+model,horizon,subset,cells,MAE,MAE_std,RMSE,impr_vs_E2_pct,impr_ci_low,impr_ci_high,share_resamples_better
+"STGCN (E2, speed + time of day)",15min,all,3385958,1.3275,0.0018,2.7858,0.0,,,
+"STGCN (E2, speed + time of day)",15min,affected,11451,2.9534,0.0177,6.0968,0.0,,,
+"STGCN (E2, speed + time of day)",15min,peak,608400,2.2819,0.0071,4.2635,0.0,,,
+"STGCN (E2, speed + time of day)",30min,all,3385958,1.6506,0.005,3.7754,0.0,,,
+"STGCN (E2, speed + time of day)",30min,affected,11451,4.3207,0.0592,8.944,0.0,,,
+"STGCN (E2, speed + time of day)",30min,peak,608400,3.0901,0.0146,6.0019,0.0,,,
+E4 + incident flag only,15min,all,3385958,1.3311,0.0034,2.7997,-0.27,-0.46,-0.11,0.001
+E4 + incident flag only,15min,affected,11451,2.9494,0.0252,6.0971,0.14,-1.09,1.34,0.581
+E4 + incident flag only,15min,peak,608400,2.2933,0.0133,4.2963,-0.5,-0.87,-0.18,0.0
+E4 + incident flag only,30min,all,3385958,1.6557,0.0048,3.7964,-0.31,-0.57,-0.06,0.009
+E4 + incident flag only,30min,affected,11451,4.3129,0.0359,8.9117,0.18,-1.11,1.55,0.588
+E4 + incident flag only,30min,peak,608400,3.1063,0.0183,6.0597,-0.53,-1.0,-0.11,0.007
+E4 + all 9 incident channels,15min,all,3385958,1.3289,0.0052,2.7937,-0.11,-0.24,0.04,0.074
+E4 + all 9 incident channels,15min,affected,11451,2.9877,0.0184,6.1641,-1.16,-3.0,0.48,0.105
+E4 + all 9 incident channels,15min,peak,608400,2.2813,0.009,4.273,0.03,-0.24,0.29,0.613
+E4 + all 9 incident channels,30min,all,3385958,1.6524,0.007,3.7736,-0.11,-0.3,0.1,0.149
+E4 + all 9 incident channels,30min,affected,11451,4.3289,0.0109,8.9403,-0.19,-1.51,1.15,0.404
+E4 + all 9 incident channels,30min,peak,608400,3.0831,0.0117,5.9981,0.23,-0.12,0.6,0.905
+E5 control: structured fields only (no text),15min,all,3385958,1.3262,0.003,2.7899,0.1,-0.04,0.26,0.914
+E5 control: structured fields only (no text),15min,affected,11451,2.9583,0.026,6.1048,-0.16,-1.96,1.4,0.425
+E5 control: structured fields only (no text),15min,peak,608400,2.2789,0.0076,4.2778,0.13,-0.2,0.46,0.811
+E5 control: structured fields only (no text),30min,all,3385958,1.6487,0.0032,3.7679,0.12,-0.07,0.33,0.887
+E5 control: structured fields only (no text),30min,affected,11451,4.2845,0.043,8.8484,0.84,-0.78,2.54,0.844
+E5 control: structured fields only (no text),30min,peak,608400,3.0825,0.0056,6.0054,0.24,-0.14,0.63,0.904
+E5 control: shuffled incident times,15min,all,3385958,1.3265,0.0026,2.7832,0.08,-0.05,0.22,0.875
+E5 control: shuffled incident times,15min,affected,11451,2.936,0.0332,6.0759,0.59,-1.1,2.07,0.753
+E5 control: shuffled incident times,15min,peak,608400,2.2758,0.0027,4.256,0.27,0.02,0.51,0.983
+E5 control: shuffled incident times,30min,all,3385958,1.6493,0.0035,3.7623,0.08,-0.1,0.27,0.804
+E5 control: shuffled incident times,30min,affected,11451,4.2749,0.0375,8.853,1.06,-0.56,2.58,0.912
+E5 control: shuffled incident times,30min,peak,608400,3.0831,0.0064,5.9885,0.23,-0.07,0.53,0.93
+E5 upper bound: look-ahead (recorded end time),15min,all,3385958,1.3251,0.0039,2.7789,0.18,0.02,0.37,0.984
+E5 upper bound: look-ahead (recorded end time),15min,affected,11451,2.9672,0.0199,6.1118,-0.47,-1.94,0.89,0.244
+E5 upper bound: look-ahead (recorded end time),15min,peak,608400,2.2732,0.0056,4.2521,0.38,0.16,0.62,1.0
+E5 upper bound: look-ahead (recorded end time),30min,all,3385958,1.6471,0.0051,3.7533,0.21,-0.03,0.46,0.961
+E5 upper bound: look-ahead (recorded end time),30min,affected,11451,4.2876,0.0151,8.8327,0.77,-0.66,2.02,0.858
+E5 upper bound: look-ahead (recorded end time),30min,peak,608400,3.0696,0.0031,5.9575,0.66,0.39,0.94,1.0

@@ -1,0 +1,339 @@
+{
+  "gold_records": 466,
+  "out_of_template_records": 0,
+  "annotators": {
+    "Akshat": 253,
+    "Akshay + Aryan": 149,
+    "all three": 50,
+    "adjudicated": 14
+  },
+  "entities_per_label": {
+    "ROAD": 477,
+    "LOC": 708,
+    "INCIDENT": 482,
+    "SEVERITY": 58,
+    "DURATION": 1,
+    "LANES": 303
+  },
+  "under_supported_labels": [
+    "DURATION"
+  ],
+  "excluded": [],
+  "split_sizes": {
+    "template": {
+      "test": 94,
+      "dev": 46,
+      "train": 326
+    },
+    "random": {
+      "test": 93,
+      "dev": 47,
+      "train": 326
+    }
+  },
+  "template_groups_shared_by_train_and_test": 0,
+  "docbin": {
+    "template/test": {
+      "docs": 94,
+      "entities": 420,
+      "dropped_or_trimmed": 12,
+      "dropped_examples": [
+        {
+          "id": "A-2889215",
+          "span": "Main St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-2046191",
+          "span": "Exit 32A",
+          "label": "LOC"
+        },
+        {
+          "id": "A-78389",
+          "span": "10th St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-2451934",
+          "span": "Hill St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-3068408",
+          "span": "Cesar Chavez St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-1531351",
+          "span": "New York St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-523147",
+          "span": "Exit 7A",
+          "label": "LOC"
+        },
+        {
+          "id": "A-595215",
+          "span": "Stenmark Dr",
+          "label": "LOC"
+        },
+        {
+          "id": "A-533709",
+          "span": "Us",
+          "label": "LOC"
+        },
+        {
+          "id": "A-3096360",
+          "span": "Starr St",
+          "label": "LOC"
+        }
+      ]
+    },
+    "template/dev": {
+      "docs": 46,
+      "entities": 189,
+      "dropped_or_trimmed": 14,
+      "dropped_examples": [
+        {
+          "id": "A-658120",
+          "span": "Exit 33 3rd St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-3530134",
+          "span": "43rd St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-3530134",
+          "span": "47th St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-712125",
+          "span": "Exit 39 182nd St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-5485266",
+          "span": "Yorba St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-3143275",
+          "span": "Exit 16 Hillery Dr",
+          "label": "LOC"
+        },
+        {
+          "id": "A-3154695",
+          "span": "Exits 29A 29B Maritime Academy Dr",
+          "label": "LOC"
+        },
+        {
+          "id": "A-6647079",
+          "span": "Collision",
+          "label": "INCIDENT"
+        },
+        {
+          "id": "A-656149",
+          "span": "Fletcher Dr",
+          "label": "LOC"
+        },
+        {
+          "id": "A-687783",
+          "span": "#2 lane blocked",
+          "label": "LANES"
+        }
+      ]
+    },
+    "template/train": {
+      "docs": 326,
+      "entities": 1416,
+      "dropped_or_trimmed": 38,
+      "dropped_examples": [
+        {
+          "id": "A-3406758",
+          "span": "Exit 31B Humboldt St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-2555303",
+          "span": "Exit 1A 17th St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-398610",
+          "span": "1st St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-701399",
+          "span": "17th St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-807670",
+          "span": "Exit 143 Main St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-1679823",
+          "span": "Via Verde St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-2961319",
+          "span": "Exit 105B Main St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-1442524",
+          "span": "Watts St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-2235022",
+          "span": "26th St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-25631",
+          "span": "Vermont St",
+          "label": "LOC"
+        }
+      ]
+    },
+    "random/test": {
+      "docs": 93,
+      "entities": 403,
+      "dropped_or_trimmed": 13,
+      "dropped_examples": [
+        {
+          "id": "A-2361319",
+          "span": "Exit 386A Santa Clara St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-398610",
+          "span": "1st St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-2522662",
+          "span": "Pintail Dr",
+          "label": "LOC"
+        },
+        {
+          "id": "A-4386651",
+          "span": "Auberry Dr",
+          "label": "LOC"
+        },
+        {
+          "id": "A-6825298",
+          "span": "2 LN",
+          "label": "LOC"
+        },
+        {
+          "id": "A-1180748",
+          "span": "Exit 14 Brookhurst St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-1872505",
+          "span": "Exits 29A 29B",
+          "label": "LOC"
+        },
+        {
+          "id": "A-2704047",
+          "span": "112th St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-5485266",
+          "span": "Yorba St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-351144",
+          "span": "Exit 135A 4th St",
+          "label": "LOC"
+        }
+      ]
+    },
+    "random/dev": {
+      "docs": 47,
+      "entities": 210,
+      "dropped_or_trimmed": 2,
+      "dropped_examples": [
+        {
+          "id": "A-3143275",
+          "span": "Exit 16 Hillery Dr",
+          "label": "LOC"
+        },
+        {
+          "id": "A-3154695",
+          "span": "Exits 29A 29B Maritime Academy Dr",
+          "label": "LOC"
+        }
+      ]
+    },
+    "random/train": {
+      "docs": 326,
+      "entities": 1412,
+      "dropped_or_trimmed": 49,
+      "dropped_examples": [
+        {
+          "id": "A-683727",
+          "span": "Exit 11 Euclid St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-523147",
+          "span": "Exit 7A",
+          "label": "LOC"
+        },
+        {
+          "id": "A-3530134",
+          "span": "43rd St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-3530134",
+          "span": "47th St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-78389",
+          "span": "10th St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-352595",
+          "span": "Exit 83 5th St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-2243236",
+          "span": "1st St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-3068408",
+          "span": "Cesar Chavez St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-807670",
+          "span": "Exit 143 Main St",
+          "label": "LOC"
+        },
+        {
+          "id": "A-2987889",
+          "span": "Exit 10 Bay Marina Dr",
+          "label": "LOC"
+        }
+      ]
+    }
+  }
+}

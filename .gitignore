@@ -1,0 +1,28 @@
+# Environments and caches
+.venv/
+**/node_modules/
+__pycache__/
+.pytest_cache/
+frontend/dist/
+
+# Bulk data: re-create from the backup zips (see BACKUP_MANIFEST.txt)
+datasets/*
+!datasets/metadata/
+!datasets/annotations/
+datasets/annotations/severity/*.parquet
+datasets/annotations/severity/bert/
+/models/
+results/predictions/
+
+# Regenerable upload packages
+*.zip
+results/predictions_val/
+
+# Internal documents, drafts, and local logs
+HANDOVER.md
+BACKUP_MANIFEST.txt
+archive/
+reports/
+docs/*
+!docs/DATA_LICENSES.md
+logs/

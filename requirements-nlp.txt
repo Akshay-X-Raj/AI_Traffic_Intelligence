@@ -1,0 +1,4 @@
+# NLP-stage dependencies, on top of requirements-training.txt (same venv on Anaconda base).
+# Verified 2026-11-19: Windows 11, Python 3.14.6; installed from PyPI wheels (pip install --only-binary=:all: spacy==3.8.18).
+# src/nlp blocks torch inside NLP processes (thinc would otherwise import it and hit the MKL/OpenMP crash; see src/nlp/__init__.py).
+spacy==3.8.18

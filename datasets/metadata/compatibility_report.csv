@@ -1,0 +1,18 @@
+aspect,item,value,result,note
+temporal,METR-LA period vs US Accidents coverage,METR-LA 2012-03-01 to 2012-06-27; US Accidents starts 2016-01-14,NO OVERLAP,METR-LA stays traffic-only; no incidents are attached or shifted
+temporal,PeMS-BAY period vs US Accidents coverage,PeMS-BAY 2017-01-01 to 2017-06-30,OVERLAP (full period),verified from data
+temporal,Time zone convention,PeMS-BAY index skips 2017-03-12 02:00-02:55 (local wall clock); all Bay incidents Timezone=US/Pacific,COMPATIBLE,both local Pacific time; no conversion needed
+temporal,Incidents starting in nonexistent DST hour,0,OK,
+geographic,PeMS-BAY sensor bounding box,"lat [37.250424, 37.427486], lon [-122.079539, -121.840267]",San Jose / South Bay only,margin 2 km for filtering
+funnel,US Accidents rows,7728394,,
+funnel,California rows,1741433,,
+funnel,California rows in PeMS-BAY period,82241,,
+funnel,... and inside sensor bbox + 2 km,3497,,incidents_bay_2017.parquet
+funnel,... after flagging exact duplicates,3494,,
+spatial,incidents with >=1 sensor within 0.5km,2864,same freeway: 2161,same freeway and direction not opposite: 1918
+spatial,incidents with >=1 sensor within 1.0km,3102,same freeway: 2305,same freeway and direction not opposite: 2175
+spatial,incidents with >=1 sensor within 2.0km,3336,same freeway: 2418,same freeway and direction not opposite: 2322
+mapping,"incidents mapped (primary rule: 1 km, same freeway, direction not opposite)",2175,62.2% of unique Bay incidents,"by split {'train': 1651, 'test': 304, 'val': 220}"
+mapping,sensors touched by mapped incidents,292,of 325,
+mapping,"share of (step, node) cells with an active incident",0.234%,,D_default = 30 min
+validation,"speed deviation at mapped sensors (-120, 0, +20, +120 min)","[-1.101, -1.738, -1.806, -1.002]","placebo [-0.407, -0.59, -0.481, -0.403]",mph vs time-of-week median; dip around start supports alignment

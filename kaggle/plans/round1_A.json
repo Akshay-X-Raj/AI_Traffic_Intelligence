@@ -1,0 +1,266 @@
+{
+ "package": "A",
+ "round": 1,
+ "gpus": [
+  [
+   {
+    "exp": "experiments/X1_rnn_wide_pems_bay.yaml",
+    "model": "lstm",
+    "stage": "tune",
+    "seeds": [
+     0
+    ],
+    "point": {
+     "batch": 32,
+     "lr": 0.001,
+     "dropout": 0.0,
+     "hidden": 256,
+     "emb": 16
+    },
+    "est_min": 131
+   },
+   {
+    "exp": "experiments/X1_rnn_wide_pems_bay.yaml",
+    "model": "lstm",
+    "stage": "tune",
+    "seeds": [
+     0
+    ],
+    "point": {
+     "batch": 32,
+     "lr": 0.002,
+     "dropout": 0.0,
+     "hidden": 128,
+     "emb": 16
+    },
+    "est_min": 62
+   },
+   {
+    "exp": "experiments/X1_rnn_wide_metr_la.yaml",
+    "model": "lstm",
+    "stage": "tune",
+    "seeds": [
+     0
+    ],
+    "point": {
+     "batch": 32,
+     "lr": 0.001,
+     "dropout": 0.0,
+     "hidden": 256,
+     "emb": 0
+    },
+    "est_min": 56
+   },
+   {
+    "exp": "experiments/X1_rnn_wide_pems_bay.yaml",
+    "model": "gru",
+    "stage": "tune",
+    "seeds": [
+     0
+    ],
+    "point": {
+     "batch": 32,
+     "lr": 0.002,
+     "dropout": 0.0,
+     "hidden": 128,
+     "emb": 0
+    },
+    "est_min": 51
+   },
+   {
+    "exp": "experiments/X1_rnn_wide_metr_la.yaml",
+    "model": "gru",
+    "stage": "tune",
+    "seeds": [
+     0
+    ],
+    "point": {
+     "batch": 32,
+     "lr": 0.001,
+     "dropout": 0.0,
+     "hidden": 256,
+     "emb": 0
+    },
+    "est_min": 43
+   },
+   {
+    "exp": "experiments/X1_rnn_wide_metr_la.yaml",
+    "model": "lstm",
+    "stage": "tune",
+    "seeds": [
+     0
+    ],
+    "point": {
+     "batch": 32,
+     "lr": 0.001,
+     "dropout": 0.0,
+     "hidden": 128,
+     "emb": 16
+    },
+    "est_min": 33
+   },
+   {
+    "exp": "experiments/X1_rnn_wide_metr_la.yaml",
+    "model": "gru",
+    "stage": "tune",
+    "seeds": [
+     0
+    ],
+    "point": {
+     "batch": 32,
+     "lr": 0.001,
+     "dropout": 0.0,
+     "hidden": 128,
+     "emb": 0
+    },
+    "est_min": 24
+   },
+   {
+    "exp": "experiments/X1_rnn_wide_metr_la.yaml",
+    "model": "lstm",
+    "stage": "tune",
+    "seeds": [
+     0
+    ],
+    "point": {
+     "batch": 32,
+     "lr": 0.002,
+     "dropout": 0.0,
+     "hidden": 64,
+     "emb": 0
+    },
+    "est_min": 19
+   }
+  ],
+  [
+   {
+    "exp": "experiments/X1_rnn_wide_pems_bay.yaml",
+    "model": "lstm",
+    "stage": "tune",
+    "seeds": [
+     0
+    ],
+    "point": {
+     "batch": 32,
+     "lr": 0.001,
+     "dropout": 0.0,
+     "hidden": 256,
+     "emb": 0
+    },
+    "est_min": 125
+   },
+   {
+    "exp": "experiments/X1_rnn_wide_pems_bay.yaml",
+    "model": "gru",
+    "stage": "tune",
+    "seeds": [
+     0
+    ],
+    "point": {
+     "batch": 32,
+     "lr": 0.001,
+     "dropout": 0.0,
+     "hidden": 128,
+     "emb": 16
+    },
+    "est_min": 63
+   },
+   {
+    "exp": "experiments/X1_rnn_wide_metr_la.yaml",
+    "model": "lstm",
+    "stage": "tune",
+    "seeds": [
+     0
+    ],
+    "point": {
+     "batch": 32,
+     "lr": 0.001,
+     "dropout": 0.0,
+     "hidden": 256,
+     "emb": 16
+    },
+    "est_min": 58
+   },
+   {
+    "exp": "experiments/X1_rnn_wide_pems_bay.yaml",
+    "model": "lstm",
+    "stage": "tune",
+    "seeds": [
+     0
+    ],
+    "point": {
+     "batch": 32,
+     "lr": 0.001,
+     "dropout": 0.0,
+     "hidden": 64,
+     "emb": 16
+    },
+    "est_min": 52
+   },
+   {
+    "exp": "experiments/X1_rnn_wide_pems_bay.yaml",
+    "model": "gru",
+    "stage": "tune",
+    "seeds": [
+     0
+    ],
+    "point": {
+     "batch": 32,
+     "lr": 0.001,
+     "dropout": 0.0,
+     "hidden": 64,
+     "emb": 16
+    },
+    "est_min": 45
+   },
+   {
+    "exp": "experiments/X1_rnn_wide_metr_la.yaml",
+    "model": "lstm",
+    "stage": "tune",
+    "seeds": [
+     0
+    ],
+    "point": {
+     "batch": 32,
+     "lr": 0.001,
+     "dropout": 0.0,
+     "hidden": 128,
+     "emb": 0
+    },
+    "est_min": 31
+   },
+   {
+    "exp": "experiments/X1_rnn_wide_metr_la.yaml",
+    "model": "gru",
+    "stage": "tune",
+    "seeds": [
+     0
+    ],
+    "point": {
+     "batch": 32,
+     "lr": 0.001,
+     "dropout": 0.0,
+     "hidden": 128,
+     "emb": 16
+    },
+    "est_min": 26
+   },
+   {
+    "exp": "experiments/X1_rnn_wide_metr_la.yaml",
+    "model": "gru",
+    "stage": "tune",
+    "seeds": [
+     0
+    ],
+    "point": {
+     "batch": 32,
+     "lr": 0.001,
+     "dropout": 0.0,
+     "hidden": 64,
+     "emb": 16
+    },
+    "est_min": 18
+   }
+  ]
+ ]
+}

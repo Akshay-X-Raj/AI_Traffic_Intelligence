@@ -1,0 +1,57 @@
+# Phase 2A - Modern forecasting benchmark on PeMS-BAY (10 seeds per model, validation predictions saved for conformal)
+id: P2_modern_pems_bay
+dataset: pems_bay
+inputs: [speed, tod, dow]
+save_val_pred: true
+training: {max_epochs: 100, patience: 12, batch: 64, weight_decay: 0.0001}
+tune_seed: 0
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+grid:
+  lr: [0.002, 0.001]
+models:
+  stid:
+    model: stid
+    embed_dim: 32
+    node_dim: 32
+    temp_dim: 32
+    num_layers: 3
+    dropout: 0.15
+    grid: {lr: [0.002, 0.001]}
+  gwnet:
+    model: gwnet
+    residual_channels: 32
+    dilation_channels: 32
+    skip_channels: 128
+    end_channels: 256
+    apt_dim: 10
+    K: 2
+    dropout: 0.3
+    grid: {lr: [0.002, 0.001]}
+  patchstg:
+    model: patchstg
+    d_model: 64
+    node_dim: 32
+    temp_dim: 32
+    tree_depth: 4
+    num_heads: 4
+    num_layers: 3
+    dropout: 0.1
+    grid: {lr: [0.001, 0.0005]}
+  staeformer:
+    model: staeformer
+    input_dim: 24
+    tod_dim: 24
+    dow_dim: 24
+    adp_dim: 56
+    ffn_dim: 256
+    num_heads: 4
+    num_layers: 3
+    dropout: 0.1
+    batch: 64
+    amp: true
+    grid: {lr: [0.001, 0.0005]}
+labels:
+  stid: STID
+  gwnet: Graph WaveNet
+  patchstg: PatchSTG
+  staeformer: STAEformer

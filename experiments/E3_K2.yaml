@@ -1,0 +1,13 @@
+﻿# E3 architecture ablation on METR-LA (blueprint 19.4): the E1 STGCN with its selected configuration (lr 0.0005,
+# batch 32, dropout 0) and ONE change; seeds 0-2 compare with E1 STGCN seeds 0-2 (three seeds per row). Laptop GPU, like E1.
+# Variant: Chebyshev order K = 2 instead of 3
+id: E3_K2
+dataset: metr_la
+inputs: [speed, tod]
+training: {max_epochs: 100, patience: 10, inputs: [speed, tod]}
+tune_seed: 0
+seeds: [0, 1, 2]
+grid: {batch: [32], lr: [0.0005], dropout: [0.0]}
+models:
+  stgcn: {model: stgcn, K: 2, kt: 3, gate: glu, channels: [64, 16, 64]}
+labels: {stgcn: "STGCN, K = 2"}

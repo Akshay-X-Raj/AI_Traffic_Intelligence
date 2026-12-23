@@ -1,0 +1,92 @@
+[
+ {
+  "exp": "experiments/X1_rnn_wide_pems_bay.yaml",
+  "model": "gru",
+  "stage": "all",
+  "seeds": [
+   5
+  ],
+  "prio": 3,
+  "point": {
+   "batch": 32,
+   "lr": 0.001,
+   "dropout": 0.0,
+   "hidden": 256,
+   "emb": 16
+  },
+  "est_min": 178,
+  "guard": 1.1
+ },
+ {
+  "exp": "experiments/X1_rnn_wide_pems_bay.yaml",
+  "model": "gru",
+  "stage": "all",
+  "seeds": [
+   6
+  ],
+  "prio": 3,
+  "point": {
+   "batch": 32,
+   "lr": 0.001,
+   "dropout": 0.0,
+   "hidden": 256,
+   "emb": 16
+  },
+  "est_min": 178,
+  "guard": 1.1
+ },
+ {
+  "exp": "experiments/X1_rnn_wide_pems_bay.yaml",
+  "model": "gru",
+  "stage": "all",
+  "seeds": [
+   7
+  ],
+  "prio": 3,
+  "point": {
+   "batch": 32,
+   "lr": 0.001,
+   "dropout": 0.0,
+   "hidden": 256,
+   "emb": 16
+  },
+  "est_min": 178,
+  "guard": 1.1
+ },
+ {
+  "exp": "experiments/X1_rnn_wide_pems_bay.yaml",
+  "model": "gru",
+  "stage": "all",
+  "seeds": [
+   8
+  ],
+  "prio": 3,
+  "point": {
+   "batch": 32,
+   "lr": 0.001,
+   "dropout": 0.0,
+   "hidden": 256,
+   "emb": 16
+  },
+  "est_min": 178,
+  "guard": 1.1
+ },
+ {
+  "exp": "experiments/X1_rnn_wide_pems_bay.yaml",
+  "model": "gru",
+  "stage": "all",
+  "seeds": [
+   9
+  ],
+  "prio": 3,
+  "point": {
+   "batch": 32,
+   "lr": 0.001,
+   "dropout": 0.0,
+   "hidden": 256,
+   "emb": 16
+  },
+  "est_min": 178,
+  "guard": 1.1
+ }
+]

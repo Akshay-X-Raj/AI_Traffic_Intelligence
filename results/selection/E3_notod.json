@@ -1,0 +1,24 @@
+{
+  "stgcn": {
+    "grid": [
+      {
+        "run": "stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_speed_s0",
+        "batch": 32,
+        "lr": 0.0005,
+        "dropout": 0.0,
+        "val_mae": 2.8541321525299037,
+        "best_epoch": 41,
+        "sec_per_epoch": 23.322546771928376
+      }
+    ],
+    "selected": {
+      "run": "stgcn_lr0.0005_batch32_dropout0.0_K3_kt3_gateglu_speed_s0",
+      "batch": 32,
+      "lr": 0.0005,
+      "dropout": 0.0,
+      "val_mae": 2.8541321525299037,
+      "best_epoch": 41,
+      "sec_per_epoch": 23.322546771928376
+    }
+  }
+}

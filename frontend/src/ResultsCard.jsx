@@ -1,0 +1,120 @@
+import React, { useEffect, useState } from "react";
+import { api } from "./api.js";
+import { Segmented } from "./ui.jsx";
+
+// Headline test results (Tables R1/R2/R3, read live from results/tables via /api/metrics): mean test MAE over seeds.
+const ROWS = [
+  ["HA", "Historical average", "classical"],
+  ["Persistence", "Persistence", "classical"],
+  ["ARIMA(6,1,2)", "ARIMA(6,1,2)", "classical"],
+  ["ARIMA(3,0,1)", "ARIMA(3,0,1)", "classical"],
+  ["Ridge (12 lags + HA)", "Ridge regression", "classical"],
+  ["LSTM (shared)", "LSTM (original)", "rnn"],
+  ["GRU (shared)", "GRU (original)", "rnn"],
+  ["LSTM (shared, wide grid)", "LSTM (improved)", "rnn2"],
+  ["GRU (shared, wide grid)", "GRU (improved)", "rnn2"],
+  ["STGCN", "STGCN", "best"],
+];
+const HZ = ["15min", "30min", "60min"];
+let cached = null;   // one request for both views
+
+const num = (x) => parseFloat(String(x ?? "").split(" ")[0]);
+
+export default function ResultsCard({ ds }) {
+  const [m, setM] = useState(null);
+  const [err, setErr] = useState(null);
+  const [hz, setHz] = useState("30min");
+  useEffect(() => {
+    cached = cached ?? api.metrics();
+    cached.then(setM).catch((e) => { cached = null; setErr(e.message); });
+  }, []);
+  const table = m?.[ds === "metr_la" ? "R1_metr_la" : "R2_pems_bay"] ?? [];
+  const cell = (model, h) => table.find((r) => r.Model === model && r.Horizon === h);
+  const r3 = (m?.R3_h1 ?? []).filter((r) => r.Dataset === (ds === "metr_la" ? "METR-LA" : "PeMS-BAY"));
+  const gain = (h, col) => r3.find((r) => r.Horizon === h)?.[col];
+  const rows = ROWS.map(([k, label, kind]) => ({ k, label, kind, v: num(cell(k, hz)?.MAE), sd: String(cell(k, hz)?.MAE ?? "").split("± ")[1] }))
+    .filter((r) => !Number.isNaN(r.v)).sort((a, b) => b.v - a.v);
+  const max = Math.max(...rows.map((r) => r.v), 1);
+  const seeds = cell("STGCN", "15min")?.Seeds;
+  const confRows = (m?.conformal_adaptive ?? []).filter(
+    (r) => r.dataset === ds && r.model === "STGCN" && r.horizon === "30min" && Number(r.level) === 0.9 && r.subset === "all"
+  );
+  const riskRows = (m?.risk_aware_routing ?? []).filter(
+    (r) => r.network === "freeway" && r.subset === "all" && ["STGCN mean", "STGCN risk (tod 90%)", "STGCN risk (regime 90%)", "STGCN risk (regime 95%)"].includes(r.strategy)
+  );
+  return (
+    <>
+      <section className="card">
+        <div className="card-head"><h2>Test error by model</h2><Segmented label="Horizon" value={hz} onChange={setHz} options={HZ.map((h) => [h, h.replace("min", " min")])} /></div>
+        {err && <p className="error">{err}</p>}
+        {!m && !err && <p className="hint">Loading…</p>}
+        {m && (
+          <>
+            <div className="bars" role="table" aria-label={`Test MAE at ${hz}`}>
+              {rows.map((r) => (
+                <div key={r.k} className={`bar-row ${r.kind}`} role="row">
+                  <span className="bar-label" role="cell">{r.label}</span>
+                  <span className="bar-track" role="cell"><span className="bar-fill" style={{ width: `${(100 * r.v) / max}%` }} /></span>
+                  <span className="bar-val" role="cell">{r.v.toFixed(3)}</span>
+                </div>
+              ))}
+            </div>
+            <p className="hint">Mean absolute error in mph on the whole test split (lower is better); neural models are the mean of {seeds ?? 10} training seeds.</p>
+          </>
+        )}
+      </section>
+      {m && gain("15min", "vs LSTM (shared, wide grid)") !== undefined && (
+        <section className="card">
+          <h2>How much better STGCN is</h2>
+          <table className="res">
+            <thead><tr><th>Error lower than…</th>{HZ.map((h) => <th key={h}>{h.replace("min", " min")}</th>)}</tr></thead>
+            <tbody>
+              {[["vs HA", "Historical average"], ["vs ARIMA(6,1,2)", "ARIMA(6,1,2)"], ["vs LSTM (shared)", "LSTM (original)"],
+                ["vs LSTM (shared, wide grid)", "LSTM (improved)"]].map(([col, label]) => (
+                <tr key={col} className={col.includes("wide") ? "best" : ""}>
+                  <td>{label}</td>{HZ.map((h) => <td key={h}>{gain(h, col)} %</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="hint">"Improved" RNNs have a per-sensor embedding and a wider tuning grid. STGCN still wins at every reported
+            horizon, in every bootstrap resample of test days, and by about twice as much in congestion.</p>
+        </section>
+      )}
+      {m && (confRows.length > 0 || riskRows.length > 0) && (
+        <section className="card">
+          <h2>Uncertainty &amp; risk-aware routing</h2>
+          {confRows.length > 0 && (
+            <table className="res">
+              <thead><tr><th>Conformal (30 min, 90%)</th><th>Cov.</th><th>Width</th></tr></thead>
+              <tbody>
+                {confRows.slice(0, 5).map((r) => (
+                  <tr key={r.method} className={r.method.includes("regime") ? "best" : ""}>
+                    <td>{r.method}</td>
+                    <td>{(100 * Number(r.coverage)).toFixed(1)}%</td>
+                    <td>{Number(r.width).toFixed(2)} mph</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {ds === "pems_bay" && riskRows.length > 0 && (
+            <table className="res">
+              <thead><tr><th>Routing (1,000 trips)</th><th>OTAR</th><th>Buf.</th></tr></thead>
+              <tbody>
+                {riskRows.map((r) => (
+                  <tr key={r.strategy} className={r.strategy.includes("regime 90") ? "best" : ""}>
+                    <td>{r.strategy.replace("STGCN ", "")}</td>
+                    <td>{Number(r.otar_pct).toFixed(1)}%</td>
+                    <td>+{Number(r.mean_buffer_pct).toFixed(1)}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          <p className="hint">Phase 1 adaptive conformal prediction &amp; lower-bound routing reliability (OTAR = on-time arrival rate within conformal budget).</p>
+        </section>
+      )}
+    </>
+  );
+}

@@ -1,0 +1,41 @@
+{
+  "model": "bert-base-uncased",
+  "seed": 2,
+  "best_epoch": 1,
+  "best_val_macro_f1": 0.8631565462576397,
+  "train_rows": 150000,
+  "train_truncated_at_64_tokens": 0.0005466666666666667,
+  "gpu": "Tesla T4",
+  "recipe": {
+    "lr": 2e-05,
+    "batch": 32,
+    "epochs": 3,
+    "max_length": 64,
+    "weight_decay": 0.01,
+    "warmup": 0.1,
+    "fp16": true,
+    "class_weights": [
+      0.5,
+      1.0458062887191772,
+      22.831050872802734
+    ]
+  },
+  "test": {
+    "macro_f1": 0.8513930456989144,
+    "f1_per_class": {
+      "Low": 0.97195361327537,
+      "Medium": 0.8678102926337034,
+      "High": 0.71441523118767
+    },
+    "accuracy": 0.9526
+  },
+  "test_masked": {
+    "macro_f1": 0.7547617026490364,
+    "f1_per_class": {
+      "Low": 0.9704474956116094,
+      "Medium": 0.8641587640520002,
+      "High": 0.42967884828349945
+    },
+    "accuracy": 0.94864
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "unique_descriptions_in_pool": 807103,
+  "sampled": 1200,
+  "templates_in_sample": 1200,
+  "keyword_counts_unique_descriptions": {
+    "lane_mention": 204187,
+    "road_closed": 26101,
+    "duration_like": 733,
+    "severity_words": 1118,
+    "slow_traffic": 36225,
+    "blocked": 249094
+  },
+  "note": "keyword counts are regex matches, not annotations"
+}
