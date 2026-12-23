@@ -1,0 +1,25 @@
+# Phase 2B Control - STAEformer-FiLM with time-shuffled incident channels
+id: P2B_fusion_pems_bay_shuffled
+dataset: pems_bay
+inputs: [speed, tod, dow, inc_shuffled]
+save_val_pred: true
+training: {max_epochs: 100, patience: 12, batch: 64, weight_decay: 0.0001, amp: true}
+tune_seed: 0
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+grid:
+  lr: [0.001, 0.0005]
+models:
+  staeformer_film:
+    model: staeformer_film
+    input_dim: 24
+    tod_dim: 24
+    dow_dim: 24
+    adp_dim: 56
+    ffn_dim: 256
+    num_heads: 4
+    num_layers: 3
+    inc_dim: 32
+    dropout: 0.1
+    grid: {lr: [0.001, 0.0005]}
+labels:
+  staeformer_film: STAEformer-FiLM (shuffled)

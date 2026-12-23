@@ -1,0 +1,16 @@
+# E1 - forecasting benchmark on METR-LA (blueprint 19.4). Non-neural baselines: src.training.run_baselines.
+id: E1_metr_la
+dataset: metr_la
+inputs: [speed, tod]
+training: {max_epochs: 100, patience: 10}
+tune_seed: 0
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]   # extended from 3 to 10 seeds on 2026-11-19 (seeds 0-2 reused)
+grid:                     # blueprint 11.7 search space (validation only); batch-major order so the batch-64 half finishes first
+  batch: [64, 32]
+  lr: [0.001, 0.0005]
+  dropout: [0.0, 0.3]
+models:                   # STGCN first (main model)
+  stgcn: {model: stgcn, K: 3, kt: 3, gate: glu, channels: [64, 16, 64]}
+  gru:   {model: gru, hidden: 64, layers: 2}
+  lstm:  {model: lstm, hidden: 64, layers: 2}
+labels: {lstm: LSTM (shared), gru: GRU (shared), stgcn: STGCN}

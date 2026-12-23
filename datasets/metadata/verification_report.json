@@ -1,0 +1,442 @@
+{
+  "run_utc": "2026-11-17T12:37:26+00:00",
+  "passed": 87,
+  "failed": 0,
+  "checks": [
+    {
+      "check": "exists datasets/raw/metr_la/graph_sensor_ids.txt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "size datasets/raw/metr_la/graph_sensor_ids.txt",
+      "ok": true,
+      "detail": "1448 bytes"
+    },
+    {
+      "check": "git blob sha datasets/raw/metr_la/graph_sensor_ids.txt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 datasets/raw/metr_la/graph_sensor_ids.txt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "exists datasets/raw/metr_la/graph_sensor_locations.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "size datasets/raw/metr_la/graph_sensor_locations.csv",
+      "ok": true,
+      "detail": "6341 bytes"
+    },
+    {
+      "check": "git blob sha datasets/raw/metr_la/graph_sensor_locations.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 datasets/raw/metr_la/graph_sensor_locations.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "exists datasets/raw/metr_la/distances_la_2012.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "size datasets/raw/metr_la/distances_la_2012.csv",
+      "ok": true,
+      "detail": "6393348 bytes"
+    },
+    {
+      "check": "git blob sha datasets/raw/metr_la/distances_la_2012.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 datasets/raw/metr_la/distances_la_2012.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "exists datasets/raw/metr_la/adj_mx.pkl",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "size datasets/raw/metr_la/adj_mx.pkl",
+      "ok": true,
+      "detail": "680459 bytes"
+    },
+    {
+      "check": "git blob sha datasets/raw/metr_la/adj_mx.pkl",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 datasets/raw/metr_la/adj_mx.pkl",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "exists datasets/raw/pems_bay/graph_sensor_locations_bay.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "size datasets/raw/pems_bay/graph_sensor_locations_bay.csv",
+      "ok": true,
+      "detail": "9750 bytes"
+    },
+    {
+      "check": "git blob sha datasets/raw/pems_bay/graph_sensor_locations_bay.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 datasets/raw/pems_bay/graph_sensor_locations_bay.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "exists datasets/raw/pems_bay/distances_bay_2017.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "size datasets/raw/pems_bay/distances_bay_2017.csv",
+      "ok": true,
+      "detail": "175771 bytes"
+    },
+    {
+      "check": "git blob sha datasets/raw/pems_bay/distances_bay_2017.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 datasets/raw/pems_bay/distances_bay_2017.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "exists datasets/raw/pems_bay/adj_mx_bay.pkl",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "size datasets/raw/pems_bay/adj_mx_bay.pkl",
+      "ok": true,
+      "detail": "1681480 bytes"
+    },
+    {
+      "check": "git blob sha datasets/raw/pems_bay/adj_mx_bay.pkl",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 datasets/raw/pems_bay/adj_mx_bay.pkl",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "exists datasets/raw/metr_la/metr-la.h5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "size datasets/raw/metr_la/metr-la.h5",
+      "ok": true,
+      "detail": "57038056 bytes"
+    },
+    {
+      "check": "sha256 datasets/raw/metr_la/metr-la.h5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "exists datasets/raw/pems_bay/pems-bay.h5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "size datasets/raw/pems_bay/pems-bay.h5",
+      "ok": true,
+      "detail": "135930936 bytes"
+    },
+    {
+      "check": "sha256 datasets/raw/pems_bay/pems-bay.h5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "exists datasets/raw/us_accidents/US_Accidents_March23.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "size datasets/raw/us_accidents/US_Accidents_March23.csv",
+      "ok": true,
+      "detail": "3058183727 bytes"
+    },
+    {
+      "check": "sha256 datasets/raw/us_accidents/US_Accidents_March23.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "exists datasets/raw/weather/open_meteo_batch_00.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "size datasets/raw/weather/open_meteo_batch_00.json",
+      "ok": true,
+      "detail": "7437777 bytes"
+    },
+    {
+      "check": "sha256 datasets/raw/weather/open_meteo_batch_00.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "exists datasets/raw/weather/open_meteo_batch_01.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "size datasets/raw/weather/open_meteo_batch_01.json",
+      "ok": true,
+      "detail": "7436108 bytes"
+    },
+    {
+      "check": "sha256 datasets/raw/weather/open_meteo_batch_01.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "exists datasets/raw/weather/open_meteo_batch_02.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "size datasets/raw/weather/open_meteo_batch_02.json",
+      "ok": true,
+      "detail": "7437028 bytes"
+    },
+    {
+      "check": "sha256 datasets/raw/weather/open_meteo_batch_02.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "exists datasets/raw/weather/open_meteo_batch_03.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "size datasets/raw/weather/open_meteo_batch_03.json",
+      "ok": true,
+      "detail": "7438394 bytes"
+    },
+    {
+      "check": "sha256 datasets/raw/weather/open_meteo_batch_03.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "exists datasets/raw/weather/open_meteo_batch_04.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "size datasets/raw/weather/open_meteo_batch_04.json",
+      "ok": true,
+      "detail": "7438201 bytes"
+    },
+    {
+      "check": "sha256 datasets/raw/weather/open_meteo_batch_04.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "exists datasets/raw/weather/open_meteo_batch_05.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "size datasets/raw/weather/open_meteo_batch_05.json",
+      "ok": true,
+      "detail": "7439240 bytes"
+    },
+    {
+      "check": "sha256 datasets/raw/weather/open_meteo_batch_05.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "exists datasets/raw/weather/open_meteo_batch_06.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "size datasets/raw/weather/open_meteo_batch_06.json",
+      "ok": true,
+      "detail": "3719729 bytes"
+    },
+    {
+      "check": "sha256 datasets/raw/weather/open_meteo_batch_06.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "exists datasets/raw/road_network/bay_freeway_osm.graphml",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "size datasets/raw/road_network/bay_freeway_osm.graphml",
+      "ok": true,
+      "detail": "1891254 bytes"
+    },
+    {
+      "check": "sha256 datasets/raw/road_network/bay_freeway_osm.graphml",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "metr_la shape",
+      "ok": true,
+      "detail": "(34272, 207)"
+    },
+    {
+      "check": "metr_la sensor order h5==sensors.parquet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "metr_la adjacency shape",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "metr_la processed speed equals raw",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "metr_la splits chronological and disjoint",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "metr_la split sizes 70/10/20",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "metr_la scaler fitted on training rows only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "pems_bay shape",
+      "ok": true,
+      "detail": "(52116, 325)"
+    },
+    {
+      "check": "pems_bay sensor order h5==sensors.parquet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "pems_bay adjacency shape",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "pems_bay processed speed equals raw",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "pems_bay splits chronological and disjoint",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "pems_bay split sizes 70/10/20",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "pems_bay scaler fitted on training rows only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "weather tensor shape (T, N, 3)",
+      "ok": true,
+      "detail": "(52116, 325, 3)"
+    },
+    {
+      "check": "weather has no missing steps",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "incidents keep every original column",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "incidents all CA",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "incidents inside PeMS-BAY period",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "sparse incident indices in range",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "pending NLP channels are NaN, not guessed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "no incident shifted: start bin = floor(start)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "sample window shapes",
+      "ok": true,
+      "detail": "((12, 325, 14), (12, 325))"
+    },
+    {
+      "check": "15/30-min targets",
+      "ok": true,
+      "detail": "rows t+3, t+6"
+    },
+    {
+      "check": "NER annotation pool size",
+      "ok": true,
+      "detail": "1200"
+    },
+    {
+      "check": "PeMS-BAY test period held out of NLP splits",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

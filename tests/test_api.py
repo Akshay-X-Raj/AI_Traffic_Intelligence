@@ -1,0 +1,190 @@
+"""One TestClient test per endpoint (blueprint 16.10). Loads the real replay state from local files (about 10 s)."""
+import pytest
+from fastapi.testclient import TestClient
+
+from src.api.main import app
+
+T = "2017-06-01T08:00:00"
+O, D = {"lat": 37.364085, "lon": -121.901149}, {"lat": 37.253303, "lon": -121.945440}   # sensors 400001 -> 400017
+
+
+@pytest.fixture(scope="module")
+def c():
+    with TestClient(app) as client:
+        yield client
+
+
+def test_health(c):
+    j = c.get("/api/health").json()
+    assert j["status"] == "ok" and j["dataset"] == "pems_bay" and j["replay_range"][0].startswith("2017-05-25")
+
+
+def test_sensors_and_roads(c):
+    s = c.get("/api/sensors").json()
+    assert s["type"] == "FeatureCollection" and len(s["features"]) == 325
+    lon, lat = s["features"][0]["geometry"]["coordinates"]
+    assert -123 < lon < -121 and 37 < lat < 38            # GeoJSON is longitude-first
+    r = c.get("/api/roads").json()
+    assert len(r["features"]) == 751
+
+
+def test_traffic_and_forecast(c):
+    j = c.get("/api/traffic/current", params={"sim_time": T}).json()
+    assert len(j["sensors"]) == 325 and len(j["edges_mph"]) == 751
+    f = c.get("/api/forecast", params={"sim_time": T, "horizon_min": 15}).json()
+    assert f["target_time"] == "2017-06-01 08:15:00" and len(f["forecasts"]) == 325
+    assert all(0 < x["predicted"] < 100 for x in f["forecasts"])
+    assert c.get("/api/forecast", params={"sim_time": T, "horizon_min": 7}).status_code == 422
+
+
+def test_sensor_series(c):
+    j = c.get("/api/sensor/400001/series", params={"sim_time": T}).json()
+    assert len(j["observed"]) == 12 and j["observed"][-1]["t"] == "2017-06-01 08:00:00"
+    assert len(j["forecasts"]["stgcn"]) == 12 and "ground_truth" not in j      # no future data unless asked
+    assert "intervals" in j and j["intervals"]["level"] == 0.9 and len(j["intervals"]["bounds"]) == 12
+    for f, b in zip(j["forecasts"]["stgcn"], j["intervals"]["bounds"]):
+        assert b["low"] >= 0.0 and b["low"] - 0.1 <= f["speed"] <= b["high"] + 0.1
+    g = c.get("/api/sensor/400001/series", params={"sim_time": T, "ground_truth": True}).json()
+    assert g["ground_truth"][0]["t"] == "2017-06-01 08:05:00"
+    assert c.get("/api/sensor/999/series", params={"sim_time": T}).status_code == 404
+
+
+def test_bad_time(c):
+    r = c.get("/api/forecast", params={"sim_time": "2017-02-01T08:00:00"})
+    assert r.status_code == 400 and r.json()["code"] == "BAD_TIME"
+
+
+def test_incidents_never_from_the_future(c):
+    # incident A-453975 starts 2017-06-01 17:37:40: hidden at 17:35, shown at 17:40
+    ids = lambda t: {x["id"] for x in c.get("/api/incidents", params={"sim_time": t}).json()["incidents"]}
+    assert "A-453975" not in ids("2017-06-01T17:35:00")
+    assert "A-453975" in ids("2017-06-01T17:40:00")
+
+
+def test_nlp_extract(c):
+    j = c.post("/api/nlp/extract", json={"text": "Right lane blocked due to accident on I-880 Northbound at CA-17."}).json()
+    labels = {e["label"] for e in j["entities"]}
+    assert {"INCIDENT", "ROAD", "LANES"} <= labels
+    assert j["derived"]["type"] == "accident" and j["derived"]["lanes_blocked"] == 1
+    assert c.post("/api/nlp/extract", json={"text": ""}).status_code == 422
+
+
+def test_route(c):
+    j = c.post("/api/route", json={"origin": O, "destination": D, "sim_time": T, "with_ground_truth": True}).json()
+    for k in ("reactive", "predictive", "predictive_nlp", "ha"):
+        assert j[k]["est_time_s"] > 0 and j[k]["geometry"]["type"] == "LineString"
+        assert j[k]["ground_truth_time_s"] > 0
+    assert "not a measured saving" in j["note"]
+
+
+def test_route_errors(c):
+    far = {"lat": 34.05, "lon": -118.25}                                          # Los Angeles
+    r = c.post("/api/route", json={"origin": far, "destination": D, "sim_time": T})
+    assert r.status_code == 400 and r.json()["code"] == "OUT_OF_AREA"
+    assert c.post("/api/route", json={"origin": {"lat": 91, "lon": 0}, "destination": D, "sim_time": T}).status_code == 422
+
+
+def test_query_and_metrics(c):
+    j = c.post("/api/query", json={"text": "fastest route from Cupertino to Milpitas avoiding accidents", "sim_time": T}).json()
+    assert j["frame"]["intent"] == "route_query" and j["frame"]["valid"] and j["route"]["predictive"]["est_time_s"] > 0
+    assert j["sim_time_used"] == "2017-06-01 08:00:00"
+    k = c.post("/api/query", json={"text": "traffic on 101 in 30 minutes", "sim_time": T}).json()
+    assert k["sim_time_used"] == "2017-06-01 08:30:00" and "moved" in k["answer"]   # clock moves; nothing after it is used
+    assert c.post("/api/query", json={"text": "take me to sunnyvale", "sim_time": T}).json()["frame"]["valid"] is False
+    m = c.get("/api/metrics").json()
+    assert "routing_E9_summary" in m and "R2_pems_bay" in m
+
+
+def test_metr_la_view(c):
+    """METR-LA read-only view: forecasts equal the stored test predictions; PeMS-BAY times are rejected."""
+    import numpy as np
+    from src.api.la_state import la_state
+    h = c.get("/api/la/health").json()
+    assert h["dataset"] == "metr_la" and h["sensors"] == 207 and h["replay_range"][0].startswith("2012-06")
+    s = c.get("/api/la/sensors").json()
+    lon, lat = s["features"][0]["geometry"]["coordinates"]
+    assert -119 < lon < -118 and 33.9 < lat < 34.3
+    t = "2012-06-14 08:00:00"
+    f = c.get("/api/la/forecast", params={"sim_time": t, "horizon_min": 30}).json()
+    st = la_state()
+    r = st.ts.get_loc(pd_ts(t))
+    assert f["target_time"] == "2012-06-14 08:30:00"
+    assert np.allclose([x["predicted"] for x in f["forecasts"]], st.stgcn[st.arow[r], 5], atol=0.051)
+    assert c.get("/api/la/forecast", params={"sim_time": T}).json()["code"] == "BAD_TIME"
+    j = c.get("/api/la/sensor/773869/series", params={"sim_time": t, "ground_truth": True}).json()
+    assert len(j["observed"]) == 12 and len(j["forecasts"]["stgcn"]) == 12 and len(j["ground_truth"]) == 12
+    assert "intervals" in j and j["intervals"]["level"] == 0.9 and len(j["intervals"]["bounds"]) == 12
+    for f, b in zip(j["forecasts"]["stgcn"], j["intervals"]["bounds"]):
+        assert b["low"] >= 0.0 and b["low"] - 0.1 <= f["speed"] <= b["high"] + 0.1
+    assert c.get("/api/la/sensor/1/series", params={"sim_time": t}).status_code == 404
+    if st.lstm is not None:     # improved LSTM baseline (X1), served next to STGCN
+        g = c.get("/api/la/forecast", params={"sim_time": t, "horizon_min": 30, "model": "lstm"}).json()
+        assert np.allclose([x["predicted"] for x in g["forecasts"]], st.lstm[st.arow[r], 5], atol=0.051)
+        assert len(j["forecasts"]["lstm"]) == 12
+    if st.arima is not None:    # ARIMA(6,1,2) baseline
+        g = c.get("/api/la/forecast", params={"sim_time": t, "horizon_min": 30, "model": "arima"}).json()
+        assert np.allclose([x["predicted"] for x in g["forecasts"]], st.arima[st.arow[r], 5], atol=0.051)
+
+
+def test_improved_lstm_bay(c):
+    """PeMS-BAY: the improved LSTM is a display model (forecast + chart), consistent between the two endpoints."""
+    h = c.get("/api/health").json()
+    if "lstm" not in h["models"]:
+        return
+    t = "2017-06-14 08:00:00"
+    f = c.get("/api/forecast", params={"sim_time": t, "horizon_min": 15, "model": "lstm"}).json()
+    assert f["model_file"] == h["models"]["lstm"] and len(f["forecasts"]) == 325
+    j = c.get("/api/sensor/400001/series", params={"sim_time": t}).json()
+    assert set(j["forecasts"]) >= {"stgcn", "lstm", "ha"}
+    if "arima" in h["models"]:
+        a = c.get("/api/forecast", params={"sim_time": t, "horizon_min": 15, "model": "arima"}).json()
+        assert a["model_file"] == "arima612" and len(j["forecasts"]["arima"]) == 12
+    assert [p["speed"] for p in j["forecasts"]["lstm"]][2] == next(x["predicted"] for x in f["forecasts"] if x["sensor_id"] == "400001")
+    assert "R3_h1" in c.get("/api/metrics").json()
+
+
+def test_regime_conformal_series(c):
+    """Regime-conditioned asymmetric conformal intervals on PeMS-BAY and METR-LA."""
+    regimes = {"congested", "transitional", "free_flow"}
+    j = c.get("/api/sensor/400001/series", params={"sim_time": T, "conformal_mode": "regime"}).json()
+    assert "intervals_regime" in j and "intervals_standard" in j
+    assert j["intervals"]["method"] == "regime_asymmetric"
+    assert j["intervals_regime"]["current_regime"] in regimes
+    assert len(j["intervals_regime"]["bounds"]) == 12
+    for b in j["intervals_regime"]["bounds"]:
+        assert 0.0 <= b["low"] <= b["high"] and b["regime"] in regimes
+
+    la_j = c.get("/api/la/sensor/773869/series", params={"sim_time": "2012-06-14 08:00:00", "conformal_mode": "regime"}).json()
+    assert "intervals_regime" in la_j and "intervals_standard" in la_j
+    assert la_j["intervals"]["method"] == "regime_asymmetric"
+    assert la_j["intervals_regime"]["current_regime"] in regimes
+    assert len(la_j["intervals_regime"]["bounds"]) == 12
+    for b in la_j["intervals_regime"]["bounds"]:
+        assert 0.0 <= b["low"] <= b["high"] and b["regime"] in regimes
+
+
+def test_risk_aware_route(c):
+    """Risk-aware conformal routing returns arrival budgets, buffers, and on-time flag."""
+    for mode in ("risk_regime_90", "risk_regime_95"):
+        j = c.post("/api/route", json={"origin": O, "destination": D, "sim_time": T,
+                                       "risk_mode": mode, "with_ground_truth": True}).json()
+        assert j["risk_mode"] == mode and "predictive_risk" in j
+        pr = j["predictive_risk"]
+        assert pr["budget_time_s"] >= pr["est_time_s"] and pr["buffer_pct"] >= 0.0
+        assert isinstance(pr["on_time_within_budget"], bool)
+        assert j["predictive"]["budget_time_s"] >= j["predictive"]["est_time_s"]
+
+
+def test_unloaded_modern_model_404(c):
+    """Unloaded Phase 2A models return 404 NOT_AVAILABLE; loaded ones return 200."""
+    h = c.get("/api/health").json()
+    r = c.get("/api/forecast", params={"sim_time": T, "horizon_min": 15, "model": "staeformer"})
+    if "staeformer" in h["models"]:
+        assert r.status_code == 200
+    else:
+        assert r.status_code == 404 and r.json()["code"] == "NOT_AVAILABLE"
+
+
+def pd_ts(s):
+    import pandas as pd
+    return pd.Timestamp(s)

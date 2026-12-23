@@ -1,0 +1,17 @@
+model,params,horizon,subset,cells,MAE,MAE_std,RMSE,change_pct,ci_low,ci_high,share_better
+"STGCN (E2, no weather)",211180,15min,all,3385958,1.3275,0.0018,2.7858,0.0,,,
+"STGCN (E2, no weather)",211180,15min,peak,608400,2.2819,0.0071,4.2635,0.0,,,
+"STGCN (E2, no weather)",211180,15min,rainy,82008,1.3287,0.0075,2.7264,0.0,,,
+"STGCN (E2, no weather)",211180,15min,dry,3303950,1.3275,0.0017,2.7873,0.0,,,
+"STGCN (E2, no weather)",211180,30min,all,3385958,1.6506,0.005,3.7754,0.0,,,
+"STGCN (E2, no weather)",211180,30min,peak,608400,3.0901,0.0146,6.0019,0.0,,,
+"STGCN (E2, no weather)",211180,30min,rainy,82008,1.6638,0.0146,3.7722,0.0,,,
+"STGCN (E2, no weather)",211180,30min,dry,3303950,1.6503,0.0052,3.7755,0.0,,,
+STGCN + weather (3 channels),212524,15min,all,3385958,1.343,0.0044,2.8213,-1.17,-1.44,-0.91,0.0
+STGCN + weather (3 channels),212524,15min,peak,608400,2.3179,0.0062,4.3409,-1.57,-2.03,-1.14,0.0
+STGCN + weather (3 channels),212524,15min,rainy,82008,1.3518,0.0021,2.7556,-1.74,-2.27,-0.74,0.003
+STGCN + weather (3 channels),212524,15min,dry,3303950,1.3428,0.0045,2.8229,-1.15,-1.44,-0.89,0.0
+STGCN + weather (3 channels),212524,30min,all,3385958,1.6685,0.0051,3.8276,-1.09,-1.48,-0.72,0.0
+STGCN + weather (3 channels),212524,30min,peak,608400,3.1361,0.0167,6.1222,-1.49,-2.16,-0.89,0.0
+STGCN + weather (3 channels),212524,30min,rainy,82008,1.6948,0.007,3.7983,-1.86,-3.24,-0.96,0.002
+STGCN + weather (3 channels),212524,30min,dry,3303950,1.6679,0.0054,3.8283,-1.07,-1.47,-0.69,0.0

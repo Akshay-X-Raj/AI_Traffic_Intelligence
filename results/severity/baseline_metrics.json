@@ -1,0 +1,462 @@
+{
+  "labels": "mapping A: Low = Severity 1-2, Medium = 3, High = 4 (3 real classes)",
+  "excluded_pems_bay_2017_all_ids": 3497,
+  "findings": {
+    "label_share": {
+      "Low": 0.8381,
+      "Medium": 0.1542,
+      "High": 0.0077
+    },
+    "label_share_by_source": {
+      "Source1": {
+        "High": 0.011,
+        "Low": 0.97,
+        "Medium": 0.018
+      },
+      "Source2": {
+        "High": 0.001,
+        "Low": 0.601,
+        "Medium": 0.397
+      },
+      "Source3": {
+        "High": 0.001,
+        "Low": 0.655,
+        "Medium": 0.345
+      }
+    },
+    "label_share_by_year": {
+      "2016": {
+        "High": 0.009,
+        "Low": 0.62,
+        "Medium": 0.372
+      },
+      "2017": {
+        "High": 0.01,
+        "Low": 0.609,
+        "Medium": 0.381
+      },
+      "2018": {
+        "High": 0.01,
+        "Low": 0.618,
+        "Medium": 0.372
+      },
+      "2019": {
+        "High": 0.009,
+        "Low": 0.79,
+        "Medium": 0.2
+      },
+      "2020": {
+        "High": 0.009,
+        "Low": 0.901,
+        "Medium": 0.091
+      },
+      "2021": {
+        "High": 0.004,
+        "Low": 0.931,
+        "Medium": 0.066
+      },
+      "2022": {
+        "High": 0.008,
+        "Low": 0.959,
+        "Medium": 0.033
+      },
+      "2023": {
+        "High": 0.003,
+        "Low": 0.997,
+        "Medium": 0.0
+      }
+    }
+  },
+  "splits": {
+    "random": {
+      "train_rows": 1207670,
+      "train_unique_texts": 631971,
+      "test_rows": 345061,
+      "test_rows_with_exact_text_in_train": 0.6132,
+      "majority": {
+        "accuracy": 0.838,
+        "macro_f1": 0.304,
+        "per_class": {
+          "Low": {
+            "precision": 0.838,
+            "recall": 1.0,
+            "f1": 0.9119,
+            "support": 289172
+          },
+          "Medium": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 53228
+          },
+          "High": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 2661
+          }
+        },
+        "confusion_matrix(rows=true Low,Medium,High)": [
+          [
+            289172,
+            0,
+            0
+          ],
+          [
+            53228,
+            0,
+            0
+          ],
+          [
+            2661,
+            0,
+            0
+          ]
+        ]
+      },
+      "source_only": {
+        "accuracy": 0.838,
+        "macro_f1": 0.304,
+        "per_class": {
+          "Low": {
+            "precision": 0.838,
+            "recall": 1.0,
+            "f1": 0.9119,
+            "support": 289172
+          },
+          "Medium": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 53228
+          },
+          "High": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 2661
+          }
+        },
+        "confusion_matrix(rows=true Low,Medium,High)": [
+          [
+            289172,
+            0,
+            0
+          ],
+          [
+            53228,
+            0,
+            0
+          ],
+          [
+            2661,
+            0,
+            0
+          ]
+        ]
+      },
+      "tfidf_logreg": {
+        "accuracy": 0.9424,
+        "macro_f1": 0.7663,
+        "per_class": {
+          "Low": {
+            "precision": 0.9873,
+            "recall": 0.9468,
+            "f1": 0.9666,
+            "support": 289172
+          },
+          "Medium": {
+            "precision": 0.8157,
+            "recall": 0.9197,
+            "f1": 0.8646,
+            "support": 53228
+          },
+          "High": {
+            "precision": 0.3144,
+            "recall": 0.9139,
+            "f1": 0.4678,
+            "support": 2661
+          }
+        },
+        "confusion_matrix(rows=true Low,Medium,High)": [
+          [
+            273788,
+            10941,
+            4443
+          ],
+          [
+            3413,
+            48954,
+            861
+          ],
+          [
+            107,
+            122,
+            2432
+          ]
+        ]
+      },
+      "seconds": 64.5
+    },
+    "template": {
+      "train_rows": 1207738,
+      "train_unique_texts": 595372,
+      "test_rows": 345011,
+      "test_rows_with_exact_text_in_train": 0.0,
+      "majority": {
+        "accuracy": 0.8402,
+        "macro_f1": 0.3044,
+        "per_class": {
+          "Low": {
+            "precision": 0.8402,
+            "recall": 1.0,
+            "f1": 0.9131,
+            "support": 289861
+          },
+          "Medium": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 52172
+          },
+          "High": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 2978
+          }
+        },
+        "confusion_matrix(rows=true Low,Medium,High)": [
+          [
+            289861,
+            0,
+            0
+          ],
+          [
+            52172,
+            0,
+            0
+          ],
+          [
+            2978,
+            0,
+            0
+          ]
+        ]
+      },
+      "source_only": {
+        "accuracy": 0.8402,
+        "macro_f1": 0.3044,
+        "per_class": {
+          "Low": {
+            "precision": 0.8402,
+            "recall": 1.0,
+            "f1": 0.9131,
+            "support": 289861
+          },
+          "Medium": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 52172
+          },
+          "High": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 2978
+          }
+        },
+        "confusion_matrix(rows=true Low,Medium,High)": [
+          [
+            289861,
+            0,
+            0
+          ],
+          [
+            52172,
+            0,
+            0
+          ],
+          [
+            2978,
+            0,
+            0
+          ]
+        ]
+      },
+      "tfidf_logreg": {
+        "accuracy": 0.9372,
+        "macro_f1": 0.7552,
+        "per_class": {
+          "Low": {
+            "precision": 0.9849,
+            "recall": 0.9423,
+            "f1": 0.9631,
+            "support": 289861
+          },
+          "Medium": {
+            "precision": 0.8108,
+            "recall": 0.9105,
+            "f1": 0.8578,
+            "support": 52172
+          },
+          "High": {
+            "precision": 0.2951,
+            "recall": 0.9013,
+            "f1": 0.4446,
+            "support": 2978
+          }
+        },
+        "confusion_matrix(rows=true Low,Medium,High)": [
+          [
+            273142,
+            10965,
+            5754
+          ],
+          [
+            4011,
+            47504,
+            657
+          ],
+          [
+            176,
+            118,
+            2684
+          ]
+        ]
+      },
+      "seconds": 70.1
+    },
+    "time": {
+      "train_rows": 1206806,
+      "train_unique_texts": 595434,
+      "test_rows": 345656,
+      "test_rows_with_exact_text_in_train": 0.3203,
+      "majority": {
+        "accuracy": 0.971,
+        "macro_f1": 0.3284,
+        "per_class": {
+          "Low": {
+            "precision": 0.971,
+            "recall": 1.0,
+            "f1": 0.9853,
+            "support": 335621
+          },
+          "Medium": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 7070
+          },
+          "High": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 2965
+          }
+        },
+        "confusion_matrix(rows=true Low,Medium,High)": [
+          [
+            335621,
+            0,
+            0
+          ],
+          [
+            7070,
+            0,
+            0
+          ],
+          [
+            2965,
+            0,
+            0
+          ]
+        ]
+      },
+      "source_only": {
+        "accuracy": 0.971,
+        "macro_f1": 0.3284,
+        "per_class": {
+          "Low": {
+            "precision": 0.971,
+            "recall": 1.0,
+            "f1": 0.9853,
+            "support": 335621
+          },
+          "Medium": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 7070
+          },
+          "High": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 2965
+          }
+        },
+        "confusion_matrix(rows=true Low,Medium,High)": [
+          [
+            335621,
+            0,
+            0
+          ],
+          [
+            7070,
+            0,
+            0
+          ],
+          [
+            2965,
+            0,
+            0
+          ]
+        ]
+      },
+      "tfidf_logreg": {
+        "accuracy": 0.9819,
+        "macro_f1": 0.8156,
+        "per_class": {
+          "Low": {
+            "precision": 0.9992,
+            "recall": 0.9824,
+            "f1": 0.9907,
+            "support": 335621
+          },
+          "Medium": {
+            "precision": 0.6995,
+            "recall": 0.9601,
+            "f1": 0.8093,
+            "support": 7070
+          },
+          "High": {
+            "precision": 0.484,
+            "recall": 0.9747,
+            "f1": 0.6468,
+            "support": 2965
+          }
+        },
+        "confusion_matrix(rows=true Low,Medium,High)": [
+          [
+            329716,
+            2903,
+            3002
+          ],
+          [
+            203,
+            6788,
+            79
+          ],
+          [
+            62,
+            13,
+            2890
+          ]
+        ]
+      },
+      "seconds": 72.0
+    }
+  }
+}

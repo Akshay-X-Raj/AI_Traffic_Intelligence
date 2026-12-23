@@ -1,0 +1,158 @@
+{
+  "generated_by": "scripts/download_datasets.py",
+  "files": {
+    "datasets/raw/metr_la/graph_sensor_ids.txt": {
+      "bytes": 1448,
+      "sha256": "3ba026caa2e6263ab0ea54b0fa1b125dbfa7216544cd05313b555e826292b990",
+      "source": "https://raw.githubusercontent.com/liyaguang/DCRNN/master/data/sensor_graph/graph_sensor_ids.txt",
+      "git_blob_sha1": "e2df0228c6ae79e5016b0dbbce52f7e7879bf2f7",
+      "integrity": "git blob SHA-1 matches GitHub",
+      "status": "downloaded",
+      "retrieved_utc": "2026-11-17T12:13:56+00:00"
+    },
+    "datasets/raw/metr_la/graph_sensor_locations.csv": {
+      "bytes": 6341,
+      "sha256": "eb8ea96e07358b45d0e4ba3b89c2673fa20c54af50150249e627389e749ade6f",
+      "source": "https://raw.githubusercontent.com/liyaguang/DCRNN/master/data/sensor_graph/graph_sensor_locations.csv",
+      "git_blob_sha1": "d0bb95872860d274678d2dff4ab52ce51f74b706",
+      "integrity": "git blob SHA-1 matches GitHub",
+      "status": "downloaded",
+      "retrieved_utc": "2026-11-17T12:13:57+00:00"
+    },
+    "datasets/raw/metr_la/distances_la_2012.csv": {
+      "bytes": 6393348,
+      "sha256": "a576a2a3e28dbb959be6da22688e24dd1b246b81264595e129147c256cd53de5",
+      "source": "https://raw.githubusercontent.com/liyaguang/DCRNN/master/data/sensor_graph/distances_la_2012.csv",
+      "git_blob_sha1": "759d2bc751c89b91fd63dc1fc8ceba904a85b1c2",
+      "integrity": "git blob SHA-1 matches GitHub",
+      "status": "downloaded",
+      "retrieved_utc": "2026-11-17T12:13:58+00:00"
+    },
+    "datasets/raw/metr_la/adj_mx.pkl": {
+      "bytes": 680459,
+      "sha256": "a35687c6e15aa228dc45027b0ed2a0ea0f4ec78f573deb992c595092d12f61b3",
+      "source": "https://raw.githubusercontent.com/liyaguang/DCRNN/master/data/sensor_graph/adj_mx.pkl",
+      "git_blob_sha1": "a15a5904a83e7f13fe94d32fcd45c00f163ffd97",
+      "integrity": "git blob SHA-1 matches GitHub",
+      "status": "downloaded",
+      "retrieved_utc": "2026-11-17T12:13:59+00:00"
+    },
+    "datasets/raw/pems_bay/graph_sensor_locations_bay.csv": {
+      "bytes": 9750,
+      "sha256": "276ee01059610774d4e59572507f7e32eaac21f1f5882fcd9e3d7d426a4b7a6c",
+      "source": "https://raw.githubusercontent.com/liyaguang/DCRNN/master/data/sensor_graph/graph_sensor_locations_bay.csv",
+      "git_blob_sha1": "b3e2471001f719e805ed4bae8d5d5e6262a1006a",
+      "integrity": "git blob SHA-1 matches GitHub",
+      "status": "downloaded",
+      "retrieved_utc": "2026-11-17T12:13:59+00:00"
+    },
+    "datasets/raw/pems_bay/distances_bay_2017.csv": {
+      "bytes": 175771,
+      "sha256": "e5feed06bfa1ba4c554a946d0e03d99f2018365eec5a8f28fd8504dea9d082b5",
+      "source": "https://raw.githubusercontent.com/liyaguang/DCRNN/master/data/sensor_graph/distances_bay_2017.csv",
+      "git_blob_sha1": "7ab39dbef8e7722c733f8cfdfbf3d1d3baef305b",
+      "integrity": "git blob SHA-1 matches GitHub",
+      "status": "downloaded",
+      "retrieved_utc": "2026-11-17T12:14:00+00:00"
+    },
+    "datasets/raw/pems_bay/adj_mx_bay.pkl": {
+      "bytes": 1681480,
+      "sha256": "116275f5704d0d492018e14c047f7ae5004385b450aa907f88424055a4a97370",
+      "source": "https://raw.githubusercontent.com/liyaguang/DCRNN/master/data/sensor_graph/adj_mx_bay.pkl",
+      "git_blob_sha1": "6651951a08ab101c818b1f27ba9a908d3ad56539",
+      "integrity": "git blob SHA-1 matches GitHub",
+      "status": "downloaded",
+      "retrieved_utc": "2026-11-17T12:14:00+00:00"
+    },
+    "datasets/raw/metr_la/metr-la.h5": {
+      "bytes": 57038056,
+      "sha256": "64784b76d6fb8ec9bff4b6decafb354da2bb37840468fdccee5044e511277c05",
+      "source": "https://drive.google.com/drive/folders/10FOTa6HXPqX8Pf5WRoRwcFnW9BrNZEIX",
+      "integrity": "no published checksum; SHA-256 recorded at download",
+      "status": "downloaded",
+      "retrieved_utc": "2026-11-17T12:14:39+00:00"
+    },
+    "datasets/raw/pems_bay/pems-bay.h5": {
+      "bytes": 135930936,
+      "sha256": "65d69fb0a2323dba9867179eb7af47c8b814186bc459ff0a4937d21614153c8f",
+      "source": "https://drive.google.com/drive/folders/10FOTa6HXPqX8Pf5WRoRwcFnW9BrNZEIX",
+      "integrity": "no published checksum; SHA-256 recorded at download",
+      "status": "downloaded",
+      "retrieved_utc": "2026-11-17T12:14:39+00:00"
+    },
+    "datasets/raw/us_accidents/US_Accidents_March23.csv": {
+      "bytes": 3058183727,
+      "sha256": "e3e9f962e3e2289db1bdce91623abbcf9ba4d7bfc1adb091c8aeee6c2639d204",
+      "source": "https://www.kaggle.com/datasets/sobhanmoosavi/us-accidents",
+      "license": "CC BY-NC-SA 4.0",
+      "integrity": "no published checksum; SHA-256 recorded at download",
+      "status": "downloaded",
+      "retrieved_utc": "2026-11-17T12:16:45+00:00"
+    },
+    "datasets/raw/weather/open_meteo_batch_00.json": {
+      "bytes": 7437777,
+      "sha256": "33b7ae4d88e52ea0aa9c00e1ab6cee0ce95e0e052bb4d0ef6dab9d1868b6abd6",
+      "source": "https://archive-api.open-meteo.com/v1/archive",
+      "license": "CC BY 4.0 (attribution)",
+      "status": "downloaded",
+      "retrieved_utc": "2026-11-17T12:23:53+00:00"
+    },
+    "datasets/raw/weather/open_meteo_batch_01.json": {
+      "bytes": 7436108,
+      "sha256": "c425dba536b7ad008309c540358468b4d044a928cce36bc192cb1d6eff4d9b51",
+      "source": "https://archive-api.open-meteo.com/v1/archive",
+      "license": "CC BY 4.0 (attribution)",
+      "status": "downloaded",
+      "retrieved_utc": "2026-11-17T12:24:00+00:00"
+    },
+    "datasets/raw/weather/open_meteo_batch_02.json": {
+      "bytes": 7437028,
+      "sha256": "6ebc1db3e3bedabf8d67014f2d5ca5229461c0358e23291437081eae67af946f",
+      "source": "https://archive-api.open-meteo.com/v1/archive",
+      "license": "CC BY 4.0 (attribution)",
+      "status": "downloaded",
+      "retrieved_utc": "2026-11-17T12:24:07+00:00"
+    },
+    "datasets/raw/weather/open_meteo_batch_03.json": {
+      "bytes": 7438394,
+      "sha256": "b2e1323c79c8d12b2eb0a9887f75d8579a27cd2e2abb0f491d18d60f54fd0eb7",
+      "source": "https://archive-api.open-meteo.com/v1/archive",
+      "license": "CC BY 4.0 (attribution)",
+      "status": "downloaded",
+      "retrieved_utc": "2026-11-17T12:24:13+00:00"
+    },
+    "datasets/raw/weather/open_meteo_batch_04.json": {
+      "bytes": 7438201,
+      "sha256": "4e4bc17ecb7f3843c7fc9cffa7516db5c7b86c09cb67d32568739265dee4e7e0",
+      "source": "https://archive-api.open-meteo.com/v1/archive",
+      "license": "CC BY 4.0 (attribution)",
+      "status": "downloaded",
+      "retrieved_utc": "2026-11-17T12:25:22+00:00"
+    },
+    "datasets/raw/weather/open_meteo_batch_05.json": {
+      "bytes": 7439240,
+      "sha256": "195d56b0b2fa3c358d147a4567583103de02a46fcd3be331671aaafd9e834bc5",
+      "source": "https://archive-api.open-meteo.com/v1/archive",
+      "license": "CC BY 4.0 (attribution)",
+      "status": "downloaded",
+      "retrieved_utc": "2026-11-17T12:25:28+00:00"
+    },
+    "datasets/raw/weather/open_meteo_batch_06.json": {
+      "bytes": 3719729,
+      "sha256": "8c7bf37530a8d4ee898f2c9afab99cd6c5d3dcfdbaec3d2a40bffa3162763a1f",
+      "source": "https://archive-api.open-meteo.com/v1/archive",
+      "license": "CC BY 4.0 (attribution)",
+      "status": "downloaded",
+      "retrieved_utc": "2026-11-17T12:25:33+00:00"
+    },
+    "datasets/raw/road_network/bay_freeway_osm.graphml": {
+      "bytes": 1891254,
+      "sha256": "40507e3bc35dca025da67d5940573a577302e5778f96223526512b46f6094573",
+      "source": "OpenStreetMap Overpass API via OSMnx 2.1.2",
+      "license": "ODbL 1.0",
+      "status": "downloaded",
+      "retrieved_utc": "2026-11-17T12:23:13.359337+00:00"
+    }
+  },
+  "updated_utc": "2026-11-17T12:37:29+00:00"
+}

@@ -1,0 +1,6 @@
+# Backend (src/api). Installed into .venv on 20 Nov 2026; pydantic, uvicorn, httpx come from Anaconda.
+fastapi==0.165.0
+starlette==1.10.0
+uvicorn==0.40.0
+pydantic==2.13.4
+httpx==0.28.1

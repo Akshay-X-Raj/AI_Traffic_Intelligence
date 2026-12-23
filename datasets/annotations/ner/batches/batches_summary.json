@@ -1,0 +1,36 @@
+{
+  "seed": 2026,
+  "pool": 1200,
+  "batches": {
+    "b0_calibration_50": {
+      "records": 50,
+      "template_groups": 50,
+      "suggested_spans": 212
+    },
+    "b1_double_150": {
+      "records": 150,
+      "template_groups": 150,
+      "suggested_spans": 641
+    },
+    "b2_main_part1": {
+      "records": 267,
+      "template_groups": 245,
+      "suggested_spans": 1129
+    },
+    "b2_main_part2": {
+      "records": 267,
+      "template_groups": 84,
+      "suggested_spans": 1131
+    },
+    "b2_main_part3": {
+      "records": 266,
+      "template_groups": 24,
+      "suggested_spans": 1207
+    },
+    "b9_reserve_200": {
+      "records": 200,
+      "template_groups": 9,
+      "suggested_spans": 1102
+    }
+  }
+}

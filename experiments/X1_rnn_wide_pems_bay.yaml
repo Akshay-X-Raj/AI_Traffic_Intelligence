@@ -1,0 +1,21 @@
+# X1 - wider LSTM/GRU tuning on pems_bay (review points 1-2, 19 Nov 2026). Every E1/E2 RNN winner sat at the edge of the
+# original grid (highest lr, smallest batch, no dropout) and hidden size was never tuned; the shared RNN also had no
+# sensor identity. This grid widens lr and hidden size and adds an optional per-sensor embedding (emb, SharedRNN).
+# Batch 32 and dropout 0 are kept at their selected values to bound the cost. The point lr 0.001 / hidden 64 / emb 0
+# is the existing E1/E2 tuning run (reused, not retrained). Tuning on validation only (seed 0), then 10 final seeds.
+id: X1_rnn_wide_pems_bay
+dataset: pems_bay
+inputs: [speed, tod]
+training: {max_epochs: 100, patience: 10}
+tune_seed: 0
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+grid:
+  batch: [32]
+  lr: [0.002, 0.001]
+  dropout: [0.0]
+  hidden: [64, 128, 256]
+  emb: [0, 16]
+models:
+  gru:  {model: gru, layers: 2}
+  lstm: {model: lstm, layers: 2}
+labels: {lstm: "LSTM (shared, wide grid)", gru: "GRU (shared, wide grid)"}

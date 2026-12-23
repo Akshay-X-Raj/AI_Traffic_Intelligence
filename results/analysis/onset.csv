@@ -1,0 +1,55 @@
+dataset,model,horizon,seeds,actual_onsets,recall,precision,predicted_onsets,F1
+metr_la,HA,15min,1,8590,0.256,0.504,19049.0,0.34
+metr_la,HA,30min,1,8590,0.256,0.624,22144.0,0.363
+metr_la,HA,60min,1,8590,0.256,0.755,30207.0,0.383
+metr_la,"ARIMA(6,1,2)",15min,1,8590,0.09,0.704,2836.0,0.16
+metr_la,"ARIMA(6,1,2)",30min,1,8590,0.158,0.622,2733.0,0.252
+metr_la,"ARIMA(6,1,2)",60min,1,8590,0.146,0.546,2783.0,0.23
+metr_la,Persistence,15min,1,8590,0.124,,0.0,
+metr_la,Persistence,30min,1,8590,0.262,,0.0,
+metr_la,Persistence,60min,1,8590,0.255,,0.0,
+metr_la,Ridge (12 lags + HA),15min,1,8590,0.098,0.796,4678.0,0.174
+metr_la,Ridge (12 lags + HA),30min,1,8590,0.164,0.799,8504.0,0.272
+metr_la,Ridge (12 lags + HA),60min,1,8590,0.198,0.83,20258.0,0.32
+metr_la,LSTM (shared),15min,10,8590,0.13,0.787,5074.0,0.223
+metr_la,LSTM (shared),30min,10,8590,0.2,0.764,6100.0,0.317
+metr_la,LSTM (shared),60min,10,8590,0.177,0.747,7425.0,0.287
+metr_la,GRU (shared),15min,10,8590,0.125,0.788,4662.0,0.215
+metr_la,GRU (shared),30min,10,8590,0.194,0.76,5559.0,0.309
+metr_la,GRU (shared),60min,10,8590,0.172,0.752,6160.0,0.28
+metr_la,STGCN,15min,10,8590,0.25,0.825,11766.0,0.384
+metr_la,STGCN,30min,10,8590,0.282,0.806,18225.0,0.417
+metr_la,STGCN,60min,10,8590,0.272,0.812,29231.0,0.407
+metr_la,"LSTM (shared, wide grid)",15min,10,8590,0.195,0.795,9361.0,0.313
+metr_la,"LSTM (shared, wide grid)",30min,10,8590,0.249,0.775,14386.0,0.377
+metr_la,"LSTM (shared, wide grid)",60min,10,8590,0.237,0.79,22313.0,0.365
+metr_la,"GRU (shared, wide grid)",15min,10,8590,0.19,0.797,9010.0,0.307
+metr_la,"GRU (shared, wide grid)",30min,10,8590,0.249,0.771,14589.0,0.376
+metr_la,"GRU (shared, wide grid)",60min,10,8590,0.235,0.79,22196.0,0.362
+pems_bay,HA,15min,1,9671,0.324,0.393,30035.0,0.355
+pems_bay,HA,30min,1,9666,0.325,0.567,37291.0,0.413
+pems_bay,HA,60min,1,9659,0.325,0.72,54978.0,0.448
+pems_bay,"ARIMA(6,1,2)",15min,1,9671,0.098,0.753,4504.0,0.173
+pems_bay,"ARIMA(6,1,2)",30min,1,9666,0.14,0.709,4788.0,0.234
+pems_bay,"ARIMA(6,1,2)",60min,1,9659,0.125,0.667,5078.0,0.21
+pems_bay,Persistence,15min,1,9671,0.057,,0.0,
+pems_bay,Persistence,30min,1,9666,0.146,,0.0,
+pems_bay,Persistence,60min,1,9659,0.145,,0.0,
+pems_bay,Ridge (12 lags + HA),15min,1,9671,0.131,0.8,6456.0,0.225
+pems_bay,Ridge (12 lags + HA),30min,1,9666,0.183,0.762,15639.0,0.295
+pems_bay,Ridge (12 lags + HA),60min,1,9659,0.254,0.771,42325.0,0.383
+pems_bay,LSTM (shared),15min,10,9671,0.192,0.745,8559.0,0.306
+pems_bay,LSTM (shared),30min,10,9666,0.179,0.713,11395.0,0.286
+pems_bay,LSTM (shared),60min,10,9659,0.164,0.701,16375.0,0.266
+pems_bay,GRU (shared),15min,10,9671,0.185,0.746,8302.0,0.296
+pems_bay,GRU (shared),30min,10,9666,0.176,0.71,11003.0,0.282
+pems_bay,GRU (shared),60min,10,9659,0.161,0.698,15555.0,0.261
+pems_bay,STGCN,15min,10,9671,0.369,0.772,15356.0,0.5
+pems_bay,STGCN,30min,10,9666,0.366,0.748,30159.0,0.491
+pems_bay,STGCN,60min,10,9659,0.356,0.782,53907.0,0.489
+pems_bay,"LSTM (shared, wide grid)",15min,10,9671,0.32,0.755,13720.0,0.449
+pems_bay,"LSTM (shared, wide grid)",30min,10,9666,0.317,0.729,25902.0,0.442
+pems_bay,"LSTM (shared, wide grid)",60min,10,9659,0.325,0.753,47770.0,0.454
+pems_bay,"GRU (shared, wide grid)",15min,10,9671,0.303,0.765,12961.0,0.434
+pems_bay,"GRU (shared, wide grid)",30min,10,9666,0.313,0.741,25028.0,0.44
+pems_bay,"GRU (shared, wide grid)",60min,10,9659,0.309,0.761,46150.0,0.44

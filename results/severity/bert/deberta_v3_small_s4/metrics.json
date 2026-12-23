@@ -1,0 +1,52 @@
+{
+  "model": "microsoft/deberta-v3-small",
+  "alias": "deberta_v3_small",
+  "seed": 4,
+  "best_epoch": 3,
+  "best_val_macro_f1": 0.8540539932150484,
+  "train_rows": 150000,
+  "train_truncated_at_64_tokens": 0.0005066666666666667,
+  "bay_2017_excluded_from_train_val": true,
+  "gpu": "Tesla T4",
+  "precision": "fp32",
+  "recipe": {
+    "lr": 2e-05,
+    "batch": 32,
+    "epochs": 3,
+    "max_length": 64,
+    "weight_decay": 0.01,
+    "warmup": 0.1,
+    "class_weights": [
+      0.5,
+      1.0459157228469849,
+      22.779043197631836
+    ]
+  },
+  "test": {
+    "macro_f1": 0.8528787632200161,
+    "f1_per_class": {
+      "Low": 0.9715552984283097,
+      "Medium": 0.8670105686965274,
+      "High": 0.7200704225352113
+    },
+    "accuracy": 0.95208
+  },
+  "test_masked": {
+    "macro_f1": 0.7615457593450622,
+    "f1_per_class": {
+      "Low": 0.9699477875893265,
+      "Medium": 0.8645833333333334,
+      "High": 0.45010615711252655
+    },
+    "accuracy": 0.94826
+  },
+  "bay_incidents": {
+    "macro_f1": 0.9607889941197533,
+    "f1_per_class": {
+      "Low": 0.9643093192333113,
+      "Medium": 0.9180576631259484,
+      "High": 1.0
+    },
+    "accuracy": 0.9503448275862069
+  }
+}

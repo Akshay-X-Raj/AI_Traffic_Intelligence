@@ -1,0 +1,8 @@
+dataset,local_path,download_url,citation,license,priority
+METR-LA traffic speeds,datasets/raw/metr_la/metr-la.h5,https://drive.google.com/drive/folders/10FOTa6HXPqX8Pf5WRoRwcFnW9BrNZEIX,"Li et al., DCRNN, ICLR 2018 (https://github.com/liyaguang/DCRNN); data originate from LA Metro loop detectors (Jagadish et al. 2014)",Not stated for the data files; DCRNN code is MIT. Cite the DCRNN paper; academic use,Mandatory
+METR-LA sensor graph,datasets/raw/metr_la/,https://github.com/liyaguang/DCRNN/tree/master/data/sensor_graph,DCRNN repository,MIT (repository),Mandatory
+PeMS-BAY traffic speeds,datasets/raw/pems_bay/pems-bay.h5,https://drive.google.com/drive/folders/10FOTa6HXPqX8Pf5WRoRwcFnW9BrNZEIX,"Li et al., DCRNN, ICLR 2018; data from Caltrans PeMS (https://pems.dot.ca.gov)",Not stated for the data files; cite DCRNN and Caltrans PeMS,Mandatory
+PeMS-BAY sensor graph,datasets/raw/pems_bay/,https://github.com/liyaguang/DCRNN/tree/master/data/sensor_graph,DCRNN repository,MIT (repository),Mandatory
+US Accidents (March 2023 release),datasets/raw/us_accidents/US_Accidents_March23.csv,https://www.kaggle.com/datasets/sobhanmoosavi/us-accidents,"Moosavi et al., arXiv:1906.05409 and arXiv:1909.09638",CC BY-NC-SA 4.0; non-commercial research; cite both papers,Mandatory
+Open-Meteo historical weather,datasets/raw/weather/,https://open-meteo.com/en/docs/historical-weather-api,"Open-Meteo archive API (ERA5-family reanalysis, Copernicus/ECMWF)",CC BY 4.0; attribution 'Weather data by Open-Meteo.com',Required for weather experiment
+OpenStreetMap freeway network,datasets/raw/road_network/,https://www.openstreetmap.org (Overpass API via OSMnx),"OpenStreetMap contributors; Boeing, OSMnx 2.x",ODbL 1.0; attribution '(c) OpenStreetMap contributors',Mandatory

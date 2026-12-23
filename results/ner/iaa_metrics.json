@@ -1,0 +1,34 @@
+{
+  "batch": "b2_main_part1",
+  "pairs": {
+    "Akshat vs Akshay Raj": {
+      "records": 100,
+      "identical_records": 86,
+      "entity_f1_ci95": [
+        0.9315,
+        0.9793
+      ],
+      "total_tokens": 1693,
+      "token_bio_kappa": 0.9561,
+      "token_label_kappa": 0.9622,
+      "f1": {
+        "ALL": 0.9576,
+        "ROAD": 1.0,
+        "LOC": 0.9485,
+        "INCIDENT": 0.9406,
+        "SEVERITY": 0.88,
+        "DURATION": NaN,
+        "LANES": 0.9559
+      },
+      "support_ref": {
+        "ALL": 422,
+        "ROAD": 98,
+        "LOC": 146,
+        "INCIDENT": 99,
+        "SEVERITY": 12,
+        "DURATION": 0,
+        "LANES": 67
+      }
+    }
+  }
+}

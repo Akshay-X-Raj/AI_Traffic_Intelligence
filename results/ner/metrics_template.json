@@ -1,0 +1,163 @@
+{
+  "split": "template",
+  "test_records": 94,
+  "ood_records": 0,
+  "gold_spans_not_aligned_to_tokens": {
+    "template/test": 12,
+    "template/dev": 14,
+    "template/train": 38,
+    "random/test": 13,
+    "random/dev": 2,
+    "random/train": 49
+  },
+  "under_supported_labels": [
+    "DURATION"
+  ],
+  "rows": {
+    "rules only": {
+      "test": {
+        "ALL": {
+          "precision": 0.9853,
+          "recall": 0.9572,
+          "f1": 0.9711,
+          "support": 421
+        },
+        "ROAD": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 97
+        },
+        "LOC": {
+          "precision": 0.9859,
+          "recall": 0.9722,
+          "f1": 0.979,
+          "support": 144
+        },
+        "INCIDENT": {
+          "precision": 0.9684,
+          "recall": 0.9109,
+          "f1": 0.9388,
+          "support": 101
+        },
+        "SEVERITY": {
+          "precision": 1.0,
+          "recall": 0.9412,
+          "f1": 0.9697,
+          "support": 17
+        },
+        "DURATION": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "LANES": {
+          "precision": 0.9831,
+          "recall": 0.9355,
+          "f1": 0.9587,
+          "support": 62
+        }
+      }
+    },
+    "statistical": {
+      "test": {
+        "ALL": {
+          "precision": 0.8833,
+          "recall": 0.8812,
+          "f1": 0.8823,
+          "support": 421
+        },
+        "ROAD": {
+          "precision": 0.8812,
+          "recall": 0.9175,
+          "f1": 0.899,
+          "support": 97
+        },
+        "LOC": {
+          "precision": 0.8219,
+          "recall": 0.8333,
+          "f1": 0.8276,
+          "support": 144
+        },
+        "INCIDENT": {
+          "precision": 0.9674,
+          "recall": 0.8812,
+          "f1": 0.9223,
+          "support": 101
+        },
+        "SEVERITY": {
+          "precision": 1.0,
+          "recall": 0.8824,
+          "f1": 0.9375,
+          "support": 17
+        },
+        "DURATION": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "LANES": {
+          "precision": 0.8788,
+          "recall": 0.9355,
+          "f1": 0.9062,
+          "support": 62
+        }
+      }
+    },
+    "rules + statistical": {
+      "test": {
+        "ALL": {
+          "precision": 0.9157,
+          "recall": 0.9287,
+          "f1": 0.9222,
+          "support": 421
+        },
+        "ROAD": {
+          "precision": 0.951,
+          "recall": 1.0,
+          "f1": 0.9749,
+          "support": 97
+        },
+        "LOC": {
+          "precision": 0.8767,
+          "recall": 0.8889,
+          "f1": 0.8828,
+          "support": 144
+        },
+        "INCIDENT": {
+          "precision": 0.9388,
+          "recall": 0.9109,
+          "f1": 0.9246,
+          "support": 101
+        },
+        "SEVERITY": {
+          "precision": 1.0,
+          "recall": 0.9412,
+          "f1": 0.9697,
+          "support": 17
+        },
+        "DURATION": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "LANES": {
+          "precision": 0.8923,
+          "recall": 0.9355,
+          "f1": 0.9134,
+          "support": 62
+        }
+      }
+    }
+  },
+  "learning_curve": {
+    "10%": 0.7388,
+    "25%": 0.8355,
+    "50%": 0.875,
+    "75%": 0.8673,
+    "100%": 0.8823
+  }
+}

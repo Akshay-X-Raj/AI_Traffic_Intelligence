@@ -1,0 +1,15 @@
+.venv
+**/node_modules
+frontend/dist
+datasets
+results
+models
+archive
+reports
+notebooks
+kaggle
+logs
+docs
+**/__pycache__
+.git
+*.zip

@@ -1,0 +1,51 @@
+{
+  "label_source": "US Accidents Severity 1-4 (traffic impact, not injury)",
+  "mapping_A": {
+    "1": "Low",
+    "2": "Low",
+    "3": "Medium",
+    "4": "High"
+  },
+  "mapping_B": {
+    "1": "Low",
+    "2": "Medium",
+    "3": "High",
+    "4": "High"
+  },
+  "chosen": "A",
+  "rule": "choose the mapping whose smallest real class has the larger support (blueprint 10.7)",
+  "min_class_support": {
+    "A": 13315,
+    "B": 10274
+  },
+  "severity_counts_pool": {
+    "1": 10274,
+    "2": 1437853,
+    "3": 266838,
+    "4": 13315
+  },
+  "none_class": "NOT PRESENT in US Accidents. A 'None' class must be written by the team and labelled synthetic; nothing generated here.",
+  "holdout": "records starting in the PeMS-BAY test period [2017-05-25 17:50:00, 2017-07-01 00:00:00) are excluded from all NLP splits",
+  "split_counts": {
+    "split_random": {
+      "train": 1209794,
+      "test": 345657,
+      "val": 172829,
+      "holdout": 13150
+    },
+    "split_template": {
+      "train": 1209786,
+      "test": 345686,
+      "val": 172808,
+      "holdout": 13150
+    },
+    "split_time": {
+      "train": 1209796,
+      "test": 345656,
+      "val": 172828,
+      "holdout": 13150
+    }
+  },
+  "n_templates": 342703,
+  "seed": 42
+}
