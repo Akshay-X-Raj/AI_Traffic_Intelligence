@@ -74,3 +74,23 @@ def test_phase3_colab_bundle_and_notebook():
     nb = json.loads(nb_path.read_text(encoding="utf-8"))
     assert nb["nbformat"] == 4
     assert len(nb["cells"]) >= 4
+
+
+def test_compute_split_ends_pems_schema(tmp_path: Path):
+    from src.nlp.build_incident_channels import compute_split_ends
+
+    # Legacy PeMS-BAY scaler.json omits "val_rows"
+    (tmp_path / "scaler.json").write_text(
+        json.dumps({"fit_rows": [0, 99], "mean": 62.7, "std": 9.4}), encoding="utf-8"
+    )
+    np.save(tmp_path / "anchors_val.npy", np.array([100, 149], dtype=np.int64))
+    shuf = pd.DataFrame({
+        "ID": ["a", "b", "c"],
+        "split": ["train", "val", "test"],
+        "start_bin": [98, 148, 195],
+    })
+    ends = compute_split_ends(tmp_path, shuf, T=200)
+    assert ends == {"train": 100, "val": 150, "test": 200}
+    for _, row in shuf.iterrows():
+        end_excl = min(int(row["start_bin"]) + 6, ends[row["split"]])
+        assert end_excl <= ends[row["split"]]

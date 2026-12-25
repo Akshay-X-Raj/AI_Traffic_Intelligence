@@ -62,6 +62,35 @@ def activate(tb: pd.DataFrame, prim: pd.DataFrame, attrs: pd.DataFrame, lookahea
     return feat[["t_idx", "node_idx"] + CH].astype({"t_idx": "int32", "node_idx": "int16"})
 
 
+def compute_split_ends(pems_dir: Path, shuf: pd.DataFrame, T: int) -> dict[str, int]:
+    """Return exclusive upper bin boundaries per split, supporting both legacy PeMS-BAY and modern scaler schemas."""
+    scaler_p = pems_dir / "scaler.json"
+    sc = json.loads(scaler_p.read_text(encoding="utf-8")) if scaler_p.exists() else {}
+    if "fit_rows" in sc:
+        train_end = int(sc["fit_rows"][1]) + 1
+    elif (shuf["split"] == "train").any():
+        train_end = int(shuf.loc[shuf["split"] == "train", "start_bin"].max()) + 1
+    else:
+        train_end = T
+
+    if "val_rows" in sc:
+        val_end = int(sc["val_rows"][1]) + 1
+    elif (pems_dir / "anchors_val.npy").exists():
+        val_end = int(np.load(pems_dir / "anchors_val.npy")[-1]) + 1
+    elif (shuf["split"] == "val").any():
+        val_end = int(shuf.loc[shuf["split"] == "val", "start_bin"].max()) + 1
+    else:
+        val_end = T
+
+    assert 0 < train_end <= val_end <= T, f"Invalid split boundaries: train_end={train_end}, val_end={val_end}, T={T}"
+    split_end = {"train": train_end, "val": val_end, "test": T}
+    for s, g in shuf.groupby("split")["start_bin"]:
+        if s in split_end and len(g):
+            max_b = int(g.max())
+            assert max_b < split_end[s] or (s == "test" and max_b == T), f"Split {s!r} start_bin {max_b} >= end {split_end[s]}"
+    return split_end
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check-only", action="store_true")
@@ -103,17 +132,7 @@ def main() -> None:
     # so permuted train incidents cannot bleed into val (or val into test).
     rng = np.random.default_rng(a.seed)
     shuf = base.merge(tbs[["ID", "split"]], on="ID")
-    scaler_p = ROOT / "datasets" / "processed" / "pems_bay" / "scaler.json"
-    if scaler_p.exists():
-        import json
-        sc = json.loads(scaler_p.read_text())
-        split_end = {
-            "train": int(sc["fit_rows"][1]) + 1,
-            "val": int(sc["val_rows"][1]) + 1,
-            "test": T,
-        }
-    else:
-        split_end = {s: int(g.max()) + 1 for s, g in shuf.groupby("split")["start_bin"]}
+    split_end = compute_split_ends(ROOT / "datasets" / "processed" / "pems_bay", shuf, T)
     for s, idx in shuf.groupby("split").groups.items():
         perm_starts = rng.permutation(shuf.loc[idx, "start_bin"].to_numpy())
         shuf.loc[idx, "start_bin"] = perm_starts
