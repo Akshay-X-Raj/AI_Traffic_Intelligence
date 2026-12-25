@@ -123,7 +123,8 @@ def write_processed_dataset(
     else:
         adj_mx = np.asarray(adj_mx, dtype=np.float32)
         assert adj_mx.shape == (N, N), f"adj_mx shape {adj_mx.shape} != {(N, N)}"
-    adj_sym = normalize_adj_sym(adj_mx)
+    # Match scripts/traffic_common.py: store unnormalized symmetric adjacency so src/graph/adjacency.py normalizes once.
+    adj_sym = np.maximum(adj_mx, adj_mx.T).astype(np.float32)
 
     np.save(out_dir / "speed.npy", clean_speed)
     np.save(out_dir / "mask.npy", mask)

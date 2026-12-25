@@ -26,7 +26,8 @@ models:
     apt_dim: 10
     K: 2
     dropout: 0.3
-    batch: 16
+    batch: 32
+    micro_batch: 16
     grid: {lr: [0.002, 0.001]}
   patchstg:
     model: patchstg

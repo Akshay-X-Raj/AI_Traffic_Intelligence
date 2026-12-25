@@ -6,7 +6,7 @@ services:
     build: {context: ., dockerfile: docker/api.Dockerfile}
     volumes:
       - ./datasets/processed:/app/datasets/processed:ro
-      - ./datasets/processed/api_cache:/app/datasets/processed/api_cache
+      - api_cache:/app/datasets/processed/api_cache
       - ./results:/app/results:ro
       - ./models/ner:/app/models/ner:ro
     restart: unless-stopped
@@ -15,3 +15,6 @@ services:
     ports: ["8080:80"]
     depends_on: [api]
     restart: unless-stopped
+
+volumes:
+  api_cache: {}

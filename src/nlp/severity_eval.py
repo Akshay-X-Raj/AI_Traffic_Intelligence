@@ -23,7 +23,7 @@ RUNS = ROOT / "results" / "severity" / "bert"
 SUB = ANN_DIR.parent / "severity" / "bert"
 OUT = ROOT / "results" / "severity"
 CLASSES = ["Low", "Medium", "High"]
-FAMILY_PREFIXES = ("bert_s", "deberta_v3_small_s", "distilbert_clean_s")
+FAMILY_PREFIXES = ("bert_s", "bert_clean_s", "deberta_v3_small_s", "distilbert_clean_s")
 
 
 def metrics(y: np.ndarray, p: np.ndarray) -> dict:

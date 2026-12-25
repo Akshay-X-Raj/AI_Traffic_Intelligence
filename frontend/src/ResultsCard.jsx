@@ -14,7 +14,14 @@ const ROWS = [
   ["LSTM (shared, wide grid)", "LSTM (improved)", "rnn2"],
   ["GRU (shared, wide grid)", "GRU (improved)", "rnn2"],
   ["STGCN", "STGCN", "best"],
+  ["STID", "STID", "modern"],
+  ["Graph WaveNet", "Graph WaveNet", "modern"],
+  ["PatchSTG", "PatchSTG", "modern"],
+  ["STAEformer", "STAEformer", "modern"],
+  ["STAEformer-FiLM", "STAEformer-FiLM", "modern"],
+  ["Chronos-Bolt", "Chronos-Bolt (zero-shot)", "modern"],
 ];
+const CONF_ORDER = ["sensor_tod", "adaptive_vol", "regime_sym", "regime_asym", "aci_sensor", "regime_aci"];
 const HZ = ["15min", "30min", "60min"];
 let cached = null;   // one request for both views
 
@@ -36,9 +43,13 @@ export default function ResultsCard({ ds }) {
     .filter((r) => !Number.isNaN(r.v)).sort((a, b) => b.v - a.v);
   const max = Math.max(...rows.map((r) => r.v), 1);
   const seeds = cell("STGCN", "15min")?.Seeds;
-  const confRows = (m?.conformal_adaptive ?? []).filter(
-    (r) => r.dataset === ds && r.model === "STGCN" && r.horizon === "30min" && Number(r.level) === 0.9 && r.subset === "all"
-  );
+  const confRows = (m?.conformal_adaptive ?? [])
+    .filter((r) => r.dataset === ds && r.model === "STGCN" && r.horizon === "30min" && Number(r.level) === 0.9 && r.subset === "all")
+    .sort((a, b) => {
+      const ia = CONF_ORDER.indexOf(a.method);
+      const ib = CONF_ORDER.indexOf(b.method);
+      return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+    });
   const riskRows = (m?.risk_aware_routing ?? []).filter(
     (r) => r.network === "freeway" && r.subset === "all" && ["STGCN mean", "STGCN risk (tod 90%)", "STGCN risk (regime 90%)", "STGCN risk (regime 95%)"].includes(r.strategy)
   );
@@ -88,7 +99,7 @@ export default function ResultsCard({ ds }) {
             <table className="res">
               <thead><tr><th>Conformal (30 min, 90%)</th><th>Cov.</th><th>Width</th></tr></thead>
               <tbody>
-                {confRows.slice(0, 5).map((r) => (
+                {confRows.map((r) => (
                   <tr key={r.method} className={r.method.includes("regime") ? "best" : ""}>
                     <td>{r.method}</td>
                     <td>{(100 * Number(r.coverage)).toFixed(1)}%</td>

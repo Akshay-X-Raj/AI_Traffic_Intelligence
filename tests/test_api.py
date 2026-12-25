@@ -185,6 +185,20 @@ def test_unloaded_modern_model_404(c):
         assert r.status_code == 404 and r.json()["code"] == "NOT_AVAILABLE"
 
 
+def test_discover_modern_runs_ignores_film_collision(tmp_path, monkeypatch):
+    import src.api.state as state_mod
+    pdir = tmp_path / "predictions" / "pems_bay"
+    pdir.mkdir(parents=True)
+    (pdir / "staeformer_film_lr0.001_inc_shuffled_s0.npz").write_bytes(b"fake")
+    (pdir / "staeformer_lr0.001_s0.npz").write_bytes(b"fake")
+    monkeypatch.setattr(state_mod, "RESULTS", tmp_path)
+    found = state_mod.discover_modern_runs("pems_bay")
+    assert found.get("staeformer") == "staeformer_lr0.001_s0"
+
+    (pdir / "staeformer_lr0.001_s0.npz").unlink()
+    assert "staeformer" not in state_mod.discover_modern_runs("pems_bay")
+
+
 def pd_ts(s):
     import pandas as pd
     return pd.Timestamp(s)
