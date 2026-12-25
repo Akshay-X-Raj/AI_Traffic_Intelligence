@@ -154,11 +154,14 @@ def replay_risk_queries(
         tt_true = travel_time_s(L, sp_true)
         sp_mean = edge_speeds_fn(rsb.slices("STGCN mean", an))
         tt_mean = travel_time_s(L, sp_mean)
+        _, path_mean = td_dijkstra(net, int(r.origin), int(r.dest), tt_mean)
+        realised_mean_s, _ = replay(path_mean, tt_true)
         for s in STRATEGIES:
             tt_s = tt_true if s == "oracle" else (tt_mean if s == "STGCN mean" else travel_time_s(L, edge_speeds_fn(rsb.slices(s, an))))
             budget_s, path = td_dijkstra(net, int(r.origin), int(r.dest), tt_s)
             realised_s, legs = replay(path, tt_true)
             mean_eta_s, _ = replay(path, tt_mean)
+            mean_path_budget_s, _ = replay(path_mean, tt_s)
             cong_s = sum(d for (k, d), eid in zip(legs, path) if sp_true[k, eid] < 0.5 * ff_edge[eid])
             rows.append({
                 "network": network_name,
@@ -170,6 +173,9 @@ def replay_risk_queries(
                 "lateness_s": float(max(0.0, realised_s - budget_s)),
                 "on_time": int(realised_s <= budget_s + 1e-9),
                 "buffer_pct": float(100.0 * (budget_s - realised_s) / realised_s) if realised_s > 0 else 0.0,
+                "mean_path_budget_s": float(mean_path_budget_s),
+                "mean_path_on_time_same_budget": int(realised_mean_s <= mean_path_budget_s + 1e-9),
+                "mean_path_lateness_same_budget_s": float(max(0.0, realised_mean_s - mean_path_budget_s)),
                 "congested_s": float(cong_s),
                 "path": " ".join(map(str, path)),
             })
@@ -236,6 +242,8 @@ def summarise_network(df: pd.DataFrame, q: pd.DataFrame, n_boot: int, seed: int)
     piv_o = df.pivot(index="qid", columns="strategy", values="on_time")
     piv_b = df.pivot(index="qid", columns="strategy", values="buffer_pct")
     piv_p = df.pivot(index="qid", columns="strategy", values="path")
+    piv_mo = df.pivot(index="qid", columns="strategy", values="mean_path_on_time_same_budget")
+    piv_ml = df.pivot(index="qid", columns="strategy", values="mean_path_lateness_same_budget_s")
 
     pair_rows = []
     for sname, ids in subsets.items():
@@ -248,10 +256,11 @@ def summarise_network(df: pd.DataFrame, q: pd.DataFrame, n_boot: int, seed: int)
             lateness_red_s = piv_l.loc[ids, base] - piv_l.loc[ids, alt]  # positive = alt less late
             otar_gain_pp = 100.0 * (piv_o.loc[ids, alt] - piv_o.loc[ids, base])  # positive = higher OTAR
             buf_diff_pp = piv_b.loc[ids, alt] - piv_b.loc[ids, base]
+            cvar95_diff_s = cvar(ra, 0.95) - cvar(rb, 0.95)
             t_lo, t_hi = boot_mean(time_change_pct, days, n_boot, rng)
             l_lo, l_hi = boot_mean(lateness_red_s, days, n_boot, rng)
             o_lo, o_hi = boot_mean(otar_gain_pp, days, n_boot, rng)
-            pair_rows.append({
+            row = {
                 "network": network_name,
                 "subset": sname,
                 "baseline": base,
@@ -261,6 +270,7 @@ def summarise_network(df: pd.DataFrame, q: pd.DataFrame, n_boot: int, seed: int)
                 "time_change_pct": float(time_change_pct.mean()),
                 "time_ci_low": t_lo,
                 "time_ci_high": t_hi,
+                "cvar95_diff_s": float(cvar95_diff_s),
                 "lateness_red_s": float(lateness_red_s.mean()),
                 "lateness_ci_low": l_lo,
                 "lateness_ci_high": l_hi,
@@ -268,7 +278,24 @@ def summarise_network(df: pd.DataFrame, q: pd.DataFrame, n_boot: int, seed: int)
                 "otar_ci_low": o_lo,
                 "otar_ci_high": o_hi,
                 "buffer_diff_pp": float(buf_diff_pp.mean()),
-            })
+                "mean_otar_same_budget_pct": np.nan,
+                "otar_route_only_gain_pp": np.nan,
+                "otar_route_ci_low": np.nan,
+                "otar_route_ci_high": np.nan,
+                "lateness_route_only_red_s": np.nan,
+            }
+            if base == "STGCN mean":
+                otar_route_only = 100.0 * (piv_o.loc[ids, alt] - piv_mo.loc[ids, alt])
+                lat_route_only = piv_ml.loc[ids, alt] - piv_l.loc[ids, alt]
+                or_lo, or_hi = boot_mean(otar_route_only, days, n_boot, rng)
+                row.update({
+                    "mean_otar_same_budget_pct": float(100.0 * piv_mo.loc[ids, alt].mean()),
+                    "otar_route_only_gain_pp": float(otar_route_only.mean()),
+                    "otar_route_ci_low": or_lo,
+                    "otar_route_ci_high": or_hi,
+                    "lateness_route_only_red_s": float(lat_route_only.mean()),
+                })
+            pair_rows.append(row)
     return pd.DataFrame(summ_rows), pd.DataFrame(pair_rows)
 
 
@@ -282,6 +309,13 @@ def write_md(summ: pd.DataFrame, paired: pd.DataFrame, n_boot: int) -> None:
         "OTAR = On-Time Arrival Reliability (% of trips with `realised_s <= budget_s`). "
         "CVaR-95 = mean of the worst 5 % realised travel times. "
         f"Paired 95 % intervals use {n_boot} day-block bootstrap resamples.",
+        "",
+        "> **Methodological note:** Raw `otar_gain_pp` vs `STGCN mean` conflates **budget padding** "
+        "(quoting a conformal lower-bound budget instead of a point-forecast median) with **route choice**. "
+        "To isolate the pure route-choice effect, compare `otar_route_only_gain_pp` and `lateness_route_only_red_s`, "
+        "which score `STGCN mean`'s route under the risk strategy's identical conformal budget (`mean_otar_same_budget_pct`), "
+        "and `cvar95_diff_s` (change in worst-5 % realised travel time). `freeway` is the primary benchmark because "
+        "`freeway_arterial_f0.65` assigns static zero-variance speeds (`0.65 × posted_mph`) to arterial edges.",
         "",
     ]
     for net_name in summ["network"].unique():

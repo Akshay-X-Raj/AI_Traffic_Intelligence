@@ -99,12 +99,26 @@ def main() -> None:
     assert text_attrs.severity.notna().all(), "missing severity for some incidents"
     struct_attrs = pd.DataFrame({"ID": ner.ID, "severity": ner.Severity.map({1: 1 / 3, 2: 1 / 3, 3: 2 / 3, 4: 1.0}),
                                  "type_accident": 0.0, "type_other": 0.0, "lanes_blocked": 0.0, "road_closed": 0.0})
-    # shuffled control: permute start bins within each split (sensors and attributes stay with the incident)
+    # shuffled control: permute start bins within each split and cap end_excl at the split boundary
+    # so permuted train incidents cannot bleed into val (or val into test).
     rng = np.random.default_rng(a.seed)
     shuf = base.merge(tbs[["ID", "split"]], on="ID")
+    scaler_p = ROOT / "datasets" / "processed" / "pems_bay" / "scaler.json"
+    if scaler_p.exists():
+        import json
+        sc = json.loads(scaler_p.read_text())
+        split_end = {
+            "train": int(sc["fit_rows"][1]) + 1,
+            "val": int(sc["val_rows"][1]) + 1,
+            "test": T,
+        }
+    else:
+        split_end = {s: int(g.max()) + 1 for s, g in shuf.groupby("split")["start_bin"]}
     for s, idx in shuf.groupby("split").groups.items():
-        shuf.loc[idx, "start_bin"] = rng.permutation(shuf.loc[idx, "start_bin"].to_numpy())
-    shuf["end_excl"] = np.minimum(shuf.start_bin + D_MIN // 5, T)
+        perm_starts = rng.permutation(shuf.loc[idx, "start_bin"].to_numpy())
+        shuf.loc[idx, "start_bin"] = perm_starts
+        cap = min(int(split_end.get(s, T)), T)
+        shuf.loc[idx, "end_excl"] = np.minimum(perm_starts + D_MIN // 5, cap)
     # look-ahead upper bound: active until the recorded end bin
     la = tbs[["ID", "start_bin", "recorded_end_bin"]].copy()
     la["end_excl"] = np.minimum(np.maximum(la.recorded_end_bin + 1, la.start_bin + 1), T)

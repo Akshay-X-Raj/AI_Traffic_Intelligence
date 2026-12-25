@@ -87,9 +87,19 @@ def test_prepare_modern_datasets_15min_and_5min(tmp_path: Path):
         assert sc_disk["fit_rows"][1] < T
         mask = np.load(out / "mask.npy")
         assert not mask[5, 2] and not mask[10, 0]
+        adj_mx = np.load(out / "adj_mx.npy")
         adj_sym = np.load(out / "adj_sym.npy")
         assert adj_sym.shape == (N, N) and np.allclose(adj_sym, adj_sym.T, atol=1e-5)
+        assert np.allclose(adj_sym, np.maximum(adj_mx, adj_mx.T), atol=1e-6)
         assert np.isfinite(adj_sym).all()
+
+
+def test_horizon_label_cadence():
+    from src.training.metrics import horizon_label
+    assert horizon_label(3, 5) == "15min"
+    assert horizon_label(12, 5) == "60min"
+    assert horizon_label(3, 15) == "45min"
+    assert horizon_label(12, 15) == "180min"
 
 
 def test_prepare_modern_datasets_no_torch_import():

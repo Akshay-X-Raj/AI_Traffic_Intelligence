@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from src import RESULTS
-from src.training.metrics import HORIZONS
+from src.training.metrics import horizon_label
 
 CSV = RESULTS / "forecasting_results.csv"
 FIELDS = ["run_utc", "dataset", "model", "config", "seed", "split", "horizon", "MAE", "RMSE", "MAPE", "R2", "n_cells",
@@ -27,7 +27,7 @@ def save_predictions(dataset: str, run_name: str, y_hat: np.ndarray, anchors: np
 
 
 def append_rows(dataset: str, model: str, config: str, seed, split: str, metrics: dict, pred_path: Path | None,
-                info: dict | None = None, notes: str = "") -> None:
+                info: dict | None = None, notes: str = "", step_min: int = 5) -> None:
     CSV.parent.mkdir(parents=True, exist_ok=True)
     new = not CSV.exists()
     info = info or {}
@@ -36,8 +36,9 @@ def append_rows(dataset: str, model: str, config: str, seed, split: str, metrics
         if new:
             w.writeheader()
         for h, m in metrics.items():
+            h_lbl = horizon_label(h, step_min) if isinstance(h, (int, np.integer)) else h
             w.writerow({"run_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "dataset": dataset,
-                        "model": model, "config": config, "seed": seed, "split": split, "horizon": HORIZONS.get(h, h),
+                        "model": model, "config": config, "seed": seed, "split": split, "horizon": h_lbl,
                         **{k: round(m[k], 5) for k in ("MAE", "RMSE", "MAPE", "R2")}, "n_cells": m["n_cells"],
                         "params": info.get("params", ""), "epochs": info.get("epochs", ""), "best_epoch": info.get("best_epoch", ""),
                         "sec_per_epoch": info.get("sec_per_epoch", ""), "peak_gpu_mb": info.get("peak_gpu_mb", ""),

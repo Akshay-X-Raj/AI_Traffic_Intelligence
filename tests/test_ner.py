@@ -55,3 +55,15 @@ def test_spacy_rule_component():
     nlp.add_pipe("traffic_rules")
     doc = nlp("Two lanes blocked due to accident on I-80 at Exit 4A Treasure Is.")
     assert [(e.text, e.label_) for e in doc.ents][:3] == [("Two lanes blocked", "LANES"), ("accident", "INCIDENT"), ("I-80", "ROAD")]
+
+
+def test_lanes_from_edge_cases():
+    from src.nlp.incident_nlp_features import lanes_from
+    assert lanes_from(["lane 3 blocked"]) == (0.25, 0)
+    assert lanes_from(["lane 1 and lane 2 blocked"]) == (0.5, 0)
+    assert lanes_from(["lanes 1 and 2 blocked"]) == (0.5, 0)
+    assert lanes_from(["2 of the 3 lanes blocked"]) == (0.5, 0)
+    assert lanes_from(["left lane blocked, right lane open"]) == (0.25, 0)
+    assert lanes_from(["off-ramp closed"]) == (0.0, 0)
+    assert lanes_from(["road closed"]) == (0.0, 1)
+    assert lanes_from(["all lanes closed"]) == (1.0, 1)

@@ -10,6 +10,11 @@ import numpy as np
 HORIZONS = {3: "15min", 6: "30min", 12: "60min"}
 
 
+def horizon_label(h: int, step_min: int = 5) -> str:
+    """Format a 1-based horizon step as minutes using the dataset's cadence."""
+    return f"{int(h) * int(step_min)}min"
+
+
 def masked_mae(y_hat, y, mask):
     """Torch masked MAE (training loss); torch tensors in, scalar tensor out."""
     import torch  # lazy: the ARIMA/HA path must not load torch (see tests/run_tests.py)
@@ -28,7 +33,8 @@ def masked_metrics(y_hat: np.ndarray, y: np.ndarray, mask: np.ndarray, steps=(3,
         yp = y_hat[:, h - 1][m].astype(np.float64)
         e = yp - yt
         sst = ((yt - yt.mean()) ** 2).sum()
+        r2 = float("nan") if sst == 0 else float(1 - (e ** 2).sum() / sst)
         out[h] = {"MAE": float(np.abs(e).mean()), "RMSE": float(np.sqrt((e ** 2).mean())),
-                  "MAPE": float(100 * np.abs(e / yt).mean()), "R2": float(1 - (e ** 2).sum() / sst),
+                  "MAPE": float(100 * np.abs(e / yt).mean()), "R2": r2,
                   "n_cells": int(m.sum())}
     return out

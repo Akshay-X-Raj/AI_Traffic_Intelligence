@@ -33,24 +33,49 @@ NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "all": 4, "single":
 CLOSURE = re.compile(r"\b(closed|closure|closures)\b", re.I)
 
 
+RAMP = re.compile(r"\b(?:on|off)[- ]?ramps?\b|\bramps?\b", re.I)
+CLAUSE_SPLIT = re.compile(r"[,;]|\band\b(?=\s+(?:right|left|center|centre|middle|slow|fast|hov|carpool|all|re-?opened|open))", re.I)
+LANE_ID = re.compile(r"\blane\s*#?\s*\d+\b|#\d+", re.I)
+LANES_ID_LIST = re.compile(r"\blanes\s+(?:(?:#?\d+)(?:\s*(?:,|and|&|/)\s*#?\d+)+)", re.I)
+LANE_COUNT = re.compile(
+    r"\b(\d+|one|two|three|four|five|single)\s+(?:of\s+(?:the\s+)?\d+\s+)?(?:[a-z]+\s+){0,2}lanes?\b",
+    re.I,
+)
+
+
 def lanes_from(spans: list[str]) -> tuple[float, int]:
     lanes, closed = 0, 0
     for s in spans:
-        low = s.lower()
-        if CLOSURE.search(low) and not re.search(r"\b(lanes?|shoulders?)\b", low):
-            closed = 1                                   # "road closed", "Closed", "ramp closed"
-            continue
-        if re.search(r"re-?opened|\bopen\b", low):
-            continue                                     # status back to normal
-        if CLOSURE.search(low) and re.search(r"\ball lanes\b", low):
-            closed = 1
-        if re.search(r"\blanes?\b", low):
-            n = 0
-            for w in re.findall(r"#\d+|\b\d+\b|\b(?:one|two|three|four|five|all|single)\b", low):
-                n += NUM.get(w, 1) if not w.isdigit() else (int(w) if int(w) <= 6 else 1)
-            n = max(n, len(re.findall(r"\b(right|left|center|centre|middle|slow|fast|hov|carpool)\b", low)), 1)
-            lanes += n
-        # shoulder-only phrases add no lane
+        for clause in CLAUSE_SPLIT.split(s):
+            low = clause.strip().lower()
+            if not low:
+                continue
+            if re.search(r"re-?opened|\bopen\b", low):
+                continue                                 # status back to normal (this clause only)
+            if CLOSURE.search(low) and not re.search(r"\b(lanes?|shoulders?)\b", low):
+                if not RAMP.search(low):
+                    closed = 1                           # full road closure (exclude ramp closures)
+                continue
+            if CLOSURE.search(low) and re.search(r"\ball lanes\b", low):
+                closed = 1
+            if re.search(r"\blanes?\b", low):
+                if re.search(r"\ball lanes\b", low):
+                    lanes += 4
+                    continue
+                n = 0
+                id_list_m = LANES_ID_LIST.search(low)
+                if id_list_m:
+                    n += len(re.findall(r"\d+", id_list_m.group(0)))
+                else:
+                    id_matches = LANE_ID.findall(low)
+                    if id_matches:
+                        n += len(id_matches)
+                    else:
+                        for w in LANE_COUNT.findall(low):
+                            n += NUM.get(w, int(w) if w.isdigit() and int(w) <= 6 else 1)
+                n = max(n, len(re.findall(r"\b(right|left|center|centre|middle|slow|fast|hov|carpool)\b", low)), 1)
+                lanes += n
+            # shoulder-only phrases add no lane
     return min(lanes, 4) / 4, closed
 
 

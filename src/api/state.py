@@ -51,13 +51,28 @@ def wide_lstm_run(ds: str) -> str | None:
 
 
 def discover_modern_runs(ds: str) -> dict[str, str]:
-    """Auto-discover seed-0 prediction files for Phase 2A modern models if present."""
+    """Auto-discover seed-0 prediction files for Phase 2A modern models if present.
+
+    Prefers the selected run in results/selection/P2_modern_<ds>.json; falls back to globbing
+    while excluding staeformer_film_* so Phase 2B fusion/placebo runs never collide with base staeformer.
+    """
     pdir = RESULTS / "predictions" / ds
     found: dict[str, str] = {}
     if not pdir.exists():
         return found
+    sel_file = RESULTS / "selection" / f"P2_modern_{ds}.json"
+    sel_data = json.loads(sel_file.read_text()) if sel_file.exists() else {}
     for m in MODERN_MODELS:
-        candidates = list(pdir.glob(f"{m}_*_s0.npz")) + list(pdir.glob(f"{m}_s0.npz"))
+        sel_run = sel_data.get(m, {}).get("selected", {}).get("run")
+        if sel_run:
+            run_s0 = sel_run.rsplit("_s", 1)[0] + "_s0"
+            if (pdir / f"{run_s0}.npz").exists():
+                found[m] = run_s0
+                continue
+        candidates = [
+            p for p in (list(pdir.glob(f"{m}_*_s0.npz")) + list(pdir.glob(f"{m}_s0.npz")))
+            if not (m == "staeformer" and p.stem.startswith("staeformer_film_"))
+        ]
         if candidates:
             latest = max(candidates, key=lambda p: p.stat().st_mtime)
             found[m] = latest.stem

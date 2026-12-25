@@ -1,0 +1,42 @@
+MIT License
+
+Copyright (c) 2026 Akshay Raj, Aryan Kumar, Akshat Vashist
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Data & Derived Artifacts Notice
+
+The MIT License above applies to the original source code in this repository
+(`src/`, `frontend/`, `scripts/`, `tools/`, `tests/`, `experiments/`, `docker/`,
+`colab/`, `kaggle/`). It does NOT relicense third-party datasets or artifacts
+derived from them:
+
+- **US Accidents (Moosavi et al., 2019)** — CC BY-NC-SA 4.0 (non-commercial,
+  share-alike, with attribution). Any artifacts in this repository derived from
+  US Accidents (such as `datasets/annotations/`, `results/incident/`,
+  `results/severity/`, and `results/ner/`) are shared under **CC BY-NC-SA 4.0**
+  and may not be used for commercial purposes.
+- **Open-Meteo historical weather** — CC BY 4.0 ("Weather data by Open-Meteo.com").
+- **OpenStreetMap road geometry & tiles** — ODbL 1.0 ("© OpenStreetMap contributors").
+- **METR-LA & PeMS-BAY speeds (DCRNN release / Caltrans PeMS / LA Metro)** —
+  Raw `.h5` files are not redistributed here; cite DCRNN and Caltrans PeMS.
+
+See `docs/DATA_LICENSES.md` for full dataset attribution and licensing details.

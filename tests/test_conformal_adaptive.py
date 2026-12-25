@@ -126,3 +126,27 @@ def test_risk_aware_lower_bounds_are_conservative():
     t_risk, p_risk = td_dijkstra(net, 0, 3, travel_time_s(L, v_low))
     assert p_mean is not None and p_risk is not None
     assert t_risk >= t_mean
+
+
+def test_quantile_grids_are_monotonic():
+    rng = np.random.default_rng(19)
+    n_cal, N = 450, 3
+    yv = np.full((n_cal, 12, N), 50.0, dtype=np.float32)
+    resid = rng.normal(0.0, 2.0, size=yv.shape).astype(np.float32)
+    # Sensor 0 has rare regime-0 visits so it triggers hierarchical fallback between levels
+    reg = np.full((n_cal, 12, N), 2, dtype=np.int8)
+    reg[:60, :, 0] = 0
+    resid[:60, :, 0] *= 4.0
+    Yv = yv + resid
+    Mv = np.ones_like(Yv, dtype=bool)
+    blk = np.zeros((n_cal, 12), dtype=np.int64)
+    vol = np.ones((n_cal, N), dtype=np.float32)
+
+    cal = AdaptiveCalib(yv, Yv, Mv, blk, vol, reg, horizons=(2,))
+    assert np.all(np.diff(cal.q_tod, axis=0) >= -1e-6)
+    assert np.all(np.diff(cal.grid_tod, axis=0) >= -1e-6)
+    assert np.all(np.diff(cal.q_reg_sym, axis=0) >= -1e-6)
+    assert np.all(np.diff(cal.q_reg_lo, axis=0) <= 1e-6)
+    assert np.all(np.diff(cal.q_reg_hi, axis=0) >= -1e-6)
+    assert np.all(np.diff(cal.grid_reg_lo, axis=0) <= 1e-6)
+    assert np.all(np.diff(cal.grid_reg_hi, axis=0) >= -1e-6)

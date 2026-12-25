@@ -40,7 +40,13 @@ STRATEGY = {"reactive": "reactive", "predictive": "STGCN predictive", "predictiv
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.rs = ReplayState.load()        # fails loudly if a prediction file or graph file is missing
+    try:
+        app.state.rs = ReplayState.load()
+        app.state.load_error = None
+    except FileNotFoundError as exc:
+        app.state.rs = None
+        app.state.load_error = str(exc)
+        print(f"[startup] WARNING: replay data missing ({exc}); serving degraded /api/health")
     app.state.ner = None
     yield
 
@@ -56,13 +62,23 @@ def _api_error(request: Request, exc: APIError):
 
 
 def rs(request: Request) -> ReplayState:
-    return request.app.state.rs
+    state = request.app.state.rs
+    if state is None:
+        raise APIError(503, "NOT_AVAILABLE", f"Replay data unavailable on this machine: {request.app.state.load_error}")
+    return state
+
+
+def _severity_label(severity_source: str | None) -> str:
+    return "DeBERTa-v3-small" if severity_source == "deberta_v3_small" else "DistilBERT"
 
 
 # ------------------------------------------------------------------------------------------------- read endpoints
 @app.get("/api/health")
 def health(request: Request):
-    s = rs(request)
+    s = request.app.state.rs
+    if s is None:
+        return {"status": "degraded", "detail": request.app.state.load_error,
+                "dataset": "pems_bay", "mode": "historical replay"}
     return {"status": "ok", "dataset": "pems_bay", "mode": "historical replay",
             "replay_range": [str(s.ts[s.anchors[0]]), str(s.ts[s.anchors[-1]])], "step_min": 5,
             "models": s.loaded, "sensors": len(s.sensors), "routing_graph": {"nodes": len(s.node_xy), "edges": len(s.edges)},
@@ -200,7 +216,7 @@ def incidents(request: Request, sim_time: str):
                                 "road_closed": bool(x.road_closed) if is_finite(x.road_closed) else None},
                     "sensors": prim.get(x.ID, [])})
     return {"sim_time": str(s.ts[r]), "active_rule": "30 min from the start bin (E4 channels; recorded end time not used)",
-            "incidents": out}
+            "severity_source": s.severity_source, "incidents": out}
 
 
 @app.get("/api/metrics")
@@ -246,9 +262,11 @@ def nlp_extract(request: Request, body: ExtractIn):
     inc = [e["text"] for e in ents if e["label"] == "INCIDENT"]
     lanes, closed = lanes_from([e["text"] for e in ents if e["label"] == "LANES"])
     dur = [e["text"] for e in ents if e["label"] == "DURATION"]
+    sev_source = request.app.state.rs.severity_source if request.app.state.rs is not None else None
+    sev_label = _severity_label(sev_source)
     return {"ner_model": name, "entities": ents,
             "severity": None, "severity_note": "the severity classifier weights are not on this machine (trained on Kaggle); "
-                                                "dataset incidents carry precomputed DistilBERT scores (GET /api/incidents)",
+                                                f"dataset incidents carry precomputed {sev_label} scores (GET /api/incidents)",
             "derived": {"type": "accident" if any(COLLISION.search(x) for x in inc) else ("other" if any(OTHER.search(x) for x in inc) else None),
                         "lanes_blocked": int(round(lanes * 4)), "road_closed": bool(closed), "duration_text": dur[0] if dur else None}}
 

@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from src import CHECKPOINTS, RESULTS
+from src import CHECKPOINTS, PROC, RESULTS
 from src.data.windows import TrafficData
 from src.graph.adjacency import build_graph
 from src.models.gwnet import GraphWaveNet
@@ -162,21 +162,6 @@ def train(cfg: dict, data: TrafficData | None = None, log=print) -> Path:
     model = build_model(cfg, data, graph).to(dev)
     opt = torch.optim.Adam(model.parameters(), lr=cfg["lr"], weight_decay=cfg["weight_decay"])
     sched = torch.optim.lr_scheduler.StepLR(opt, step_size=cfg["step_size"], gamma=cfg["gamma"])
-    st = {"epoch": 0, "best_val": float("inf"), "best_epoch": -1, "bad": 0, "history": [], "train_seconds": 0.0}
-    if (rd / "last.pt").exists():  # resume
-        ck = torch.load(rd / "last.pt", map_location=dev, weights_only=False)
-        model.load_state_dict(ck["model"]); opt.load_state_dict(ck["opt"]); sched.load_state_dict(ck["sched"])
-        st = ck["state"]
-        torch.set_rng_state(ck["rng_cpu"].cpu())
-        if ck["rng_cuda"] is not None and dev == "cuda":
-            torch.cuda.set_rng_state(ck["rng_cuda"].cpu())
-        np.random.set_state(ck["rng_np"])
-        log(f"resumed {rd.name} at epoch {st['epoch']}")
-    n_params = sum(p.numel() for p in model.parameters())
-    write_json(rd / "config.json", {**cfg, "params": n_params, "device": torch.cuda.get_device_name(0) if dev == "cuda" else "cpu"})
-    tr = torch.as_tensor(data.anchors["train"], device=dev)
-    if dev == "cuda":
-        torch.cuda.reset_peak_memory_stats()
     use_amp = bool(cfg.get("amp", False) and dev == "cuda")
     if use_amp and torch.cuda.get_device_capability()[0] >= 8:
         try:
@@ -188,6 +173,25 @@ def train(cfg: dict, data: TrafficData | None = None, log=print) -> Path:
     else:
         amp_dtype = None
     scaler = torch.amp.GradScaler("cuda") if (use_amp and amp_dtype == torch.float16) else None
+    st = {"epoch": 0, "best_val": float("inf"), "best_epoch": -1, "bad": 0, "history": [], "train_seconds": 0.0}
+    if (rd / "last.pt").exists():  # resume
+        ck = torch.load(rd / "last.pt", map_location=dev, weights_only=False)
+        model.load_state_dict(ck["model"]); opt.load_state_dict(ck["opt"]); sched.load_state_dict(ck["sched"])
+        if scaler is not None and ck.get("scaler") is not None:
+            scaler.load_state_dict(ck["scaler"])
+        st = ck["state"]
+        torch.set_rng_state(ck["rng_cpu"].cpu())
+        if ck["rng_cuda"] is not None and dev == "cuda":
+            torch.cuda.set_rng_state(ck["rng_cuda"].cpu())
+        np.random.set_state(ck["rng_np"])
+        if ck.get("rng_py") is not None:
+            random.setstate(ck["rng_py"])
+        log(f"resumed {rd.name} at epoch {st['epoch']}")
+    n_params = sum(p.numel() for p in model.parameters())
+    write_json(rd / "config.json", {**cfg, "params": n_params, "device": torch.cuda.get_device_name(0) if dev == "cuda" else "cpu"})
+    tr = torch.as_tensor(data.anchors["train"], device=dev)
+    if dev == "cuda":
+        torch.cuda.reset_peak_memory_stats()
     while st["epoch"] < cfg["max_epochs"] and st["bad"] < cfg["patience"]:
         model.train()
         t0 = time.time()
@@ -201,7 +205,8 @@ def train(cfg: dict, data: TrafficData | None = None, log=print) -> Path:
                 x, y, m = data.batch(idx)
                 if use_amp:
                     with torch.amp.autocast("cuda", dtype=amp_dtype):
-                        loss = masked_mae(model(x, graph) * data.std + data.mean, y, m)
+                        pred = model(x, graph)
+                    loss = masked_mae(pred.float() * data.std + data.mean, y, m)
                 else:
                     loss = masked_mae(model(x, graph) * data.std + data.mean, y, m)
                 if scaler is not None:
@@ -219,7 +224,8 @@ def train(cfg: dict, data: TrafficData | None = None, log=print) -> Path:
                     x, y, m = data.batch(idx[j:j + mb])
                     if use_amp:
                         with torch.amp.autocast("cuda", dtype=amp_dtype):
-                            part = ((model(x, graph) * data.std + data.mean - y).abs() * m).sum() / n
+                            pred = model(x, graph)
+                        part = ((pred.float() * data.std + data.mean - y).abs() * m).sum() / n
                     else:
                         part = ((model(x, graph) * data.std + data.mean - y).abs() * m).sum() / n
                     if scaler is not None:
@@ -248,9 +254,10 @@ def train(cfg: dict, data: TrafficData | None = None, log=print) -> Path:
             torch.save(model.state_dict(), rd / "best.pt")
         else:
             st["bad"] += 1
-        torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(), "state": st,
+        torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(),
+                    "scaler": scaler.state_dict() if scaler is not None else None, "state": st,
                     "rng_cpu": torch.get_rng_state(), "rng_cuda": torch.cuda.get_rng_state() if dev == "cuda" else None,
-                    "rng_np": np.random.get_state()}, rd / "last.pt")
+                    "rng_np": np.random.get_state(), "rng_py": random.getstate()}, rd / "last.pt")
         log(f"{rd.name} ep {st['epoch']:3d} train {tot / cnt:.4f} val {v:.4f} ({sec:.1f}s)")
     peak = torch.cuda.max_memory_allocated() / 2**20 if dev == "cuda" else 0
     write_json(rd / "done.json", {"best_val_mae": st["best_val"], "best_epoch": st["best_epoch"], "epochs": st["epoch"],
@@ -268,7 +275,7 @@ def evaluate_test(rd: Path, data: TrafficData | None = None, model_label: str | 
     data = data or TrafficData(cfg["dataset"], tuple(cfg["inputs"]), dev)
     graph = build_graph(cfg["dataset"], cfg["K"], cfg["identity_graph"], dev) if cfg["model"] in GRAPH_MODELS else None
     model = build_model(cfg, data, graph).to(dev)
-    model.load_state_dict(torch.load(rd / "best.pt", map_location=dev))
+    model.load_state_dict(torch.load(rd / "best.pt", map_location=dev, weights_only=True))
     pred = predict(model, data, graph, "test")
     Y, M = data.targets("test")
     met = masked_metrics(pred, Y, M)
@@ -284,7 +291,9 @@ def evaluate_test(rd: Path, data: TrafficData | None = None, model_label: str | 
                             anchors=data.anchors["val"].astype(np.int64))
     info = {"params": done["params"], "epochs": done["epochs"], "best_epoch": done["best_epoch"],
             "sec_per_epoch": round(done["sec_per_epoch"], 2), "peak_gpu_mb": done["peak_gpu_mb"], "device": cfg["device"]}
-    append_rows(cfg["dataset"], model_label or cfg["model"].upper(), config_label or rd.name, cfg["seed"], "test", met, p, info)
+    scaler_p = PROC / cfg["dataset"] / "scaler.json"
+    step_min = int(json.loads(scaler_p.read_text()).get("step_min", 5)) if scaler_p.exists() else 5
+    append_rows(cfg["dataset"], model_label or cfg["model"].upper(), config_label or rd.name, cfg["seed"], "test", met, p, info, step_min=step_min)
     write_json(rd / "test_metrics.json", met)
     return met
 

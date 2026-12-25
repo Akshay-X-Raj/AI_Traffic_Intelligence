@@ -101,7 +101,7 @@ function BayView({ switcher }) {
       .then(([h, r, s]) => { if (!stop) { setHealth(h); setRoads(r); setSensors(s); setErr(null); } })
       .catch((e) => {
         if (stop) return;
-        setErr(`Waiting for the backend (${e.message}). Start it with: .venv\\Scripts\\python -m uvicorn src.api.main:app --port 8000`);
+        setErr(`Waiting for the backend (${e.message}). Start it with: python -m uvicorn src.api.main:app --port 8000`);
         t = setTimeout(load, 3000);
       });
     load();
@@ -293,7 +293,7 @@ function BayView({ switcher }) {
             <CircleMarker key={x.id} center={[x.lat, x.lon]} radius={10} pathOptions={{ color: "#c62828", weight: 3, fillColor: "#c62828", fillOpacity: 0.18 }}>
               <Popup>
                 <b>Incident {x.id}</b><br />started {x.start}<br />{x.description}<br />
-                {x.severity && <>expected severity {x.severity.expected} (DistilBERT)<br /></>}
+                {x.severity && <>expected severity {x.severity.expected} ({health?.nlp?.severity?.includes("deberta") ? "DeBERTa-v3-small" : "DistilBERT"})<br /></>}
                 {x.derived?.lanes_blocked_frac ? <>lanes blocked: {Math.round(x.derived.lanes_blocked_frac * 4)}<br /></> : null}
               </Popup>
             </CircleMarker>
