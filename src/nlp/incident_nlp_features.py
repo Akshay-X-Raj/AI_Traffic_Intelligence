@@ -14,6 +14,7 @@ Output: datasets/processed/incidents_bay_2017/incident_nlp_ner.parquet (one row 
 """
 from __future__ import annotations
 
+import html
 import re
 from pathlib import Path
 
@@ -34,20 +35,48 @@ CLOSURE = re.compile(r"\b(closed|closure|closures)\b", re.I)
 
 
 RAMP = re.compile(r"\b(?:on|off)[- ]?ramps?\b|\bramps?\b", re.I)
-CLAUSE_SPLIT = re.compile(r"[,;]|\band\b(?=\s+(?:right|left|center|centre|middle|slow|fast|hov|carpool|all|re-?opened|open))", re.I)
-LANE_ID = re.compile(r"\blane\s*#?\s*\d+\b|#\d+", re.I)
-LANES_ID_LIST = re.compile(r"\blanes\s+(?:(?:#?\d+)(?:\s*(?:,|and|&|/)\s*#?\d+)+)", re.I)
-LANE_COUNT = re.compile(
-    r"\b(\d+|one|two|three|four|five|single)\s+(?:of\s+(?:the\s+)?\d+\s+)?(?:[a-z]+\s+){0,2}lanes?\b",
+STATUS = re.compile(r"\b(?:blocked|closed|closure|closures|re-?opened|open)\b", re.I)
+X_OF_Y_LANES = re.compile(
+    r"\b(\d+|one|two|three|four|five|single)\s+of\s+(?:the\s+)?(?:\d+|one|two|three|four|five)\b",
     re.I,
 )
+LANES_ID_LIST = re.compile(
+    r"\blanes?\s+#?\d+(?:\s*(?:,|&|/|\band\b)\s*(?:and\s+)?#?\d+)+",
+    re.I,
+)
+LANE_ID = re.compile(
+    r"\blane\s*#?\s*\d+\b|#\d+|\b(?:1st|2nd|3rd|[4-9]th|first|second|third|fourth)\b",
+    re.I,
+)
+LANE_COUNT = re.compile(
+    r"\b(\d+|one|two|three|four|five|single)\s+(?:[a-z]+\s+){0,2}lanes?\b",
+    re.I,
+)
+
+
+def _split_clauses(s: str) -> list[str]:
+    """Unescape HTML entities and split multi-status clauses without breaking lane lists or coordinate adjectives."""
+    txt = html.unescape(s)
+    out: list[str] = []
+    for piece in txt.split(";"):
+        start = 0
+        for m in re.finditer(r",|\band\b", piece, flags=re.I):
+            left = piece[start:m.start()]
+            right = piece[m.end():]
+            if STATUS.search(left) and STATUS.search(right):
+                out.append(left.strip())
+                start = m.end()
+        tail = piece[start:].strip()
+        if tail:
+            out.append(tail)
+    return out
 
 
 def lanes_from(spans: list[str]) -> tuple[float, int]:
     lanes, closed = 0, 0
     for s in spans:
-        for clause in CLAUSE_SPLIT.split(s):
-            low = clause.strip().lower()
+        for clause in _split_clauses(s):
+            low = clause.lower()
             if not low:
                 continue
             if re.search(r"re-?opened|\bopen\b", low):
@@ -63,16 +92,21 @@ def lanes_from(spans: list[str]) -> tuple[float, int]:
                     lanes += 4
                     continue
                 n = 0
-                id_list_m = LANES_ID_LIST.search(low)
-                if id_list_m:
-                    n += len(re.findall(r"\d+", id_list_m.group(0)))
+                m_of = X_OF_Y_LANES.search(low)
+                if m_of:
+                    w = m_of.group(1)
+                    n = NUM.get(w, int(w) if w.isdigit() and int(w) <= 6 else 1)
                 else:
-                    id_matches = LANE_ID.findall(low)
-                    if id_matches:
-                        n += len(id_matches)
+                    m_list = LANES_ID_LIST.search(low)
+                    if m_list:
+                        n = len(re.findall(r"\d+", m_list.group(0)))
                     else:
-                        for w in LANE_COUNT.findall(low):
-                            n += NUM.get(w, int(w) if w.isdigit() and int(w) <= 6 else 1)
+                        ids = LANE_ID.findall(low)
+                        if ids:
+                            n = len(ids)
+                        else:
+                            for w in LANE_COUNT.findall(low):
+                                n += NUM.get(w, int(w) if w.isdigit() and int(w) <= 6 else 1)
                 n = max(n, len(re.findall(r"\b(right|left|center|centre|middle|slow|fast|hov|carpool)\b", low)), 1)
                 lanes += n
             # shoulder-only phrases add no lane
