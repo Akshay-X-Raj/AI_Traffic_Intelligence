@@ -102,3 +102,13 @@ def test_incident_bins_are_causal():
     active = tb[tb["active_start_bin"] < len(ts)]
     assert len(active) > 0
     assert (ts[active["active_start_bin"].to_numpy()] >= active["start_local"].to_numpy()).all()
+
+
+def test_mask_strict_re():
+    from src.nlp.severity_subsets import MASK_STRICT_RE
+    s = MASK_STRICT_RE.sub("[MASK]", "Right lane blocked, shutdown and detour ahead")
+    assert s == "Right lane [MASK], [MASK] and [MASK] ahead"
+    info = json.loads((SUB / "subsets.json").read_text(encoding="utf-8"))
+    assert "exact_normalized_text_overlap" in info
+    assert info["masked_strict_rows_changed"] >= info["masked_rows_changed"]
+    assert info["template_groups_shared_train_test"] == 0
