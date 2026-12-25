@@ -112,3 +112,16 @@ def test_mask_strict_re():
     assert "exact_normalized_text_overlap" in info
     assert info["masked_strict_rows_changed"] >= info["masked_rows_changed"]
     assert info["template_groups_shared_train_test"] == 0
+
+
+def test_calibration_metrics_and_deberta_recalibration():
+    from src.nlp.severity_eval import calibration_metrics
+    y_syn = np.array([0, 1, 2, 0], dtype=np.int64)
+    p_perf = np.eye(3, dtype=np.float64)[y_syn]
+    cm = calibration_metrics(y_syn, p_perf)
+    assert cm["ece"] == 0.0 and cm["brier"] == 0.0 and cm["nll"] < 1e-6
+
+    sm = json.loads((RES / "severity" / "severity_metrics.json").read_text(encoding="utf-8"))
+    ec = sm["deberta_ensemble_calibration"]
+    assert ec["bay_calibrated"]["ece"] < ec["bay_raw"]["ece"]
+    assert ec["bay_calibrated"]["nll"] < ec["bay_raw"]["nll"]

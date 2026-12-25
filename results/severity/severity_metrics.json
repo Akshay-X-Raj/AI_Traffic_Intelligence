@@ -49,7 +49,10 @@
             26,
             402
           ]
-        ]
+        ],
+        "ece": 0.0297,
+        "brier": 0.1104,
+        "nll": 0.2155
       },
       "test_masked": {
         "macro_f1": 0.7158,
@@ -131,7 +134,10 @@
             26,
             402
           ]
-        ]
+        ],
+        "ece": 0.0297,
+        "brier": 0.1105,
+        "nll": 0.2156
       },
       "test_masked_no_bay": {
         "macro_f1": 0.7158,
@@ -338,7 +344,110 @@
               0
             ]
           ]
+        },
+        "ece": 0.0591,
+        "brier": 0.145,
+        "nll": 0.2699
+      },
+      "calibration_val_fit": {
+        "temperature": 1.0645,
+        "bias": [
+          3.9053,
+          2.3012,
+          0.0
+        ],
+        "test": {
+          "ece": 0.0051,
+          "brier": 0.0695,
+          "nll": 0.135
+        },
+        "bay_incidents": {
+          "ece": 0.0396,
+          "brier": 0.1016,
+          "nll": 0.2122
         }
+      },
+      "test_masked_strict": {
+        "macro_f1": 0.7237,
+        "accuracy": 0.9395,
+        "per_class": {
+          "Low": {
+            "precision": 0.9795,
+            "recall": 0.9507,
+            "f1": 0.9649,
+            "support": 42033
+          },
+          "Medium": {
+            "precision": 0.8082,
+            "recall": 0.905,
+            "f1": 0.8539,
+            "support": 7512
+          },
+          "High": {
+            "precision": 0.2771,
+            "recall": 0.4835,
+            "f1": 0.3523,
+            "support": 455
+          }
+        },
+        "confusion": [
+          [
+            39959,
+            1576,
+            498
+          ],
+          [
+            638,
+            6798,
+            76
+          ],
+          [
+            198,
+            37,
+            220
+          ]
+        ]
+      },
+      "test_masked_strict_no_bay": {
+        "macro_f1": 0.7236,
+        "accuracy": 0.9395,
+        "per_class": {
+          "Low": {
+            "precision": 0.9796,
+            "recall": 0.9506,
+            "f1": 0.9649,
+            "support": 41977
+          },
+          "Medium": {
+            "precision": 0.8077,
+            "recall": 0.9053,
+            "f1": 0.8537,
+            "support": 7484
+          },
+          "High": {
+            "precision": 0.2771,
+            "recall": 0.4835,
+            "f1": 0.3523,
+            "support": 455
+          }
+        },
+        "confusion": [
+          [
+            39903,
+            1576,
+            498
+          ],
+          [
+            633,
+            6775,
+            76
+          ],
+          [
+            198,
+            37,
+            220
+          ]
+        ]
       }
     },
     "Majority (Low)": {
@@ -713,7 +822,10 @@
             33,
             388
           ]
-        ]
+        ],
+        "ece": 0.0377,
+        "brier": 0.0863,
+        "nll": 0.1841
       },
       "test_no_bay": {
         "macro_f1": 0.8524,
@@ -754,7 +866,10 @@
             33,
             388
           ]
-        ]
+        ],
+        "ece": 0.0378,
+        "brier": 0.0863,
+        "nll": 0.184
       },
       "test_masked": {
         "macro_f1": 0.7568,
@@ -838,6 +953,7 @@
           ]
         ]
       },
+      "calibration_note": "val subset differs from current leak-free val.parquet",
       "best_epoch": 1,
       "gpu": "Tesla T4"
     },
@@ -881,7 +997,10 @@
             24,
             397
           ]
-        ]
+        ],
+        "ece": 0.0373,
+        "brier": 0.0886,
+        "nll": 0.1765
       },
       "test_no_bay": {
         "macro_f1": 0.8534,
@@ -922,7 +1041,10 @@
             24,
             397
           ]
-        ]
+        ],
+        "ece": 0.0373,
+        "brier": 0.0885,
+        "nll": 0.1765
       },
       "test_masked": {
         "macro_f1": 0.7611,
@@ -1006,6 +1128,7 @@
           ]
         ]
       },
+      "calibration_note": "val subset differs from current leak-free val.parquet",
       "best_epoch": 3,
       "gpu": "Tesla T4"
     },
@@ -1049,7 +1172,10 @@
             27,
             394
           ]
-        ]
+        ],
+        "ece": 0.0429,
+        "brier": 0.0901,
+        "nll": 0.1848
       },
       "test_no_bay": {
         "macro_f1": 0.8514,
@@ -1090,7 +1216,10 @@
             27,
             394
           ]
-        ]
+        ],
+        "ece": 0.0429,
+        "brier": 0.0901,
+        "nll": 0.1848
       },
       "test_masked": {
         "macro_f1": 0.7548,
@@ -1174,6 +1303,7 @@
           ]
         ]
       },
+      "calibration_note": "val subset differs from current leak-free val.parquet",
       "best_epoch": 1,
       "gpu": "Tesla T4"
     },
@@ -1217,7 +1347,10 @@
             27,
             393
           ]
-        ]
+        ],
+        "ece": 0.046,
+        "brier": 0.09,
+        "nll": 0.1833
       },
       "test_no_bay": {
         "macro_f1": 0.8508,
@@ -1258,7 +1391,10 @@
             27,
             393
           ]
-        ]
+        ],
+        "ece": 0.0461,
+        "brier": 0.0899,
+        "nll": 0.1833
       },
       "test_masked": {
         "macro_f1": 0.7566,
@@ -1506,6 +1642,28 @@
               0
             ]
           ]
+        },
+        "ece": 0.0655,
+        "brier": 0.1118,
+        "nll": 0.2284
+      },
+      "calibration_val_fit": {
+        "temperature": 1.2223,
+        "bias": [
+          3.0991,
+          1.4169,
+          0.0
+        ],
+        "test": {
+          "ece": 0.0032,
+          "brier": 0.0631,
+          "nll": 0.1195
+        },
+        "bay_incidents": {
+          "ece": 0.0273,
+          "brier": 0.0938,
+          "nll": 0.1907,
+          "macro_f1": 0.9624
         }
       },
       "best_epoch": 2,
@@ -1551,7 +1709,10 @@
             28,
             393
           ]
-        ]
+        ],
+        "ece": 0.0331,
+        "brier": 0.087,
+        "nll": 0.177
       },
       "test_no_bay": {
         "macro_f1": 0.8498,
@@ -1592,7 +1753,10 @@
             28,
             393
           ]
-        ]
+        ],
+        "ece": 0.0331,
+        "brier": 0.087,
+        "nll": 0.177
       },
       "test_masked": {
         "macro_f1": 0.758,
@@ -1840,6 +2004,28 @@
               0
             ]
           ]
+        },
+        "ece": 0.0543,
+        "brier": 0.1043,
+        "nll": 0.2136
+      },
+      "calibration_val_fit": {
+        "temperature": 1.2473,
+        "bias": [
+          3.0142,
+          1.3713,
+          0.0
+        ],
+        "test": {
+          "ece": 0.0025,
+          "brier": 0.063,
+          "nll": 0.119
+        },
+        "bay_incidents": {
+          "ece": 0.0358,
+          "brier": 0.0984,
+          "nll": 0.1972,
+          "macro_f1": 0.9605
         }
       },
       "best_epoch": 3,
@@ -1885,7 +2071,10 @@
             32,
             392
           ]
-        ]
+        ],
+        "ece": 0.0599,
+        "brier": 0.1031,
+        "nll": 0.2154
       },
       "test_no_bay": {
         "macro_f1": 0.8497,
@@ -1926,7 +2115,10 @@
             32,
             392
           ]
-        ]
+        ],
+        "ece": 0.0599,
+        "brier": 0.103,
+        "nll": 0.2154
       },
       "test_masked": {
         "macro_f1": 0.7571,
@@ -2174,6 +2366,28 @@
               0
             ]
           ]
+        },
+        "ece": 0.0711,
+        "brier": 0.1183,
+        "nll": 0.2346
+      },
+      "calibration_val_fit": {
+        "temperature": 1.2554,
+        "bias": [
+          3.4322,
+          1.4837,
+          0.0
+        ],
+        "test": {
+          "ece": 0.0056,
+          "brier": 0.0655,
+          "nll": 0.1249
+        },
+        "bay_incidents": {
+          "ece": 0.0377,
+          "brier": 0.0895,
+          "nll": 0.1879,
+          "macro_f1": 0.9674
         }
       },
       "best_epoch": 1,
@@ -2219,7 +2433,10 @@
             20,
             401
           ]
-        ]
+        ],
+        "ece": 0.0355,
+        "brier": 0.0866,
+        "nll": 0.1753
       },
       "test_no_bay": {
         "macro_f1": 0.8506,
@@ -2260,7 +2477,10 @@
             20,
             401
           ]
-        ]
+        ],
+        "ece": 0.0355,
+        "brier": 0.0865,
+        "nll": 0.1753
       },
       "test_masked": {
         "macro_f1": 0.7691,
@@ -2508,6 +2728,28 @@
               0
             ]
           ]
+        },
+        "ece": 0.0528,
+        "brier": 0.1057,
+        "nll": 0.215
+      },
+      "calibration_val_fit": {
+        "temperature": 1.232,
+        "bias": [
+          3.131,
+          1.5171,
+          0.0
+        ],
+        "test": {
+          "ece": 0.0018,
+          "brier": 0.0627,
+          "nll": 0.1185
+        },
+        "bay_incidents": {
+          "ece": 0.0335,
+          "brier": 0.0933,
+          "nll": 0.1901,
+          "macro_f1": 0.9636
         }
       },
       "best_epoch": 3,
@@ -2553,7 +2795,10 @@
             14,
             409
           ]
-        ]
+        ],
+        "ece": 0.033,
+        "brier": 0.0871,
+        "nll": 0.1794
       },
       "test_no_bay": {
         "macro_f1": 0.8529,
@@ -2594,7 +2839,10 @@
             14,
             409
           ]
-        ]
+        ],
+        "ece": 0.033,
+        "brier": 0.087,
+        "nll": 0.1794
       },
       "test_masked": {
         "macro_f1": 0.7615,
@@ -2842,6 +3090,28 @@
               0
             ]
           ]
+        },
+        "ece": 0.0617,
+        "brier": 0.1072,
+        "nll": 0.2174
+      },
+      "calibration_val_fit": {
+        "temperature": 1.2801,
+        "bias": [
+          3.0754,
+          1.3998,
+          0.0
+        ],
+        "test": {
+          "ece": 0.003,
+          "brier": 0.0628,
+          "nll": 0.1189
+        },
+        "bay_incidents": {
+          "ece": 0.0363,
+          "brier": 0.0966,
+          "nll": 0.1974,
+          "macro_f1": 0.9632
         }
       },
       "best_epoch": 3,
@@ -2887,7 +3157,10 @@
             27,
             396
           ]
-        ]
+        ],
+        "ece": 0.0334,
+        "brier": 0.0876,
+        "nll": 0.1791
       },
       "test_no_bay": {
         "macro_f1": 0.8497,
@@ -2928,7 +3201,10 @@
             27,
             396
           ]
-        ]
+        ],
+        "ece": 0.0335,
+        "brier": 0.0875,
+        "nll": 0.1791
       },
       "test_masked": {
         "macro_f1": 0.7555,
@@ -3176,6 +3452,28 @@
               0
             ]
           ]
+        },
+        "ece": 0.0478,
+        "brier": 0.1088,
+        "nll": 0.2209
+      },
+      "calibration_val_fit": {
+        "temperature": 1.2201,
+        "bias": [
+          3.1118,
+          1.4806,
+          0.0
+        ],
+        "test": {
+          "ece": 0.0027,
+          "brier": 0.0628,
+          "nll": 0.119
+        },
+        "bay_incidents": {
+          "ece": 0.0376,
+          "brier": 0.0919,
+          "nll": 0.191,
+          "macro_f1": 0.9659
         }
       },
       "best_epoch": 3,
@@ -3221,7 +3519,10 @@
             12,
             409
           ]
-        ]
+        ],
+        "ece": 0.0466,
+        "brier": 0.0875,
+        "nll": 0.1771
       },
       "test_no_bay": {
         "macro_f1": 0.8538,
@@ -3262,7 +3563,10 @@
             12,
             409
           ]
-        ]
+        ],
+        "ece": 0.0467,
+        "brier": 0.0875,
+        "nll": 0.177
       },
       "test_masked": {
         "macro_f1": 0.7704,
@@ -3510,6 +3814,28 @@
               0
             ]
           ]
+        },
+        "ece": 0.0795,
+        "brier": 0.1073,
+        "nll": 0.2246
+      },
+      "calibration_val_fit": {
+        "temperature": 1.1299,
+        "bias": [
+          2.99,
+          1.4238,
+          0.0
+        ],
+        "test": {
+          "ece": 0.0031,
+          "brier": 0.0643,
+          "nll": 0.1214
+        },
+        "bay_incidents": {
+          "ece": 0.0361,
+          "brier": 0.0936,
+          "nll": 0.1941,
+          "macro_f1": 0.9636
         }
       },
       "best_epoch": 1,
@@ -3555,7 +3881,10 @@
             29,
             394
           ]
-        ]
+        ],
+        "ece": 0.0314,
+        "brier": 0.0859,
+        "nll": 0.1746
       },
       "test_no_bay": {
         "macro_f1": 0.851,
@@ -3596,7 +3925,10 @@
             29,
             394
           ]
-        ]
+        ],
+        "ece": 0.0314,
+        "brier": 0.0859,
+        "nll": 0.1745
       },
       "test_masked": {
         "macro_f1": 0.762,
@@ -3844,6 +4176,28 @@
               0
             ]
           ]
+        },
+        "ece": 0.052,
+        "brier": 0.1032,
+        "nll": 0.211
+      },
+      "calibration_val_fit": {
+        "temperature": 1.2379,
+        "bias": [
+          3.086,
+          1.4944,
+          0.0
+        ],
+        "test": {
+          "ece": 0.0032,
+          "brier": 0.0628,
+          "nll": 0.1189
+        },
+        "bay_incidents": {
+          "ece": 0.0348,
+          "brier": 0.0949,
+          "nll": 0.1926,
+          "macro_f1": 0.9636
         }
       },
       "best_epoch": 3,
@@ -3889,7 +4243,10 @@
             25,
             396
           ]
-        ]
+        ],
+        "ece": 0.0352,
+        "brier": 0.0877,
+        "nll": 0.1788
       },
       "test_no_bay": {
         "macro_f1": 0.8522,
@@ -3930,7 +4287,10 @@
             25,
             396
           ]
-        ]
+        ],
+        "ece": 0.0352,
+        "brier": 0.0876,
+        "nll": 0.1787
       },
       "test_masked": {
         "macro_f1": 0.7651,
@@ -4178,6 +4538,28 @@
               0
             ]
           ]
+        },
+        "ece": 0.0606,
+        "brier": 0.1084,
+        "nll": 0.2223
+      },
+      "calibration_val_fit": {
+        "temperature": 1.2472,
+        "bias": [
+          2.8783,
+          1.2112,
+          0.0
+        ],
+        "test": {
+          "ece": 0.0027,
+          "brier": 0.0627,
+          "nll": 0.1188
+        },
+        "bay_incidents": {
+          "ece": 0.0366,
+          "brier": 0.0993,
+          "nll": 0.1987,
+          "macro_f1": 0.962
         }
       },
       "best_epoch": 3,
@@ -4223,7 +4605,10 @@
             27,
             398
           ]
-        ]
+        ],
+        "ece": 0.0286,
+        "brier": 0.087,
+        "nll": 0.179
       },
       "test_no_bay": {
         "macro_f1": 0.8515,
@@ -4264,7 +4649,10 @@
             27,
             398
           ]
-        ]
+        ],
+        "ece": 0.0286,
+        "brier": 0.0869,
+        "nll": 0.1789
       },
       "test_masked": {
         "macro_f1": 0.7621,
@@ -4512,6 +4900,28 @@
               0
             ]
           ]
+        },
+        "ece": 0.0545,
+        "brier": 0.1083,
+        "nll": 0.2206
+      },
+      "calibration_val_fit": {
+        "temperature": 1.291,
+        "bias": [
+          2.9273,
+          1.2227,
+          0.0
+        ],
+        "test": {
+          "ece": 0.0025,
+          "brier": 0.0627,
+          "nll": 0.1185
+        },
+        "bay_incidents": {
+          "ece": 0.0318,
+          "brier": 0.093,
+          "nll": 0.1917,
+          "macro_f1": 0.964
         }
       },
       "best_epoch": 3,
@@ -4557,7 +4967,10 @@
             28,
             395
           ]
-        ]
+        ],
+        "ece": 0.036,
+        "brier": 0.0892,
+        "nll": 0.1754
       },
       "test_no_bay": {
         "macro_f1": 0.8495,
@@ -4598,7 +5011,10 @@
             28,
             395
           ]
-        ]
+        ],
+        "ece": 0.036,
+        "brier": 0.0891,
+        "nll": 0.1753
       },
       "test_masked": {
         "macro_f1": 0.7549,
@@ -4846,6 +5262,28 @@
               0
             ]
           ]
+        },
+        "ece": 0.0668,
+        "brier": 0.1154,
+        "nll": 0.2299
+      },
+      "calibration_val_fit": {
+        "temperature": 1.1736,
+        "bias": [
+          2.8496,
+          1.1693,
+          0.0
+        ],
+        "test": {
+          "ece": 0.0027,
+          "brier": 0.0625,
+          "nll": 0.119
+        },
+        "bay_incidents": {
+          "ece": 0.0349,
+          "brier": 0.1045,
+          "nll": 0.206,
+          "macro_f1": 0.9577
         }
       },
       "best_epoch": 3,
@@ -4891,7 +5329,10 @@
             36,
             387
           ]
-        ]
+        ],
+        "ece": 0.0412,
+        "brier": 0.0859,
+        "nll": 0.1774
       },
       "test_no_bay": {
         "macro_f1": 0.8516,
@@ -4932,7 +5373,10 @@
             36,
             387
           ]
-        ]
+        ],
+        "ece": 0.0412,
+        "brier": 0.0859,
+        "nll": 0.1774
       },
       "test_masked": {
         "macro_f1": 0.7542,
@@ -5016,6 +5460,7 @@
           ]
         ]
       },
+      "calibration_note": "val subset differs from current leak-free val.parquet",
       "best_epoch": 2,
       "gpu": "Tesla T4"
     },
@@ -5059,7 +5504,10 @@
             36,
             387
           ]
-        ]
+        ],
+        "ece": 0.0412,
+        "brier": 0.0859,
+        "nll": 0.1774
       },
       "test_no_bay": {
         "macro_f1": 0.8516,
@@ -5100,7 +5548,10 @@
             36,
             387
           ]
-        ]
+        ],
+        "ece": 0.0412,
+        "brier": 0.0859,
+        "nll": 0.1774
       },
       "test_masked": {
         "macro_f1": 0.7542,
@@ -5348,10 +5799,57 @@
               0
             ]
           ]
-        }
+        },
+        "ece": 0.0548,
+        "brier": 0.1043,
+        "nll": 0.2107
       },
+      "calibration_note": "val subset differs from current leak-free val.parquet",
       "best_epoch": 2,
       "gpu": "Tesla T4"
+    }
+  },
+  "deberta_ensemble_calibration": {
+    "n_seeds": 10,
+    "bay_raw": {
+      "ece": 0.0681,
+      "brier": 0.1063,
+      "nll": 0.2174,
+      "macro_f1": 0.9607,
+      "mean_severity_expected": 0.4636,
+      "mean_class_shares": [
+        0.6171,
+        0.3749,
+        0.008
+      ]
+    },
+    "temperature": 1.2061,
+    "bias": [
+      3.068,
+      1.3923,
+      0.0
+    ],
+    "bay_calibrated": {
+      "ece": 0.0367,
+      "brier": 0.0931,
+      "nll": 0.1904,
+      "macro_f1": 0.964,
+      "mean_severity_expected": 0.4252,
+      "mean_class_shares": [
+        0.7266,
+        0.2712,
+        0.0022
+      ]
+    },
+    "test_raw": {
+      "ece": 0.0405,
+      "brier": 0.0875,
+      "nll": 0.1782
+    },
+    "test_calibrated": {
+      "ece": 0.0021,
+      "brier": 0.0625,
+      "nll": 0.1182
     }
   },
   "bert_mean_std_test": {
