@@ -23,6 +23,7 @@ Outputs (datasets/processed/incidents_bay_2017/)
 """
 from __future__ import annotations
 
+import argparse
 import json
 import re
 
@@ -69,12 +70,18 @@ def incident_direction(street: str, desc: str) -> str:
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--binning", choices=["ceil", "floor"], default="ceil",
+                    help="causal timestamp-to-bin rule: ceil (no look-ahead, default) or floor (legacy)")
+    args = ap.parse_args()
+
     sensors = pd.read_parquet(PROC / "pems_bay" / "sensors.parquet")
     snap = pd.read_parquet(PROC / "graph" / "sensor_snapping.parquet")
     edges = pd.read_parquet(PROC / "graph" / "edges.parquet")
     ts = pd.DatetimeIndex(np.load(PROC / "pems_bay" / "timestamps.npy"))
     scaler = json.loads((PROC / "pems_bay" / "scaler.json").read_text())
-    train_end = ts[scaler["fit_rows"][1]]
+    train_end_bin = int(scaler["fit_rows"][1])
+    val_end_bin = int(np.load(PROC / "pems_bay" / "anchors_val.npy")[-1])
     bay = pd.read_parquet(OUT / "incidents_bay_2017.parquet")
     cand = pd.read_parquet(OUT / "ca_period_candidates.parquet")
 
@@ -125,11 +132,19 @@ def main() -> None:
     bay["nearest_sensor_km"] = nn_d[:, 0] * EARTH_KM
 
     # Temporal bins (local wall clock in both datasets; nothing is shifted).
-    fl = bay["start_local"].dt.floor("5min")
-    bay["start_bin"] = ts.searchsorted(fl, side="left")
-    bay["start_bin_exact"] = (bay["start_bin"] < len(ts)) & (ts[np.minimum(bay["start_bin"], len(ts) - 1)] == fl)
-    efl = bay["end_local"].dt.floor("5min")
-    bay["recorded_end_bin"] = np.minimum(ts.searchsorted(efl, side="left"), len(ts) - 1)
+    # Default "ceil" assigns each incident to the first traffic step strictly at or after start_local (causal).
+    # Period membership still uses floor_5min so the 2,175 mapped IDs stay aligned with stored severity scores.
+    period_fl = bay["start_local"].dt.floor("5min")
+    bay["period_floor_bin"] = ts.searchsorted(period_fl, side="left")
+    if args.binning == "ceil":
+        t_start = bay["start_local"].dt.ceil("5min")
+        t_end = bay["end_local"].dt.ceil("5min")
+    else:
+        t_start = period_fl
+        t_end = bay["end_local"].dt.floor("5min")
+    bay["start_bin"] = ts.searchsorted(t_start, side="left")
+    bay["start_bin_exact"] = (bay["start_bin"] < len(ts)) & (ts[np.minimum(bay["start_bin"], len(ts) - 1)] == t_start)
+    bay["recorded_end_bin"] = np.minimum(ts.searchsorted(t_end, side="left"), len(ts) - 1)
 
     rows = []
     for i, (ii, dd) in enumerate(zip(idx, dist)):
@@ -157,15 +172,16 @@ def main() -> None:
         "n_same_road_1km": g.apply(lambda x: (x.within_1km & x.same_road).sum(), include_groups=False),
         "n_primary": g.primary.sum()})
     rep = bay[["ID", "Severity", "Source", "Start_Time", "Street", "Description", "nearest_sensor_km", "duplicate_of",
-               "start_bin", "start_bin_exact"]].copy()
+               "start_bin", "start_bin_exact", "period_floor_bin"]].copy()
     rep["incident_route"] = bay["inc_keys"].map(lambda s: ";".join(sorted(s)))
     rep["incident_dir"] = bay["inc_dir"]
     rep = rep.merge(agg, left_on="ID", right_index=True, how="left").fillna({c: 0 for c in agg.columns})
     reason = np.select(
-        [rep.duplicate_of != "", rep.start_bin >= len(ts), rep.n_within_2km == 0, rep.n_within_1km == 0,
+        [rep.duplicate_of != "", rep.period_floor_bin >= len(ts), rep.n_within_2km == 0, rep.n_within_1km == 0,
          rep.incident_route == "", rep.n_same_road_1km == 0, rep.n_primary == 0],
         ["duplicate_record", "after_traffic_period", "no_sensor_within_2km", "no_sensor_within_1km",
          "road_not_a_sensor_freeway", "different_freeway_within_1km", "opposite_direction_only"], default="")
+    rep = rep.drop(columns=["period_floor_bin"])
     rep["status"] = np.where(reason == "", "mapped", "rejected")
     rep["reason"] = reason
     out_of_area = cand[cand.reject_reason != ""][["ID", "Severity", "Source", "Start_Time", "Street", "Description", "reject_reason"]]
@@ -175,12 +191,12 @@ def main() -> None:
 
     mapped = rep[rep.status == "mapped"].merge(bay[["ID", "start_local", "end_local", "recorded_end_bin"]], on="ID")
     dur = (mapped.end_local - mapped.start_local).dt.total_seconds() / 60
-    train_dur = dur[mapped.start_local <= train_end]
+    train_dur = dur[mapped.start_bin <= train_end_bin]
     d_default = int(min(D_MAX_MIN, np.ceil(train_dur.median() / 5) * 5))
     n_bins = d_default // 5
-    mapped["active_start_bin"] = mapped.start_bin
-    mapped["active_end_bin_excl"] = np.minimum(mapped.start_bin + n_bins, len(ts))
-    mapped["split"] = np.select([mapped.start_local <= train_end, mapped.start_bin <= np.load(PROC / "pems_bay" / "anchors_val.npy")[-1]],
+    mapped["active_start_bin"] = np.minimum(mapped.start_bin, len(ts))
+    mapped["active_end_bin_excl"] = np.minimum(mapped.active_start_bin + n_bins, len(ts))
+    mapped["split"] = np.select([mapped.start_bin <= train_end_bin, mapped.start_bin <= val_end_bin],
                                 ["train", "val"], default="test")
     mapped[["ID", "Severity", "start_local", "end_local", "start_bin", "start_bin_exact", "recorded_end_bin",
             "active_start_bin", "active_end_bin_excl", "split"]].to_parquet(OUT / "incident_time_bins.parquet", index=False)
@@ -249,6 +265,7 @@ def main() -> None:
         "nearest_sensor_km_quantiles": bay.nearest_sensor_km.quantile([0.1, 0.25, 0.5, 0.75, 0.9]).round(3).to_dict(),
         "route_axes_learned": axis, "sensor_direction_counts": snap.sensor_dir.replace("", "none").value_counts().to_dict(),
         "start_bins_not_exact": int((~mapped.start_bin_exact).sum()),
+        "binning": args.binning,
         "d_default_min": d_default, "d_default_basis": f"median recorded duration of {len(train_dur)} training-period mapped incidents "
                                                       f"= {train_dur.median():.1f} min, rounded up to 5 min, cap {D_MAX_MIN}",
         "sparse_rows": len(feat), "node_steps_with_incident_pct": 100 * len(feat) / (len(ts) * len(sensors)),
@@ -267,6 +284,7 @@ def main() -> None:
         "filled_now": ["incident_active", "elapsed", "proximity", "n_active"],
         "pending_nlp": {c: "NaN in the sparse file until the NER/BERT models exist; never replaced by guesses" for c in NLP_CHANNELS},
         "absent_value": 0.0, "d_default_min": d_default, "sigma_km": SIGMA_KM, "radius_km": R_PRIMARY,
+        "binning": args.binning,
         "leakage": "features use only incidents with start bin <= t; recorded End_Time is not used (only in "
                    "incident_time_bins.recorded_end_bin for the labelled look-ahead upper bound)",
         "densify": "X = zeros(T, N, 9); X[t_idx, node_idx, :] = row[channel_order] (fill pending NLP channels after inference)",

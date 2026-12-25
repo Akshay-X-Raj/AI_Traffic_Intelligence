@@ -94,3 +94,11 @@ def test_compute_split_ends_pems_schema(tmp_path: Path):
     for _, row in shuf.iterrows():
         end_excl = min(int(row["start_bin"]) + 6, ends[row["split"]])
         assert end_excl <= ends[row["split"]]
+
+
+def test_incident_bins_are_causal():
+    tb = pd.read_parquet(INC / "incident_time_bins.parquet", columns=["start_local", "active_start_bin"])
+    ts = pd.DatetimeIndex(np.load(ROOT / "datasets" / "processed" / "pems_bay" / "timestamps.npy"))
+    active = tb[tb["active_start_bin"] < len(ts)]
+    assert len(active) > 0
+    assert (ts[active["active_start_bin"].to_numpy()] >= active["start_local"].to_numpy()).all()
