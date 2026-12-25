@@ -25,12 +25,28 @@ INC = ROOT / "datasets" / "processed" / "incidents_bay_2017"
 SEV = ANN_DIR.parent / "severity"
 OUT = SEV / "bert"
 MASK_RE = re.compile(r"\b(closed|closure|closures|close)\b", re.I)
+MASK_STRICT_RE = re.compile(
+    r"\b(closed|closure|closures|close|closing|closes|shut\s*down|shutdown|blocked|blockage|impassable|detour)\b",
+    re.I,
+)
 MAP_A = {1: "Low", 2: "Low", 3: "Medium", 4: "High"}
+
+
+def _norm_desc(s: str) -> str:
+    return " ".join(str(s).lower().split())
+
+
+def _text_overlap(src_df: pd.DataFrame, tgt_df: pd.DataFrame) -> dict[str, int]:
+    src_norm = set(src_df["Description"].fillna("").map(_norm_desc))
+    tgt_norm = tgt_df["Description"].fillna("").map(_norm_desc)
+    hit = tgt_norm.isin(src_norm)
+    return {"unique_descriptions": int(tgt_norm[hit].nunique()), "rows_in_target": int(hit.sum())}
 
 
 def main(n_train: int = 150_000, n_val: int = 20_000, n_test: int = 50_000, seed: int = 0) -> None:
     d = pd.read_parquet(SEV / "severity_dataset.parquet", columns=["ID", "Description", "label", "Source", "year",
-                                                                   "holdout_pems_bay_test_period", "split_template"])
+                                                                   "holdout_pems_bay_test_period", "split_template",
+                                                                   "template_sig"])
     d = d[~d["holdout_pems_bay_test_period"]]
 
     bay_all = pd.read_parquet(INC / "incidents_bay_2017.parquet", columns=["ID", "Description", "Severity"])
@@ -54,9 +70,12 @@ def main(n_train: int = 150_000, n_val: int = 20_000, n_test: int = 50_000, seed
     val = va.sample(n_val, random_state=seed)
     test = te.sample(n_test, random_state=seed)
     masked = test.assign(Description=test["Description"].str.replace(MASK_RE, "[MASK]", regex=True))
+    masked_strict = test.assign(Description=test["Description"].str.replace(MASK_STRICT_RE, "[MASK]", regex=True))
 
     assert int(train["ID"].astype(str).isin(bay_all_ids).sum()) == 0, "PeMS-BAY 2017 ID leaked into train"
     assert int(val["ID"].astype(str).isin(bay_all_ids).sum()) == 0, "PeMS-BAY 2017 ID leaked into val"
+    shared_template_sigs = len(set(train["template_sig"]) & set(test["template_sig"]))
+    assert shared_template_sigs == 0, f"{shared_template_sigs} template_sig values shared between train and test"
 
     OUT.mkdir(parents=True, exist_ok=True)
     bay_df = tb[["ID", "split"]].merge(bay_all[["ID", "Description", "Severity"]], on="ID", how="left")
@@ -65,7 +84,8 @@ def main(n_train: int = 150_000, n_val: int = 20_000, n_test: int = 50_000, seed
     bay_df[["ID", "Description", "label", "split"]].to_parquet(OUT / "bay_incidents.parquet", index=False)
 
     info = {}
-    for name, df in (("train", train), ("val", val), ("test", test), ("test_masked", masked)):
+    for name, df in (("train", train), ("val", val), ("test", test), ("test_masked", masked),
+                     ("test_masked_strict", masked_strict)):
         df[["ID", "Description", "label", "Source", "year"]].to_parquet(OUT / f"{name}.parquet", index=False)
         info[name] = {"rows": int(len(df)), "label_share": df["label"].value_counts(normalize=True).round(4).to_dict()}
     info["bay_incidents"] = {
@@ -73,7 +93,14 @@ def main(n_train: int = 150_000, n_val: int = 20_000, n_test: int = 50_000, seed
         "label_share": bay_df["label"].value_counts(normalize=True).round(4).to_dict(),
     }
     info["masked_rows_changed"] = int((masked["Description"] != test["Description"]).sum())
-    info["template_groups_shared_train_test"] = 0  # by construction of split_template
+    info["masked_strict_rows_changed"] = int((masked_strict["Description"] != test["Description"]).sum())
+    info["template_groups_shared_train_test"] = shared_template_sigs
+    info["exact_normalized_text_overlap"] = {
+        "train_test": _text_overlap(train, test),
+        "train_bay": _text_overlap(train, bay_df),
+        "val_test": _text_overlap(val, test),
+        "val_bay": _text_overlap(val, bay_df),
+    }
     info["bay_2017_excluded_from_train_val"] = True
     info["bay_all_ids_count"] = len(bay_all_ids)
     info["bay_mapped_ids_count"] = len(bay_mapped_ids)

@@ -81,13 +81,20 @@ def main() -> None:
     np.savez_compressed(INC / "severity_probs_tfidf_clean.npz", ids=bay_ids, p=p_bay_tfidf, y=y["bay_incidents"])
 
     tfidf_pred = {s: clf.predict(vec.transform(d[s]["Description"])) for s in ("test", "test_masked")}
-    res["models"]["TF-IDF + LR"] = {
+    tfidf_res = {
         "test": metrics(y["test"], tfidf_pred["test"]),
         "test_masked": metrics(y["test_masked"], tfidf_pred["test_masked"]),
         "test_no_bay": metrics(y["test"][no_bay_mask], tfidf_pred["test"][no_bay_mask]),
         "test_masked_no_bay": metrics(y["test_masked"][no_bay_mask], tfidf_pred["test_masked"][no_bay_mask]),
         "bay_incidents": bay_split_metrics(y["bay_incidents"], p_bay_tfidf.argmax(1), bay_splits),
     }
+    strict_p = SUB / "test_masked_strict.parquet"
+    if strict_p.exists():
+        ms_df = pd.read_parquet(strict_p)
+        ms_pred = clf.predict(vec.transform(ms_df["Description"]))
+        tfidf_res["test_masked_strict"] = metrics(y["test"], ms_pred)
+        tfidf_res["test_masked_strict_no_bay"] = metrics(y["test"][no_bay_mask], ms_pred[no_bay_mask])
+    res["models"]["TF-IDF + LR"] = tfidf_res
     res["models"]["Majority (Low)"] = {
         "test": metrics(y["test"], np.zeros_like(y["test"])),
         "test_masked": metrics(y["test_masked"], np.zeros_like(y["test_masked"])),
