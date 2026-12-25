@@ -25,3 +25,12 @@ Test: 50,000 records (natural mix: Low 84.1%, Medium 15.0%, High 0.9%). Masked t
 
 **bert** (mean ± std over 3 seeds): macro-F1 **0.8524 ± 0.0010**; with closure words masked 0.7576 ± 0.0032.
 **deberta_v3_small** (mean ± std over 10 seeds): macro-F1 **0.8512 ± 0.0014**; with closure words masked 0.7617 ± 0.0052.
+
+## Probability calibration (validation-fitted temperature + class bias)
+
+| Split / variant | ECE (10-bin) | Brier | NLL | Macro-F1 | Mean expected severity |
+|---|---|---|---|---|---|
+| DeBERTa ensemble — Bay 2017 (raw) | 0.0681 | 0.1063 | 0.2174 | 0.9607 | 0.4636 |
+| DeBERTa ensemble — Bay 2017 (calibrated, T=1.2061) | 0.0367 | 0.0931 | 0.1904 | 0.9640 | 0.4252 |
+| DeBERTa ensemble — test (raw) | 0.0405 | 0.0875 | 0.1782 | — | — |
+| DeBERTa ensemble — test (calibrated) | 0.0021 | 0.0625 | 0.1182 | — | — |

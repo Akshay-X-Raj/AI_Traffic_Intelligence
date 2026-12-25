@@ -40,6 +40,62 @@ def metrics(y: np.ndarray, p: np.ndarray) -> dict:
             "accuracy": round(float(np.trace(cm) / cm.sum()), 4), "per_class": per, "confusion": cm.tolist()}
 
 
+def calibration_metrics(y: np.ndarray, p: np.ndarray, n_bins: int = 10) -> dict:
+    """Top-label ECE, multiclass Brier score, and negative log-likelihood."""
+    y = np.asarray(y, dtype=np.int64)
+    p = np.clip(np.asarray(p, dtype=np.float64), 1e-12, 1.0)
+    p = p / p.sum(axis=1, keepdims=True)
+    conf = p.max(axis=1)
+    acc = (p.argmax(axis=1) == y).astype(np.float64)
+    edges = np.linspace(0.0, 1.0, n_bins + 1)
+    ece = 0.0
+    for i in range(n_bins):
+        lo, hi = edges[i], edges[i + 1]
+        m = (conf >= lo) & (conf <= hi) if i == 0 else (conf > lo) & (conf <= hi)
+        if m.any():
+            ece += float(m.mean()) * abs(float(acc[m].mean()) - float(conf[m].mean()))
+    y_oh = np.eye(p.shape[1], dtype=np.float64)[y]
+    brier = float(np.mean(np.sum((p - y_oh) ** 2, axis=1)))
+    nll = float(-np.mean(np.log(np.clip(p[np.arange(len(y)), y], 1e-12, 1.0))))
+    return {"ece": round(ece, 4), "brier": round(brier, 4), "nll": round(nll, 4)}
+
+
+def _softmax(z: np.ndarray) -> np.ndarray:
+    z = z - z.max(axis=1, keepdims=True)
+    e = np.exp(z)
+    return e / e.sum(axis=1, keepdims=True)
+
+
+def fit_vector_calibration(p_val: np.ndarray, y_val: np.ndarray) -> tuple[float, np.ndarray]:
+    """Fit temperature T > 0 and class bias b (with b[-1]=0) on validation probabilities minimizing NLL."""
+    from scipy.optimize import minimize
+
+    y_val = np.asarray(y_val, dtype=np.int64)
+    log_p = np.log(np.clip(np.asarray(p_val, dtype=np.float64), 1e-12, 1.0))
+    idx = np.arange(len(y_val))
+
+    def obj(theta: np.ndarray) -> float:
+        T = float(np.exp(theta[0]))
+        b = np.array([theta[1], theta[2], 0.0], dtype=np.float64)
+        q = _softmax(log_p / T + b)
+        return float(-np.mean(np.log(np.clip(q[idx, y_val], 1e-12, 1.0))))
+
+    res = minimize(
+        obj,
+        x0=np.array([0.0, 0.0, 0.0], dtype=np.float64),
+        method="L-BFGS-B",
+        bounds=[(-2.5, 2.5), (-5.0, 5.0), (-5.0, 5.0)],
+    )
+    T = float(np.exp(res.x[0]))
+    b = np.array([float(res.x[1]), float(res.x[2]), 0.0], dtype=np.float64)
+    return T, b
+
+
+def apply_vector_calibration(p: np.ndarray, T: float, b: np.ndarray) -> np.ndarray:
+    log_p = np.log(np.clip(np.asarray(p, dtype=np.float64), 1e-12, 1.0))
+    return _softmax(log_p / float(T) + np.asarray(b, dtype=np.float64))
+
+
 def bay_split_metrics(y_bay: np.ndarray, p_bay: np.ndarray, splits: np.ndarray) -> dict:
     out = {"all": metrics(y_bay, p_bay)}
     for sp in ("train", "val", "test"):
@@ -77,16 +133,27 @@ def main() -> None:
     clf = LogisticRegression(max_iter=1000, C=4.0, class_weight="balanced")
     clf.fit(vec.fit_transform(d["train"]["Description"]), y["train"])
     col_order = [list(clf.classes_).index(i) for i in range(len(CLASSES))]
+    p_val_tfidf = clf.predict_proba(vec.transform(d["val"]["Description"]))[:, col_order].astype(np.float32)
+    p_test_tfidf = clf.predict_proba(vec.transform(d["test"]["Description"]))[:, col_order].astype(np.float32)
+    p_masked_tfidf = clf.predict_proba(vec.transform(d["test_masked"]["Description"]))[:, col_order].astype(np.float32)
     p_bay_tfidf = clf.predict_proba(vec.transform(d["bay_incidents"]["Description"]))[:, col_order].astype(np.float32)
     np.savez_compressed(INC / "severity_probs_tfidf_clean.npz", ids=bay_ids, p=p_bay_tfidf, y=y["bay_incidents"])
 
-    tfidf_pred = {s: clf.predict(vec.transform(d[s]["Description"])) for s in ("test", "test_masked")}
+    T_tf, b_tf = fit_vector_calibration(p_val_tfidf, y["val"])
     tfidf_res = {
-        "test": metrics(y["test"], tfidf_pred["test"]),
-        "test_masked": metrics(y["test_masked"], tfidf_pred["test_masked"]),
-        "test_no_bay": metrics(y["test"][no_bay_mask], tfidf_pred["test"][no_bay_mask]),
-        "test_masked_no_bay": metrics(y["test_masked"][no_bay_mask], tfidf_pred["test_masked"][no_bay_mask]),
-        "bay_incidents": bay_split_metrics(y["bay_incidents"], p_bay_tfidf.argmax(1), bay_splits),
+        "test": {**metrics(y["test"], p_test_tfidf.argmax(1)), **calibration_metrics(y["test"], p_test_tfidf)},
+        "test_masked": metrics(y["test_masked"], p_masked_tfidf.argmax(1)),
+        "test_no_bay": {**metrics(y["test"][no_bay_mask], p_test_tfidf.argmax(1)[no_bay_mask]),
+                        **calibration_metrics(y["test"][no_bay_mask], p_test_tfidf[no_bay_mask])},
+        "test_masked_no_bay": metrics(y["test_masked"][no_bay_mask], p_masked_tfidf.argmax(1)[no_bay_mask]),
+        "bay_incidents": {**bay_split_metrics(y["bay_incidents"], p_bay_tfidf.argmax(1), bay_splits),
+                          **calibration_metrics(y["bay_incidents"], p_bay_tfidf)},
+        "calibration_val_fit": {
+            "temperature": round(T_tf, 4),
+            "bias": [round(float(x), 4) for x in b_tf],
+            "test": calibration_metrics(y["test"], apply_vector_calibration(p_test_tfidf, T_tf, b_tf)),
+            "bay_incidents": calibration_metrics(y["bay_incidents"], apply_vector_calibration(p_bay_tfidf, T_tf, b_tf)),
+        },
     }
     strict_p = SUB / "test_masked_strict.parquet"
     if strict_p.exists():
@@ -103,32 +170,102 @@ def main() -> None:
         "bay_incidents": bay_split_metrics(y["bay_incidents"], np.zeros_like(y["bay_incidents"]), bay_splits),
     }
     # Transformer runs (legacy + leak-free Phase 3 runs)
+    deberta_val_probs = []
+    deberta_test_probs = []
     deberta_bay_probs = []
     for run in sorted(p for p in RUNS.iterdir() if p.is_dir()):
         if not (run / "probs_test.npz").exists() or not (run / "probs_test_masked.npz").exists():
             continue
         m = {}
+        raw_p = {}
         for s in ("test", "test_masked"):
             z = np.load(run / f"probs_{s}.npz")
             assert np.array_equal(z["y"], y[s]), f"{run.name}: stored labels differ from the subset"
-            pred = z["p"].argmax(1)
+            raw_p[s] = z["p"].astype(np.float32)
+            pred = raw_p[s].argmax(1)
             m[s] = metrics(z["y"], pred)
             m[f"{s}_no_bay"] = metrics(z["y"][no_bay_mask], pred[no_bay_mask])
+            if s == "test":
+                m[s].update(calibration_metrics(z["y"], raw_p[s]))
+                m[f"{s}_no_bay"].update(calibration_metrics(z["y"][no_bay_mask], raw_p[s][no_bay_mask]))
+                if run.name.startswith("deberta_v3_small_s"):
+                    deberta_test_probs.append(raw_p[s])
         bay_npz = run / "probs_bay_incidents.npz"
+        p_bay_run = None
         if bay_npz.exists():
             zb = np.load(bay_npz, allow_pickle=False)
             assert np.array_equal(zb["y"], y["bay_incidents"]), f"{run.name}: bay_incidents labels differ"
-            m["bay_incidents"] = bay_split_metrics(zb["y"], zb["p"].argmax(1), bay_splits)
+            p_bay_run = zb["p"].astype(np.float32)
+            m["bay_incidents"] = {**bay_split_metrics(zb["y"], p_bay_run.argmax(1), bay_splits),
+                                  **calibration_metrics(zb["y"], p_bay_run)}
             if run.name.startswith("deberta_v3_small_s"):
-                deberta_bay_probs.append(zb["p"].astype(np.float32))
+                deberta_bay_probs.append(p_bay_run)
+        val_npz = run / "probs_val.npz"
+        if val_npz.exists():
+            zv = np.load(val_npz, allow_pickle=False)
+            pv_run = zv["p"].astype(np.float32)
+            if not np.array_equal(zv["y"], y["val"]):
+                # Legacy runs (e.g. bert_s*) were trained before PeMS-BAY 2017 IDs were removed from val.parquet.
+                m["calibration_note"] = "val subset differs from current leak-free val.parquet"
+            else:
+                if run.name.startswith("deberta_v3_small_s"):
+                    deberta_val_probs.append(pv_run)
+                T_r, b_r = fit_vector_calibration(pv_run, zv["y"])
+                cal_info = {
+                    "temperature": round(T_r, 4),
+                    "bias": [round(float(x), 4) for x in b_r],
+                    "test": calibration_metrics(y["test"], apply_vector_calibration(raw_p["test"], T_r, b_r)),
+                }
+                if p_bay_run is not None:
+                    p_bc = apply_vector_calibration(p_bay_run, T_r, b_r)
+                    cal_info["bay_incidents"] = {
+                        **calibration_metrics(y["bay_incidents"], p_bc),
+                        "macro_f1": metrics(y["bay_incidents"], p_bc.argmax(1))["macro_f1"],
+                    }
+                m["calibration_val_fit"] = cal_info
         info = json.loads((run / "metrics.json").read_text())
         m["best_epoch"], m["gpu"] = info["best_epoch"], info["gpu"]
         res["models"][run.name] = m
 
     if deberta_bay_probs:
         p_deb = np.mean(deberta_bay_probs, axis=0).astype(np.float32)
-        np.savez_compressed(INC / "severity_probs_deberta.npz", ids=bay_ids, p=p_deb, y=y["bay_incidents"],
-                            n_seeds=np.array(len(deberta_bay_probs), dtype=np.int32))
+        if not (INC / "severity_probs_deberta.npz").exists():
+            np.savez_compressed(INC / "severity_probs_deberta.npz", ids=bay_ids, p=p_deb, y=y["bay_incidents"],
+                                n_seeds=np.array(len(deberta_bay_probs), dtype=np.int32))
+        sev_w = np.array([1.0 / 3.0, 2.0 / 3.0, 1.0], dtype=np.float64)
+        deb_ens = {
+            "n_seeds": len(deberta_bay_probs),
+            "bay_raw": {**calibration_metrics(y["bay_incidents"], p_deb),
+                        "macro_f1": metrics(y["bay_incidents"], p_deb.argmax(1))["macro_f1"],
+                        "mean_severity_expected": round(float(np.mean(p_deb @ sev_w)), 4),
+                        "mean_class_shares": [round(float(x), 4) for x in p_deb.mean(axis=0)]},
+        }
+        if deberta_val_probs:
+            p_deb_val = np.mean(deberta_val_probs, axis=0).astype(np.float32)
+            T_e, b_e = fit_vector_calibration(p_deb_val, y["val"])
+            p_deb_cal = apply_vector_calibration(p_deb, T_e, b_e).astype(np.float32)
+            np.savez_compressed(
+                INC / "severity_probs_deberta_calibrated.npz",
+                ids=bay_ids,
+                p=p_deb_cal,
+                y=y["bay_incidents"],
+                temperature=np.array(T_e, dtype=np.float32),
+                bias=b_e.astype(np.float32),
+                n_seeds=np.array(len(deberta_bay_probs), dtype=np.int32),
+            )
+            deb_ens["temperature"] = round(T_e, 4)
+            deb_ens["bias"] = [round(float(x), 4) for x in b_e]
+            deb_ens["bay_calibrated"] = {
+                **calibration_metrics(y["bay_incidents"], p_deb_cal),
+                "macro_f1": metrics(y["bay_incidents"], p_deb_cal.argmax(1))["macro_f1"],
+                "mean_severity_expected": round(float(np.mean(p_deb_cal @ sev_w)), 4),
+                "mean_class_shares": [round(float(x), 4) for x in p_deb_cal.mean(axis=0)],
+            }
+            if deberta_test_probs:
+                p_deb_te = np.mean(deberta_test_probs, axis=0).astype(np.float32)
+                deb_ens["test_raw"] = calibration_metrics(y["test"], p_deb_te)
+                deb_ens["test_calibrated"] = calibration_metrics(y["test"], apply_vector_calibration(p_deb_te, T_e, b_e))
+        res["deberta_ensemble_calibration"] = deb_ens
 
     # Multi-seed mean ± std summaries for every family with >= 2 seeds
     family_summaries = {}
@@ -169,6 +306,20 @@ def main() -> None:
             t, tm = fs["test"], fs["test_masked"]
             md.append(f"**{fam}** (mean ± std over {t['seeds']} seeds): macro-F1 **{t['macro_f1_mean']:.4f} ± {t['macro_f1_std']:.4f}**; "
                       f"with closure words masked {tm['macro_f1_mean']:.4f} ± {tm['macro_f1_std']:.4f}.")
+    if "deberta_ensemble_calibration" in res:
+        ec = res["deberta_ensemble_calibration"]
+        md += ["", "## Probability calibration (validation-fitted temperature + class bias)", "",
+               "| Split / variant | ECE (10-bin) | Brier | NLL | Macro-F1 | Mean expected severity |",
+               "|---|---|---|---|---|---|"]
+        br = ec["bay_raw"]
+        md.append(f"| DeBERTa ensemble — Bay 2017 (raw) | {br['ece']:.4f} | {br['brier']:.4f} | {br['nll']:.4f} | {br['macro_f1']:.4f} | {br['mean_severity_expected']:.4f} |")
+        if "bay_calibrated" in ec:
+            bc = ec["bay_calibrated"]
+            md.append(f"| DeBERTa ensemble — Bay 2017 (calibrated, T={ec['temperature']:.4f}) | {bc['ece']:.4f} | {bc['brier']:.4f} | {bc['nll']:.4f} | {bc['macro_f1']:.4f} | {bc['mean_severity_expected']:.4f} |")
+        if "test_raw" in ec and "test_calibrated" in ec:
+            tr_, tc_ = ec["test_raw"], ec["test_calibrated"]
+            md.append(f"| DeBERTa ensemble — test (raw) | {tr_['ece']:.4f} | {tr_['brier']:.4f} | {tr_['nll']:.4f} | — | — |")
+            md.append(f"| DeBERTa ensemble — test (calibrated) | {tc_['ece']:.4f} | {tc_['brier']:.4f} | {tc_['nll']:.4f} | — | — |")
     (OUT / "severity_results.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print("\n".join(md))
 
