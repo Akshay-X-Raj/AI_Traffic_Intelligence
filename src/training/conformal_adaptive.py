@@ -37,10 +37,11 @@ import pandas as pd
 
 from src import PROC, RESULTS
 from src.training.conformal import BLOCKS, HZ, LABEL, LEVELS, MIN_CELLS, OUT, SELECTION, conf_q, input_vol
+from src.training.metrics import horizon_label
 
 REGIME_THRESH = (0.65, 0.85)   # 0: congested (<0.65), 1: transitional ([0.65,0.85)), 2: free-flow (>=0.85)
 N_REGIMES = len(REGIME_THRESH) + 1
-METHODS = ("sensor_tod", "adaptive_vol", "regime_sym", "regime_asym", "aci_sensor", "regime_aci")
+METHODS = ("sensor_tod", "adaptive_vol", "regime_sym", "regime_asym", "aci_sensor", "regime_aci", "regime_aci_per_regime")
 ACI_GAMMA = 0.02
 ALPHA_MIN = 0.005
 ALPHA_MAX = 0.50
@@ -307,25 +308,28 @@ class AdaptiveCalib:
         blk_t_h: np.ndarray,
         reg_t_h: np.ndarray,
         gamma: float = ACI_GAMMA,
+        unbounded_aci: bool = False,
     ):
         """Strictly causal delayed-feedback ACI vectorized across all target alphas simultaneously.
         Returns (lo, hi) each of shape (len(alphas), n_test, N).
+        When unbounded_aci=True, emits [0, +inf) whenever alpha_t <= 0 or 1 - alpha_t > gmax.
         """
         alphas = np.asarray(alphas, dtype=np.float64)
         L = len(alphas)
         n_test, N = yt_hat_h.shape
         lo = np.empty((L, n_test, N), dtype=np.float64)
         hi = np.empty((L, n_test, N), dtype=np.float64)
-        alpha_t = np.broadcast_to(alphas[:, None], (L, N)).copy()
         alphas_col = alphas[:, None]
         arange_N = np.arange(N)[None, :]
         G = len(GRID_LEVELS)
         g0 = float(GRID_LEVELS[0])
         gmax = float(GRID_LEVELS[-1])
+        a_lo = -float(gamma) if unbounded_aci else ALPHA_MIN
         at_list = at.tolist()
         rev = 0
 
         if method == "aci_sensor":
+            alpha_t = np.broadcast_to(alphas[:, None], (L, N)).copy()
             g_tod = self.grid_tod[:, hi_idx]          # (G, NB, N)
             for t in range(n_test):
                 at_t = at_list[t]
@@ -335,7 +339,7 @@ class AdaptiveCalib:
                     miss = (y_rev < lo[:, rev]) | (y_rev > hi[:, rev])
                     alpha_t = np.where(
                         obs,
-                        np.clip(alpha_t + gamma * (alphas_col - miss), ALPHA_MIN, ALPHA_MAX),
+                        np.clip(alpha_t + gamma * (alphas_col - miss), a_lo, ALPHA_MAX),
                         alpha_t,
                     )
                     rev += 1
@@ -349,9 +353,15 @@ class AdaptiveCalib:
                 hw = hw0 + frac * (hw1 - hw0)
                 yh_t = yt_hat_h[t][None, :]
                 lo_t = np.maximum(yh_t - hw, 0.0)
+                hi_t = np.maximum(yh_t + hw, lo_t)
+                if unbounded_aci:
+                    inf_m = (alpha_t <= 0.0) | ((1.0 - alpha_t) > gmax)
+                    lo_t = np.where(inf_m, 0.0, lo_t)
+                    hi_t = np.where(inf_m, np.inf, hi_t)
                 lo[:, t] = lo_t
-                hi[:, t] = np.maximum(yh_t + hw, lo_t)
+                hi[:, t] = hi_t
         elif method == "regime_aci":
+            alpha_t = np.broadcast_to(alphas[:, None], (L, N)).copy()
             g_lo = self.grid_reg_lo[:, hi_idx]        # (G, 3, N)
             g_hi = self.grid_reg_hi[:, hi_idx]        # (G, 3, N)
             for t in range(n_test):
@@ -362,7 +372,7 @@ class AdaptiveCalib:
                     miss = (y_rev < lo[:, rev]) | (y_rev > hi[:, rev])
                     alpha_t = np.where(
                         obs,
-                        np.clip(alpha_t + gamma * (alphas_col - miss), ALPHA_MIN, ALPHA_MAX),
+                        np.clip(alpha_t + gamma * (alphas_col - miss), a_lo, ALPHA_MAX),
                         alpha_t,
                     )
                     rev += 1
@@ -379,8 +389,50 @@ class AdaptiveCalib:
                 qh = qh0 + frac * (qh1 - qh0)
                 yh_t = yt_hat_h[t][None, :]
                 lo_t = np.maximum(yh_t + ql, 0.0)
+                hi_t = np.maximum(yh_t + qh, lo_t)
+                if unbounded_aci:
+                    inf_m = (alpha_t <= 0.0) | ((1.0 - alpha_t) > gmax)
+                    lo_t = np.where(inf_m, 0.0, lo_t)
+                    hi_t = np.where(inf_m, np.inf, hi_t)
                 lo[:, t] = lo_t
-                hi[:, t] = np.maximum(yh_t + qh, lo_t)
+                hi[:, t] = hi_t
+        elif method == "regime_aci_per_regime":
+            alpha_r = np.broadcast_to(alphas[:, None, None], (L, N_REGIMES, N)).copy()
+            g_lo = self.grid_reg_lo[:, hi_idx]        # (G, 3, N)
+            g_hi = self.grid_reg_hi[:, hi_idx]        # (G, 3, N)
+            l_idx = np.arange(L)[:, None]
+            for t in range(n_test):
+                at_t = at_list[t]
+                while rev < t and at_list[rev] + h_step <= at_t:
+                    obs = Mt_h[rev][None, :]
+                    y_rev = Yt_h[rev][None, :]
+                    miss = (y_rev < lo[:, rev]) | (y_rev > hi[:, rev])
+                    rr = reg_t_h[rev][None, :]
+                    cur = alpha_r[l_idx, rr, arange_N]
+                    upd = np.where(obs, np.clip(cur + gamma * (alphas_col - miss), a_lo, ALPHA_MAX), cur)
+                    alpha_r[l_idx, rr, arange_N] = upd
+                    rev += 1
+                r = reg_t_h[t][None, :]
+                at_cur = alpha_r[l_idx, r, arange_N]
+                eff_L = np.clip(1.0 - at_cur, g0, gmax)
+                pos = (eff_L - g0) / GRID_STEP
+                i0 = np.minimum(pos.astype(np.int64), G - 2)
+                frac = pos - i0
+                ql0 = g_lo[i0, r, arange_N]
+                ql1 = g_lo[i0 + 1, r, arange_N]
+                qh0 = g_hi[i0, r, arange_N]
+                qh1 = g_hi[i0 + 1, r, arange_N]
+                ql = ql0 + frac * (ql1 - ql0)
+                qh = qh0 + frac * (qh1 - qh0)
+                yh_t = yt_hat_h[t][None, :]
+                lo_t = np.maximum(yh_t + ql, 0.0)
+                hi_t = np.maximum(yh_t + qh, lo_t)
+                if unbounded_aci:
+                    inf_m = (at_cur <= 0.0) | ((1.0 - at_cur) > gmax)
+                    lo_t = np.where(inf_m, 0.0, lo_t)
+                    hi_t = np.where(inf_m, np.inf, hi_t)
+                lo[:, t] = lo_t
+                hi[:, t] = hi_t
         else:
             raise ValueError(f"Unknown ACI method: {method}")
         return lo, hi
@@ -398,11 +450,12 @@ class AdaptiveCalib:
         blk_t_h: np.ndarray,
         reg_t_h: np.ndarray,
         gamma: float = ACI_GAMMA,
+        unbounded_aci: bool = False,
     ):
         """Single-level convenience wrapper around bounds_aci_multi."""
         lo, hi = self.bounds_aci_multi(
             method, np.array([alpha_target], dtype=np.float64), h_step, hi_idx, at,
-            yt_hat_h, Yt_h, Mt_h, blk_t_h, reg_t_h, gamma=gamma,
+            yt_hat_h, Yt_h, Mt_h, blk_t_h, reg_t_h, gamma=gamma, unbounded_aci=unbounded_aci,
         )
         return lo[0], hi[0]
 
@@ -411,18 +464,25 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--gamma", type=float, default=ACI_GAMMA, help="ACI step size")
     ap.add_argument("--seed0-only", action="store_true", help="Evaluate only seed 0 per neural model")
+    ap.add_argument("--datasets", nargs="+", default=["metr_la", "pems_bay"], help="Datasets to evaluate")
+    ap.add_argument("--include-modern", action="store_true", help="Include available Phase 2A/2B modern model runs")
+    ap.add_argument("--unbounded-aci", action="store_true", help="Emit [0, +inf) when alpha_t <= 0")
+    ap.add_argument("--out-suffix", default="", help="Optional suffix for output CSV/MD files")
     args = ap.parse_args()
 
+    out_suffix = args.out_suffix or ("_unbounded" if args.unbounded_aci else "")
     OUT.mkdir(parents=True, exist_ok=True)
     eval_horizons = tuple(h - 1 for h in HZ)
     rows = []
 
-    for ds in ("metr_la", "pems_bay"):
+    for ds in args.datasets:
         d = PROC / ds
         speed = np.load(d / "speed.npy").astype(np.float32)
         mask = np.load(d / "mask.npy")
         ts = pd.DatetimeIndex(np.load(d / "timestamps.npy"))
-        tr_end = json.loads((d / "scaler.json").read_text())["fit_rows"][1]
+        sc = json.loads((d / "scaler.json").read_text())
+        tr_end = int(sc["fit_rows"][1])
+        step_min = int(sc.get("step_min", 5))
         free = np.nanpercentile(np.where(mask[: tr_end + 1], speed[: tr_end + 1], np.nan), 85, axis=0).astype(np.float32)
         blk_row = np.digitize(np.asarray(ts.hour), BLOCKS[1:-1])
         peak_row = np.asarray((ts.dayofweek < 5) & (((ts.hour >= 7) & (ts.hour < 10)) | ((ts.hour >= 16) & (ts.hour < 19))))
@@ -457,18 +517,34 @@ def main() -> None:
             return {k: v & Mt[:, h - 1] for k, v in s.items()}
 
         subs = {h: subsets(h) for h in HZ}
-        sel = json.loads((RESULTS / "selection" / f"{SELECTION[ds]}.json").read_text())
-        models = {"HA": ["ha"]}
-        for m, s in sel.items():
-            base = s["selected"]["run"].rsplit("_s", 1)[0]
-            seeds = sorted(
-                int(p.stem.rsplit("_s", 1)[1])
-                for p in (RESULTS / "predictions_val" / ds).glob(f"{base}_s*.npz")
-                if p.stem.rsplit("_s", 1)[0] == base
-            )
-            if args.seed0_only:
-                seeds = [k for k in seeds if k == 0]
-            models[LABEL[m]] = [f"{base}_s{k}" for k in seeds]
+        sel_files = []
+        if ds in SELECTION and (RESULTS / "selection" / f"{SELECTION[ds]}.json").exists():
+            sel_files.append(RESULTS / "selection" / f"{SELECTION[ds]}.json")
+        if args.include_modern:
+            p2a_sel = RESULTS / "selection" / f"P2_modern_{ds}.json"
+            if p2a_sel.exists():
+                sel_files.append(p2a_sel)
+            sel_files.extend(sorted((RESULTS / "selection").glob("P2B_*.json")))
+        models = {"HA": ["ha"]} if (RESULTS / "predictions_val" / ds / "ha.npz").exists() else {}
+        for sf in sel_files:
+            sel = json.loads(sf.read_text())
+            for m, s in sel.items():
+                if not isinstance(s, dict) or "selected" not in s:
+                    continue
+                base = s["selected"]["run"].rsplit("_s", 1)[0]
+                seeds = sorted(
+                    int(p.stem.rsplit("_s", 1)[1])
+                    for p in (RESULTS / "predictions_val" / ds).glob(f"{base}_s*.npz")
+                    if p.stem.rsplit("_s", 1)[0] == base and (RESULTS / "predictions" / ds / p.name).exists()
+                )
+                if args.seed0_only:
+                    seeds = [k for k in seeds if k == 0]
+                if not seeds:
+                    continue
+                lab = LABEL.get(m, m.upper())
+                if lab in models and lab != LABEL.get(m):
+                    lab = f"{m} ({sf.stem})"
+                models[lab] = [f"{base}_s{k}" for k in seeds]
 
         for label, names in models.items():
             for name in names:
@@ -496,7 +572,8 @@ def main() -> None:
                     )
 
                 alphas = np.array([1.0 - float(lev) for lev in LEVELS], dtype=np.float64)
-                for h, hname in HZ.items():
+                for h in HZ:
+                    hname = horizon_label(h, step_min)
                     hi_idx = cal.horizons.index(h - 1)
                     yt_h = Yt[:, h - 1].astype(np.float64)
                     mt_h = Mt[:, h - 1]
@@ -505,9 +582,10 @@ def main() -> None:
                     reg_h = reg_t[:, h - 1]
 
                     for meth in METHODS:
-                        if meth in ("aci_sensor", "regime_aci"):
+                        if meth in ("aci_sensor", "regime_aci", "regime_aci_per_regime"):
                             lo_all, hi_all = cal.bounds_aci_multi(
-                                meth, alphas, h, hi_idx, at, yh_h, yt_h, mt_h, blk_h, reg_h, gamma=args.gamma
+                                meth, alphas, h, hi_idx, at, yh_h, yt_h, mt_h, blk_h, reg_h,
+                                gamma=args.gamma, unbounded_aci=args.unbounded_aci,
                             )
                         else:
                             lo_all = hi_all = None
@@ -518,12 +596,14 @@ def main() -> None:
                             else:
                                 lo, hi = cal.bounds_static(meth, li, hi_idx, yh_h, blk_h, vol_t, reg_h)
                             cov = (yt_h >= lo) & (yt_h <= hi)
+                            fin = np.isfinite(hi)
                             width = hi - lo
                             wink = winkler_score(yt_h, lo, hi, alpha)
                             for sname, S in subs[h].items():
                                 n = int(S.sum())
                                 if n == 0:
                                     continue
+                                S_fin = S & fin
                                 row = {
                                     "dataset": ds,
                                     "model": label,
@@ -534,8 +614,9 @@ def main() -> None:
                                     "subset": sname,
                                     "cells": n,
                                     "coverage": float(cov[S].mean()),
-                                    "width": float(width[S].mean()),
-                                    "winkler": float(wink[S].mean()),
+                                    "width": float(width[S_fin].mean()) if S_fin.any() else float("nan"),
+                                    "winkler": float(wink[S_fin].mean()) if S_fin.any() else float("nan"),
+                                    "inf_rate": float((~fin)[S].mean()),
                                 }
                                 if sname == "all":
                                     per_sensor = cov.sum(0, where=S) / np.maximum(S.sum(0), 1)
@@ -544,13 +625,13 @@ def main() -> None:
                 print(f"{ds} {name} done", flush=True)
 
     df = pd.DataFrame(rows)
-    df.to_csv(OUT / "conformal_adaptive_test.csv", index=False)
-    write_md(df, args.gamma)
+    df.to_csv(OUT / f"conformal_adaptive_test{out_suffix}.csv", index=False)
+    write_md(df, args.gamma, out_suffix=out_suffix)
 
 
-def write_md(df: pd.DataFrame, gamma: float) -> None:
+def write_md(df: pd.DataFrame, gamma: float, out_suffix: str = "") -> None:
     g = df.groupby(["dataset", "model", "horizon", "level", "method", "subset"])
-    agg = g.agg(
+    agg_kw = dict(
         coverage=("coverage", "mean"),
         coverage_sd=("coverage", "std"),
         width=("width", "mean"),
@@ -558,15 +639,18 @@ def write_md(df: pd.DataFrame, gamma: float) -> None:
         sensor_cov_p05=("sensor_cov_p05", "mean"),
         seeds=("run", "nunique"),
         cells=("cells", "first"),
-    ).reset_index()
-    agg.to_csv(OUT / "conformal_adaptive_summary.csv", index=False)
+    )
+    if "inf_rate" in df.columns:
+        agg_kw["inf_rate"] = ("inf_rate", "mean")
+    agg = g.agg(**agg_kw).reset_index()
+    agg.to_csv(OUT / f"conformal_adaptive_summary{out_suffix}.csv", index=False)
 
     pct = lambda x: f"{100 * x:.1f}"
     lines = [
         "# Adaptive & Regime-Conditioned Conformal Prediction",
         "",
-        f"Generated by `src/training/conformal_adaptive.py` (finite-grid ACI, `gamma = {gamma}`, "
-        f"`alpha_t` clipped to `[{ALPHA_MIN}, {ALPHA_MAX}]`, regime thresholds `{REGIME_THRESH}`). "
+        f"Generated by `src/training/conformal_adaptive.py` (ACI `gamma = {gamma}`, "
+        f"`alpha_t` clipped to `[{ALPHA_MIN}, {ALPHA_MAX}]` unless `--unbounded-aci`, regime thresholds `{REGIME_THRESH}`). "
         "Note: clipping `alpha_t` to a bounded validation quantile grid yields practical finite intervals rather than "
         "unbounded `(-inf, +inf)` Gibbs & Candes asymptotic guarantees. "
         "Regimes are strictly causal (`min(y_hat, x_last) / free_flow`). "
@@ -575,51 +659,54 @@ def write_md(df: pd.DataFrame, gamma: float) -> None:
         "",
     ]
 
-    for ds in ("metr_la", "pems_bay"):
+    for ds in list(dict.fromkeys(agg["dataset"].tolist())):
         lines += [f"## {ds}: STGCN 90 % intervals by method", ""]
+        hz_cols = list(dict.fromkeys(agg.loc[agg.dataset == ds, "horizon"].tolist()))
         sub_list = ("all", "peak", "congested", "incident") if ds == "pems_bay" else ("all", "peak", "congested")
         for sname in sub_list:
             sub = agg[(agg.dataset == ds) & (agg.model == "STGCN") & (agg.level == 0.9) & (agg.subset == sname)]
             if sub.empty:
                 continue
+            hdr = " | ".join(f"{h} cov % | {h} width | {h} Winkler" for h in hz_cols)
+            sep = "|".join(["---"] * (1 + 3 * len(hz_cols)))
             lines += [
-                f"### {ds} — `{sname}` (90 % nominal, cells at 15 min: {int(sub[sub.horizon == '15min'].cells.iloc[0]):,})",
+                f"### {ds} — `{sname}` (90 % nominal, cells at {hz_cols[0]}: {int(sub[sub.horizon == hz_cols[0]].cells.iloc[0]):,})",
                 "",
-                "| method | 15m cov % | 15m width | 15m Winkler | 30m cov % | 30m width | 30m Winkler | 60m cov % | 60m width | 60m Winkler |",
-                "|---|---|---|---|---|---|---|---|---|---|",
+                f"| method | {hdr} |",
+                f"|{sep}|",
             ]
             for meth in METHODS:
                 x = sub[sub.method == meth].set_index("horizon")
                 if x.empty:
                     continue
                 vals = []
-                for h in HZ.values():
+                for h in hz_cols:
                     vals += [pct(x.loc[h, "coverage"]), f"{x.loc[h, 'width']:.2f}", f"{x.loc[h, 'winkler']:.2f}"]
                 lines.append(f"| `{meth}` | " + " | ".join(vals) + " |")
             lines.append("")
 
         lines += [f"### {ds}: All models at 90 % (`sensor_tod` vs `regime_asym` vs `regime_aci`)", "",
-                  "| model | subset | method | 15m cov % (width / Wk) | 30m cov % (width / Wk) | 60m cov % (width / Wk) | p05 sensor cov (60m) |",
-                  "|---|---|---|---|---|---|---|"]
+                  "| model | subset | method | " + " | ".join(f"{h} cov % (width / Wk)" for h in hz_cols) + f" | p05 sensor cov ({hz_cols[-1]}) |",
+                  "|" + "|".join(["---"] * (4 + len(hz_cols))) + "|"]
         m_sub = agg[(agg.dataset == ds) & (agg.level == 0.9) & agg.subset.isin(("all", "congested")) & agg.method.isin(("sensor_tod", "regime_asym", "regime_aci"))]
         for (m, sname, meth), x in m_sub.groupby(["model", "subset", "method"], sort=False):
             x = x.set_index("horizon")
-            cells = [f"{pct(x.loc[h, 'coverage'])} ({x.loc[h, 'width']:.1f} / {x.loc[h, 'winkler']:.1f})" for h in HZ.values()]
-            p05 = pct(x.loc["60min", "sensor_cov_p05"]) if sname == "all" else "—"
+            cells = [f"{pct(x.loc[h, 'coverage'])} ({x.loc[h, 'width']:.1f} / {x.loc[h, 'winkler']:.1f})" for h in hz_cols if h in x.index]
+            p05 = pct(x.loc[hz_cols[-1], "sensor_cov_p05"]) if sname == "all" and hz_cols[-1] in x.index else "—"
             lines.append(f"| {m} | {sname} | `{meth}` | " + " | ".join(cells) + f" | {p05} |")
         lines.append("")
 
         lines += [f"### {ds}: STGCN `regime_aci` breakdown across 80 / 90 / 95 %", "",
-                  "| subset | level | 15m cov % (width / Wk) | 30m cov % (width / Wk) | 60m cov % (width / Wk) |",
-                  "|---|---|---|---|---|"]
+                  "| subset | level | " + " | ".join(f"{h} cov % (width / Wk)" for h in hz_cols) + " |",
+                  "|" + "|".join(["---"] * (2 + len(hz_cols))) + "|"]
         r_sub = agg[(agg.dataset == ds) & (agg.model == "STGCN") & (agg.method == "regime_aci")]
         for (sname, lev), x in r_sub.groupby(["subset", "level"], sort=False):
             x = x.set_index("horizon")
-            cells = [f"{pct(x.loc[h, 'coverage'])} ({x.loc[h, 'width']:.1f} / {x.loc[h, 'winkler']:.1f})" for h in HZ.values()]
+            cells = [f"{pct(x.loc[h, 'coverage'])} ({x.loc[h, 'width']:.1f} / {x.loc[h, 'winkler']:.1f})" for h in hz_cols if h in x.index]
             lines.append(f"| {sname} | {int(lev * 100)} % | " + " | ".join(cells) + " |")
         lines.append("")
 
-    (OUT / "conformal_adaptive.md").write_text("\n".join(lines), encoding="utf-8")
+    (OUT / f"conformal_adaptive{out_suffix}.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
 
 
