@@ -69,7 +69,7 @@ function BayView({ switcher }) {
   const [question, setQuestion] = useState("");
   const [reply, setReply] = useState(null);
   const [tab, setTab] = useState("forecast");
-  const player = usePlayer(health, setSimTime);
+  const player = usePlayer(health, simTime, setSimTime);
 
   const ask = (e, text) => {
     e?.preventDefault();

@@ -88,19 +88,18 @@ export function TimeBar({ simTime, setSimTime, range, playing, setPlaying, stepM
 }
 
 // Replay clock ticker shared by both views.
-export function usePlayer(health, setSimTime) {
+export function usePlayer(health, simTime, setSimTime) {
   const [playing, setPlaying] = useState(false);
   const [stepMs, setStepMs] = useState(1500);
   const timer = useRef(null);
   useEffect(() => {
+    if (playing && health && simTime >= health.replay_range[1]) setPlaying(false);
+  }, [playing, health, simTime]);
+  useEffect(() => {
     if (!playing) return;
     timer.current = setInterval(() => setSimTime((t) => {
       const n = addMinutes(t, 5);
-      if (health && n > health.replay_range[1]) {
-        setPlaying(false);
-        return t;
-      }
-      return n;
+      return health && n > health.replay_range[1] ? t : n;
     }), stepMs);
     return () => clearInterval(timer.current);
   }, [playing, health, stepMs, setSimTime]);

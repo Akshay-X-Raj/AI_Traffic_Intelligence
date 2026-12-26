@@ -3,8 +3,8 @@
 Historical replay mode on PeMS-BAY: sim_time must be a 5-minute step of the test split (2017-05-25 18:45 to
 2017-06-30 22:55). Forecasts are the stored test-set predictions of the trained models (results/predictions/), which
 are exactly what each checkpoint outputs for those windows; serving them avoids loading torch next to numpy's LAPACK
-(the OpenMP conflict in HANDOVER Section 3). The first start decompresses them once into
-datasets/processed/api_cache/*.npy, which later starts memory-map.
+(the OpenMP conflict in HANDOVER Section 3). The first start decompresses them once into `TRAFFIC_API_CACHE_DIR`
+(default datasets/processed/api_cache/*.npy; Docker mounts a named volume at /app/api_cache), which later starts memory-map.
 """
 from __future__ import annotations
 
