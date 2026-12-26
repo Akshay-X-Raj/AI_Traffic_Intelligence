@@ -10,6 +10,8 @@ from __future__ import annotations
 import torch
 from torch import Tensor, nn
 
+from src.models.layers import resolve_channel_layout
+
 
 class _ResMLP(nn.Module):
     def __init__(self, dim: int, dropout: float = 0.15):
@@ -38,14 +40,18 @@ class STID(nn.Module):
         use_tod: bool = True,
         use_dow: bool = True,
         steps_per_day: int = 288,
+        channels: tuple[str, ...] | list[str] | None = None,
     ):
         super().__init__()
         self.n_nodes = n_nodes
         self.n_in = n_in
         self.n_out = n_out
         self.steps_per_day = steps_per_day
-        self.has_tod = bool(use_tod and c_in >= 2)
-        self.has_dow = bool(use_dow and c_in >= 9)
+        tod_idx, dow_slice, _ = resolve_channel_layout(c_in, channels)
+        self.tod_idx = tod_idx if use_tod else None
+        self.dow_slice = dow_slice if use_dow else None
+        self.has_tod = self.tod_idx is not None
+        self.has_dow = self.dow_slice is not None
 
         self.ts_proj = nn.Linear(n_in * c_in, embed_dim)
         self.node_emb = nn.Parameter(torch.empty(n_nodes, node_dim))
@@ -69,11 +75,11 @@ class STID(nn.Module):
         x_flat = x.permute(0, 2, 1, 3).reshape(B, N, T * C)
         feats = [self.ts_proj(x_flat), self.node_emb.unsqueeze(0).expand(B, -1, -1)]
         if self.has_tod:
-            tod_idx = torch.round(x[:, -1, :, 1] * self.steps_per_day).long().clamp(0, self.steps_per_day - 1)
-            tod_idx = tod_idx % self.steps_per_day
+            tod_idx = torch.round(x[:, -1, :, self.tod_idx] * self.steps_per_day).long().clamp(0, self.steps_per_day - 1)
             feats.append(self.tod_emb(tod_idx))
         if self.has_dow:
-            dow_idx = x[:, -1, :, 2:9].argmax(dim=-1)
+            d0, d1 = self.dow_slice
+            dow_idx = x[:, -1, :, d0:d1].argmax(dim=-1)
             feats.append(self.dow_emb(dow_idx))
         h = self.encoder(torch.cat(feats, dim=-1))   # (B, N, h_dim)
         return self.head(h).permute(0, 2, 1)         # (B, n_out, N)

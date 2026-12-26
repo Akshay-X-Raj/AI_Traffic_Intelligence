@@ -76,8 +76,9 @@ def build_model(cfg: dict, data: TrafficData, graph: dict | None = None) -> torc
     if m == "stgcn":
         return STGCN(data.N, data.C, 12, 12, cfg["channels"], cfg["kt"], cfg["K"], cfg["gate"], cfg["dropout"], cfg["backend"])
     spd = int(cfg.get("steps_per_day", 288))
+    ch_spec = getattr(data, "channels", None) or cfg.get("inputs")
     if m == "stid":
-        return STID(data.N, data.C, 12, 12, cfg["embed_dim"], cfg["node_dim"], cfg["temp_dim"], cfg["num_layers"], cfg["dropout"], steps_per_day=spd)
+        return STID(data.N, data.C, 12, 12, cfg["embed_dim"], cfg["node_dim"], cfg["temp_dim"], cfg["num_layers"], cfg["dropout"], steps_per_day=spd, channels=ch_spec)
     if m == "gwnet":
         return GraphWaveNet(
             data.N, data.C, 12, 12,
@@ -90,14 +91,14 @@ def build_model(cfg: dict, data: TrafficData, graph: dict | None = None) -> torc
             data.N, data.C, 12, 12,
             input_dim=cfg["input_dim"], tod_dim=cfg["tod_dim"], dow_dim=cfg["dow_dim"],
             adp_dim=cfg["adp_dim"], ffn_dim=cfg["ffn_dim"], num_heads=cfg["num_heads"],
-            num_layers=cfg["num_layers"], dropout=cfg["dropout"], steps_per_day=spd,
+            num_layers=cfg["num_layers"], dropout=cfg["dropout"], steps_per_day=spd, channels=ch_spec,
         )
     if m == "staeformer_film":
         return STAEformerFiLM(
             data.N, data.C, 12, 12,
             input_dim=cfg["input_dim"], tod_dim=cfg["tod_dim"], dow_dim=cfg["dow_dim"],
             adp_dim=cfg["adp_dim"], ffn_dim=cfg["ffn_dim"], num_heads=cfg["num_heads"],
-            num_layers=cfg["num_layers"], inc_dim=cfg["inc_dim"], dropout=cfg["dropout"], steps_per_day=spd,
+            num_layers=cfg["num_layers"], inc_dim=cfg["inc_dim"], dropout=cfg["dropout"], steps_per_day=spd, channels=ch_spec,
         )
     if m == "patchstg":
         coords = graph.get("coords") if graph is not None else None
@@ -105,7 +106,7 @@ def build_model(cfg: dict, data: TrafficData, graph: dict | None = None) -> torc
             data.N, data.C, 12, 12,
             d_model=cfg["d_model"], node_dim=cfg["node_dim"], temp_dim=cfg["temp_dim"],
             tree_depth=cfg["tree_depth"], num_heads=cfg["num_heads"], num_layers=cfg["num_layers"],
-            dropout=cfg["dropout"], coords=coords, steps_per_day=spd,
+            dropout=cfg["dropout"], coords=coords, steps_per_day=spd, channels=ch_spec,
         )
     raise ValueError(m)
 

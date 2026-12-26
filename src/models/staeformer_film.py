@@ -21,6 +21,7 @@ from __future__ import annotations
 import torch
 from torch import Tensor, nn
 
+from src.models.layers import resolve_channel_layout
 from src.models.staeformer import _AttentionLayer
 
 
@@ -70,15 +71,20 @@ class STAEformerFiLM(nn.Module):
         inc_dim: int = 32,
         dropout: float = 0.1,
         steps_per_day: int = 288,
+        channels: tuple[str, ...] | list[str] | None = None,
     ):
         super().__init__()
         self.n_nodes = n_nodes
         self.n_in = n_in
         self.n_out = n_out
         self.steps_per_day = steps_per_day
-        self.has_tod = c_in >= 2
-        self.has_dow = c_in >= 9
-        self.c_exog = max(0, c_in - 9)
+        tod_idx, dow_slice, exog_indices = resolve_channel_layout(c_in, channels)
+        self.tod_idx = tod_idx
+        self.dow_slice = dow_slice
+        self.exog_indices = exog_indices
+        self.has_tod = self.tod_idx is not None
+        self.has_dow = self.dow_slice is not None
+        self.c_exog = len(self.exog_indices)
 
         self.input_proj = nn.Linear(1, input_dim)
         d_model = input_dim
@@ -102,11 +108,11 @@ class STAEformerFiLM(nn.Module):
         B, T, N, C = x.shape
         feats = [self.input_proj(x[..., :1])]
         if self.has_tod:
-            tod_idx = torch.round(x[..., 1] * self.steps_per_day).long().clamp(0, self.steps_per_day - 1)
-            tod_idx = tod_idx % self.steps_per_day
+            tod_idx = torch.round(x[..., self.tod_idx] * self.steps_per_day).long().clamp(0, self.steps_per_day - 1)
             feats.append(self.tod_emb(tod_idx))
         if self.has_dow:
-            dow_idx = x[..., 2:9].argmax(dim=-1)
+            d0, d1 = self.dow_slice
+            dow_idx = x[..., d0:d1].argmax(dim=-1)
             feats.append(self.dow_emb(dow_idx))
         feats.append(self.adp_emb.unsqueeze(0).expand(B, -1, -1, -1))
 
@@ -120,8 +126,8 @@ class STAEformerFiLM(nn.Module):
         h = ht.reshape(B, N, T, D).transpose(1, 2)       # (B, T, N, D)
 
         # Gated FiLM incident fusion (zero-op when no incident channels or all inactive)
-        if self.inc_fusion is not None and C > 9:
-            h = self.inc_fusion(h, x[..., 9:])
+        if self.inc_fusion is not None and self.exog_indices:
+            h = self.inc_fusion(h, x[..., self.exog_indices])
 
         # Spatial attention along N (propagates incident modulation across sensors)
         hs = h.reshape(B * T, N, D)

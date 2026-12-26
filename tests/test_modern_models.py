@@ -120,3 +120,37 @@ def test_train_and_eval_smoke_modern(monkeypatch, tmp_path):
         assert (rd / "done.json").exists()
         met = train_mod.evaluate_test(rd, record=False)
         assert 3 in met and np.isfinite(met[3]["MAE"])
+
+
+def test_explicit_channel_layouts():
+    from src.models.patchstg import PatchSTG
+    from src.models.staeformer import STAEformer
+    from src.models.staeformer_film import STAEformerFiLM
+    from src.models.stid import STID
+
+    # ["speed", "tod", "inc_full"] -> c_in=11, no dow, exog at 2..10
+    x11 = torch.zeros(2, 12, 8, 11)
+    x11[..., 0] = torch.randn(2, 12, 8)
+    x11[..., 1] = 0.5
+    x11[..., 2:] = 0.2
+    ch11 = ["speed", "tod", "inc_full"]
+    for cls, kw in [
+        (STID, {"embed_dim": 8, "node_dim": 8, "temp_dim": 8, "num_layers": 1}),
+        (STAEformer, {"input_dim": 8, "tod_dim": 8, "dow_dim": 8, "adp_dim": 8, "ffn_dim": 16, "num_heads": 2, "num_layers": 1}),
+        (STAEformerFiLM, {"input_dim": 8, "tod_dim": 8, "dow_dim": 8, "adp_dim": 8, "ffn_dim": 16, "num_heads": 2, "num_layers": 1, "inc_dim": 8}),
+        (PatchSTG, {"d_model": 8, "node_dim": 8, "temp_dim": 8, "tree_depth": 2, "num_heads": 2, "num_layers": 1}),
+    ]:
+        m = cls(8, 11, channels=ch11, **kw)
+        assert m.has_tod and not m.has_dow
+        assert m(x11).shape == (2, 12, 8)
+
+    # ["speed", "dow"] -> c_in=8, no tod, dow at 1..7
+    x8 = torch.zeros(2, 12, 8, 8)
+    x8[..., 0] = torch.randn(2, 12, 8)
+    x8[..., 3] = 1.0
+    m = STAEformer(8, 8, input_dim=8, tod_dim=8, dow_dim=8, adp_dim=8, ffn_dim=16, num_heads=2, num_layers=1, channels=["speed", "dow"])
+    assert not m.has_tod and m.has_dow and m.dow_slice == (1, 8)
+    assert m(x8).shape == (2, 12, 8)
+
+    with pytest.raises(ValueError, match="speed"):
+        STID(8, 9, channels=["tod", "speed", "dow"])
