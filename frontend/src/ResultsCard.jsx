@@ -42,7 +42,18 @@ export default function ResultsCard({ ds }) {
   const rows = ROWS.map(([k, label, kind]) => ({ k, label, kind, v: num(cell(k, hz)?.MAE), sd: String(cell(k, hz)?.MAE ?? "").split("± ")[1] }))
     .filter((r) => !Number.isNaN(r.v)).sort((a, b) => b.v - a.v);
   const max = Math.max(...rows.map((r) => r.v), 1);
-  const seeds = cell("STGCN", "15min")?.Seeds;
+  const bestKey = rows.length ? rows[rows.length - 1].k : "STGCN";
+  const neuralSeeds = [...new Set(
+    table
+      .filter((r) => r.Seeds !== undefined && r.Seeds !== null && String(r.Seeds).trim() !== "" && Number(r.Seeds) > 1)
+      .map((r) => Number(r.Seeds))
+      .filter((v) => Number.isFinite(v))
+  )];
+  const seedLabel = neuralSeeds.length === 1
+    ? `${neuralSeeds[0]}`
+    : neuralSeeds.length > 1
+      ? `${Math.min(...neuralSeeds)}–${Math.max(...neuralSeeds)}`
+      : null;
   const confRows = (m?.conformal_adaptive ?? [])
     .filter((r) => r.dataset === ds && r.model === "STGCN" && r.horizon === "30min" && Number(r.level) === 0.9 && r.subset === "all")
     .sort((a, b) => {
@@ -53,6 +64,7 @@ export default function ResultsCard({ ds }) {
   const riskRows = (m?.risk_aware_routing ?? []).filter(
     (r) => r.network === "freeway" && r.subset === "all" && ["STGCN mean", "STGCN risk (tod 90%)", "STGCN risk (regime 90%)", "STGCN risk (regime 95%)"].includes(r.strategy)
   );
+  const nTrips = riskRows[0]?.n;
   return (
     <>
       <section className="card">
@@ -62,21 +74,24 @@ export default function ResultsCard({ ds }) {
         {m && (
           <>
             <div className="bars" role="table" aria-label={`Test MAE at ${hz}`}>
-              {rows.map((r) => (
-                <div key={r.k} className={`bar-row ${r.kind}`} role="row">
-                  <span className="bar-label" role="cell">{r.label}</span>
-                  <span className="bar-track" role="cell"><span className="bar-fill" style={{ width: `${(100 * r.v) / max}%` }} /></span>
-                  <span className="bar-val" role="cell">{r.v.toFixed(3)}</span>
-                </div>
-              ))}
+              {rows.map((r) => {
+                const rowKind = r.k === bestKey ? "best" : (r.kind === "best" ? "modern" : r.kind);
+                return (
+                  <div key={r.k} className={`bar-row ${rowKind}`} role="row">
+                    <span className="bar-label" role="cell">{r.label}</span>
+                    <span className="bar-track" role="cell"><span className="bar-fill" style={{ width: `${(100 * r.v) / max}%` }} /></span>
+                    <span className="bar-val" role="cell">{r.v.toFixed(3)}</span>
+                  </div>
+                );
+              })}
             </div>
-            <p className="hint">Mean absolute error in mph on the whole test split (lower is better); neural models are the mean of {seeds ?? 10} training seeds.</p>
+            <p className="hint">Mean absolute error in mph on the whole test split (lower is better){seedLabel ? `; neural models average ${seedLabel} training seeds.` : "."}</p>
           </>
         )}
       </section>
       {m && gain("15min", "vs LSTM (shared, wide grid)") !== undefined && (
         <section className="card">
-          <h2>How much better STGCN is</h2>
+          <h2>STGCN vs classical &amp; RNN baselines</h2>
           <table className="res">
             <thead><tr><th>Error lower than…</th>{HZ.map((h) => <th key={h}>{h.replace("min", " min")}</th>)}</tr></thead>
             <tbody>
@@ -88,8 +103,7 @@ export default function ResultsCard({ ds }) {
               ))}
             </tbody>
           </table>
-          <p className="hint">"Improved" RNNs have a per-sensor embedding and a wider tuning grid. STGCN still wins at every reported
-            horizon, in every bootstrap resample of test days, and by about twice as much in congestion.</p>
+          <p className="hint">Relative MAE reduction of STGCN over classical and recurrent baselines (Table R3); improved RNNs add a per-sensor embedding and wider tuning grid.</p>
         </section>
       )}
       {m && (confRows.length > 0 || riskRows.length > 0) && (
@@ -111,7 +125,7 @@ export default function ResultsCard({ ds }) {
           )}
           {ds === "pems_bay" && riskRows.length > 0 && (
             <table className="res">
-              <thead><tr><th>Routing (1,000 trips)</th><th>OTAR</th><th>Buf.</th></tr></thead>
+              <thead><tr><th>Routing{nTrips ? ` (${Number(nTrips).toLocaleString()} trips)` : ""}</th><th>OTAR</th><th>Buf.</th></tr></thead>
               <tbody>
                 {riskRows.map((r) => (
                   <tr key={r.strategy} className={r.strategy.includes("regime 90") ? "best" : ""}>
@@ -123,7 +137,7 @@ export default function ResultsCard({ ds }) {
               </tbody>
             </table>
           )}
-          <p className="hint">Phase 1 adaptive conformal prediction &amp; lower-bound routing reliability (OTAR = on-time arrival rate within conformal budget).</p>
+          <p className="hint">Adaptive conformal prediction &amp; lower-bound routing reliability (OTAR = on-time arrival rate within conformal budget).</p>
         </section>
       )}
     </>
