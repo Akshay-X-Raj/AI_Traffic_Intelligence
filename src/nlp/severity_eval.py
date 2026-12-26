@@ -118,7 +118,7 @@ def main() -> None:
     y = {s: d[s]["label"].map(lab).to_numpy() for s in d}
     no_bay_mask = ~d["test"]["ID"].astype(str).isin(bay_all_ids).to_numpy()
     bay_splits = d["bay_incidents"]["split"].to_numpy()
-    bay_ids = d["bay_incidents"]["ID"].astype(str).to_numpy()
+    bay_ids = np.asarray(d["bay_incidents"]["ID"].astype(str).tolist(), dtype="U")
 
     res = {
         "test_rows": int(len(y["test"])),
@@ -229,9 +229,8 @@ def main() -> None:
 
     if deberta_bay_probs:
         p_deb = np.mean(deberta_bay_probs, axis=0).astype(np.float32)
-        if not (INC / "severity_probs_deberta.npz").exists():
-            np.savez_compressed(INC / "severity_probs_deberta.npz", ids=bay_ids, p=p_deb, y=y["bay_incidents"],
-                                n_seeds=np.array(len(deberta_bay_probs), dtype=np.int32))
+        np.savez_compressed(INC / "severity_probs_deberta.npz", ids=bay_ids, p=p_deb, y=y["bay_incidents"],
+                            n_seeds=np.array(len(deberta_bay_probs), dtype=np.int32))
         sev_w = np.array([1.0 / 3.0, 2.0 / 3.0, 1.0], dtype=np.float64)
         deb_ens = {
             "n_seeds": len(deberta_bay_probs),

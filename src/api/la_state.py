@@ -46,6 +46,7 @@ class LAState:
     reg_levels: np.ndarray | None = None
     reg_thresh: np.ndarray | None = None
     reg_ff: np.ndarray | None = None
+    speed: np.ndarray | None = None
 
     def row(self, sim_time: str) -> int:
         from src.api.state import APIError
@@ -126,7 +127,8 @@ def la_state() -> LAState:
     s["sensor_id"] = s.sensor_id.astype(str)
     return LAState(ts, s, mask, filled, ha, tow, ff, stgcn, anchors, {int(a): i for i, a in enumerate(anchors)}, name,
                    lstm, lstm_name or "", arima, conf_q90, conf_blocks, extra_preds, extra_files,
-                   reg_q_lo, reg_q_hi, reg_levels, reg_thresh, reg_ff)
+                   reg_q_lo, reg_q_hi, reg_levels, reg_thresh, reg_ff,
+                   speed=np.load(d / "speed.npy", mmap_mode="r"))
 
 
 def _pred(name: str):

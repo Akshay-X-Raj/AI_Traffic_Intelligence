@@ -239,7 +239,7 @@ def train_one_seed(
     }
     for s in ("test", "test_masked", "bay_incidents"):
         p = predict(s)
-        extra = {"ids": np.array(df[s]["ID"].astype(str))} if s == "bay_incidents" else {}
+        extra = {"ids": np.asarray(df[s]["ID"].astype(str).tolist(), dtype="U")} if s == "bay_incidents" else {}
         np.savez_compressed(run / f"probs_{s}.npz", p=p.astype("float32"), y=ys[s], **extra)
         f, per = macro_f1(ys[s], p.argmax(1))
         res[s] = {"macro_f1": f, "f1_per_class": dict(zip(CLASSES, per)), "accuracy": float((p.argmax(1) == ys[s]).mean())}
