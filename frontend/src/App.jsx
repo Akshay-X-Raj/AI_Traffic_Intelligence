@@ -64,7 +64,8 @@ function BayView({ switcher }) {
   const [routeOn, setRouteOn] = useState(false); // once routes are requested, re-route whenever conditions change
   const routeSeq = useRef(0);                    // drops responses that arrive after a newer request
   const askSeq = useRef(0);
-  const [busy, setBusy] = useState(false);
+  const [routeBusy, setRouteBusy] = useState(false);
+  const [askBusy, setAskBusy] = useState(false);
   const [question, setQuestion] = useState("");
   const [reply, setReply] = useState(null);
   const [tab, setTab] = useState("forecast");
@@ -77,7 +78,7 @@ function BayView({ switcher }) {
     const seq = ++askSeq.current;
     setQuestion(q);
     setErr(null);
-    setBusy(true);
+    setAskBusy(true);
     api.query({ text: q, sim_time: simTime, default_origin: origin })
       .then((j) => {
         if (seq !== askSeq.current) return;
@@ -95,7 +96,7 @@ function BayView({ switcher }) {
         setErr(null);
       })
       .catch((e2) => { if (seq === askSeq.current) setErr(e2.message); })
-      .finally(() => { if (seq === askSeq.current) setBusy(false); });
+      .finally(() => { if (seq === askSeq.current) setAskBusy(false); });
   };
 
   // static layers once
@@ -141,13 +142,15 @@ function BayView({ switcher }) {
   }, [traffic]);
 
   const runRoute = useCallback(() => {
+    askSeq.current += 1;
+    setAskBusy(false);
     const seq = ++routeSeq.current;
-    setBusy(true);
+    setRouteBusy(true);
     api.route({ origin, destination: dest, sim_time: simTime, preference, risk_mode: riskMode,
                 avoid: Object.keys(avoid).filter((k) => avoid[k]), with_ground_truth: evalView })
       .then((r) => { if (seq === routeSeq.current) { setRoute(r); setErr(null); } })
       .catch((e) => { if (seq === routeSeq.current) { setRoute(null); setErr(e.message); } })
-      .finally(() => { if (seq === routeSeq.current) setBusy(false); });
+      .finally(() => { if (seq === routeSeq.current) setRouteBusy(false); });
   }, [origin, dest, simTime, preference, riskMode, avoid, evalView]);
 
   // live re-routing: replay clock, avoid options, preference, evaluation view or A/B changed
@@ -222,8 +225,8 @@ function BayView({ switcher }) {
                          options={[["mean", "Mean ETA"], ["risk_regime_90", "90% budget"], ["risk_regime_95", "95% budget"]]} />
               <Toggle checked={avoid.incidents} onChange={(v) => { setReply(null); setAvoid({ ...avoid, incidents: v }); }}>Avoid incidents</Toggle>
               <Toggle checked={avoid.congestion} onChange={(v) => { setReply(null); setAvoid({ ...avoid, congestion: v }); }}>Avoid congestion</Toggle>
-              <button className="primary full" disabled={busy && !routeOn} onClick={() => (routeOn ? runRoute() : setRouteOn(true))}>
-                {busy ? "Routing…" : routeOn ? "Re-route now" : "Find routes"}</button>
+              <button className="primary full" disabled={routeBusy && !routeOn} onClick={() => (routeOn ? runRoute() : setRouteOn(true))}>
+                {routeBusy ? "Routing…" : routeOn ? "Re-route now" : "Find routes"}</button>
               {routeOn && <p className="hint">Routes follow the replay clock, the options and the A/B pins automatically.</p>}
               {route && <RouteResult r={route} evalView={evalView} riskMode={riskMode} />}
             </section>
@@ -235,7 +238,7 @@ function BayView({ switcher }) {
               <form className="ask" onSubmit={ask}>
                 <input type="text" value={question} onChange={(e) => setQuestion(e.target.value)} aria-label="Question"
                        placeholder="Ask about routes, traffic or incidents…" />
-                <button className="primary" disabled={busy} type="submit">{busy ? "…" : "Ask"}</button>
+                <button className="primary" disabled={askBusy} type="submit">{askBusy ? "…" : "Ask"}</button>
               </form>
               <div className="chips">
                 {EXAMPLES.map((q) => <button key={q} className="chip" onClick={() => ask(null, q)}>{q}</button>)}

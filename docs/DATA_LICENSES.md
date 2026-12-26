@@ -35,7 +35,7 @@ Plain STGCN, the RNNs and the baselines (trained on speeds only) are **not** cov
 - **Kaggle:** keep every uploaded dataset **Private**. Every package contains processed data, and some contain US Accidents–derived files.
 - **Publishing the code (e.g. GitHub):** source code is published under the MIT License (see root `LICENSE`). Bulk processed datasets and trained checkpoints remain excluded (`.gitignore` excludes `datasets/*` except `metadata/` and `annotations/`, plus `/models/`). Small US Accidents–derived annotation pools and summary results tracked in the repository (`datasets/annotations/`, `results/incident/`, `results/severity/`, `results/ner/`) remain under **CC BY-NC-SA 4.0** with attribution.
 - **Demo / dashboard:**
-  - The map shows "© OpenStreetMap contributors" (`frontend/src/App.jsx`). Keep it.
+  - The map shows "© OpenStreetMap contributors" (`frontend/src/ui.jsx`). Keep it.
   - The public tile server (`tile.openstreetmap.org`) is fine for a class demo. Its usage policy does not allow heavy or production traffic.
   - If weather is shown, credit Open-Meteo.
 - **A live or commercial system:**

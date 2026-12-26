@@ -1,6 +1,6 @@
 # Dashboard + replay API.   docker compose up --build    then open http://localhost:8080
 # Needs the project's processed data, stored predictions and NER model on this machine (they are mounted, not copied).
-# First start takes 1-3 minutes: the API decompresses the forecast files into datasets/processed/api_cache once.
+# First start takes 1-3 minutes: the API decompresses the forecast files into the named api_cache volume (/app/api_cache) once.
 services:
   api:
     build: {context: ., dockerfile: docker/api.Dockerfile}

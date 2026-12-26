@@ -25,13 +25,14 @@ def _sarimax(endog, order):
 PLAUSIBLE_MPH = 200.0
 
 
-def persistence(series: np.ndarray, anchors: np.ndarray, n_out: int = 12) -> np.ndarray:
+def persistence(series: np.ndarray, anchors: np.ndarray, n_out: int = 12, fallback_mean: float | None = None) -> np.ndarray:
     """Last observed (non-zero) value at or before each anchor, repeated for all horizons."""
     y = np.where(series > 0, series, np.nan)
     idx = np.where(~np.isnan(y), np.arange(len(y)), 0)
     last = np.maximum.accumulate(idx)
     v = y[last[anchors]]
-    v = np.where(np.isnan(v), np.nanmean(y), v)
+    fill = float(fallback_mean) if fallback_mean is not None else float(np.nanmean(y))
+    v = np.where(np.isnan(v), fill, v)
     return np.repeat(v[:, None], n_out, axis=1)
 
 
@@ -47,7 +48,9 @@ def fit_sensor_robust(series, fit_slice, order, anchors, n_out=12):
             msg += f"{method}: implausible forecasts (max |y| {np.nanmax(np.abs(f)):.3g}); "
         except Exception as e:
             msg += f"{method}: {e!r}; "
-    return persistence(series, anchors, n_out), "fallback_persistence", msg
+    fit_vals = np.where(series[fit_slice] > 0, series[fit_slice], np.nan)
+    fit_mean = float(np.nanmean(fit_vals)) if np.isfinite(fit_vals).any() else 0.0
+    return persistence(series, anchors, n_out, fallback_mean=fit_mean), "fallback_persistence", msg
 
 
 def fit_sensor(series: np.ndarray, fit_slice: slice, order: tuple[int, int, int], anchors: np.ndarray, n_out: int = 12,

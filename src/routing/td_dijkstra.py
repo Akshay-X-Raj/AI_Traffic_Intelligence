@@ -100,6 +100,7 @@ def audit_fifo(net: Net, TT: np.ndarray) -> dict:
 
 def td_earliest_arrival(net: Net, src, dst, TT: np.ndarray, closed: set | None = None, max_pops: int = 200_000):
     """Time-expanded (node, slice) earliest-arrival search exact even under non-FIFO slice jumps."""
+    import warnings
     K = TT.shape[0]
     s0 = (src, 0)
     best = {s0: 0.0}
@@ -130,4 +131,6 @@ def td_earliest_arrival(net: Net, src, dst, TT: np.ndarray, closed: set | None =
                 pred[st] = ((x, k), e)
                 heapq.heappush(heap, (ty, cnt, y, ky))
                 cnt += 1
+    if heap and pops >= max_pops:
+        warnings.warn(f"td_earliest_arrival hit max_pops={max_pops} before reaching dst={dst}", RuntimeWarning)
     return np.inf, None

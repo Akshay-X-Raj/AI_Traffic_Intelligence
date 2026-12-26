@@ -325,6 +325,7 @@ class AdaptiveCalib:
         g0 = float(GRID_LEVELS[0])
         gmax = float(GRID_LEVELS[-1])
         a_lo = -float(gamma) if unbounded_aci else ALPHA_MIN
+        assert len(at) <= 1 or np.all(np.diff(at) >= 0), "test anchors must be sorted ascending for causal ACI"
         at_list = at.tolist()
         rev = 0
 
@@ -526,11 +527,12 @@ def main() -> None:
                 sel_files.append(p2a_sel)
             for sf in sorted((RESULTS / "selection").glob("P2B_*.json")):
                 exp_yaml = ROOT / "experiments" / f"{sf.stem}.yaml"
-                if exp_yaml.exists():
-                    import yaml
-                    exp_ds = yaml.safe_load(exp_yaml.read_text(encoding="utf-8")).get("dataset")
-                    if exp_ds != ds:
-                        continue
+                if not exp_yaml.exists():
+                    continue
+                import yaml
+                exp_ds = yaml.safe_load(exp_yaml.read_text(encoding="utf-8")).get("dataset")
+                if exp_ds != ds:
+                    continue
                 sel_files.append(sf)
         models = {"HA": ["ha"]} if (RESULTS / "predictions_val" / ds / "ha.npz").exists() else {}
         for sf in sel_files:

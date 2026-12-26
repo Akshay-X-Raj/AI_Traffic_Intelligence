@@ -9,8 +9,7 @@ travel direction is known to be opposite.
     the direction of travel; for a route signed N/S (or E/W, learned from the incidents' own direction letters)
     the sign of the bearing's north (east) component gives the signed direction; within +-15 deg of the
     perpendicular it is 'uncertain'. This is a heuristic and must be hand-checked (blueprint 13.2).
-Temporal rule (12.3): start bin = first traffic step at or after floor_5min(Start_Time) (local time, as both
-datasets); never shifted. Active window = [b_s, b_s + D) with D_default = median recorded duration of training-period
+Temporal rule (12.3): start bin = first traffic step at or after ceil_5min(Start_Time) by default (causal; `--binning floor` keeps the legacy floor rule); never shifted. Active window = [b_s, b_s + D) with D_default = median recorded duration of training-period
 incidents, capped at 120 min. The recorded End_Time is stored only as metadata (look-ahead upper bound).
 
 Outputs (datasets/processed/incidents_bay_2017/)

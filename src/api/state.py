@@ -110,7 +110,7 @@ def _is_cache_fresh(cache_path: Path, src_path: Path | None) -> bool:
     if not cache_path.exists():
         return False
     if src_path is not None and src_path.exists():
-        return cache_path.stat().st_mtime >= src_path.stat().st_mtime
+        return cache_path.stat().st_mtime_ns >= src_path.stat().st_mtime_ns
     return True
 
 
@@ -260,7 +260,7 @@ class ReplayState:
             sev = np.load(deb_p, allow_pickle=False)
             s.severity_source = "deberta_v3_small"
         else:
-            sev = np.load(INC / "severity_probs_distilbert.npz")
+            sev = np.load(INC / "severity_probs_distilbert.npz", allow_pickle=False)
             s.severity_source = "distilbert"
         sev = pd.DataFrame({"ID": sev["ids"].astype(str), **{f"p_{c}": sev["p"][:, i] for i, c in enumerate(("Low", "Medium", "High"))},
                             "severity_expected": sev["p"] @ SEV_LEVEL})

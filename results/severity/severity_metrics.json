@@ -6077,6 +6077,8 @@
       "nll": 0.2174,
       "macro_f1": 0.9607,
       "weighted_f1": 0.9502,
+      "high_recall": 1.0,
+      "high_f1": 1.0,
       "supports": {
         "Low": 1508,
         "Medium": 664,
@@ -6101,6 +6103,8 @@
       "nll": 0.1904,
       "macro_f1": 0.964,
       "weighted_f1": 0.9548,
+      "high_recall": 1.0,
+      "high_f1": 1.0,
       "supports": {
         "Low": 1508,
         "Medium": 664,
@@ -6118,14 +6122,18 @@
       "brier": 0.0875,
       "nll": 0.1782,
       "macro_f1": 0.8513,
-      "weighted_f1": 0.9535
+      "weighted_f1": 0.9535,
+      "high_recall": 0.8681,
+      "high_f1": 0.7156
     },
     "test_calibrated": {
       "ece": 0.0021,
       "brier": 0.0625,
       "nll": 0.1182,
       "macro_f1": 0.8263,
-      "weighted_f1": 0.9595
+      "weighted_f1": 0.9595,
+      "high_recall": 0.4703,
+      "high_f1": 0.6185
     }
   },
   "bert_mean_std_test": {

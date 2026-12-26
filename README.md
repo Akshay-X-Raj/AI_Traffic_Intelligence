@@ -14,9 +14,9 @@ B.Tech CSE major project MP2026CSE176 (Akshay Raj, Aryan Kumar, Akshat Vashist; 
 | `colab/` | Colab / Kaggle notebooks and runner bundles for Phase 2A and Phase 2B GPU experiments |
 | `kaggle/` | Runner and configs used for PeMS-BAY seeds 3–9 on Kaggle T4 GPUs |
 | `tests/` | Unit tests (`python tests/run_tests.py`) |
-| `datasets/` | Raw and processed data (gitignored), metadata, and annotation pools (`datasets/annotations/ner/`) |
+| `datasets/` | Raw and processed data (gitignored), metadata, and annotation pools (`datasets/annotations/{ner,nlq,severity}/`) |
 | `models/` | Local trained run checkpoints (gitignored): `models/<dataset>/<run>/` with `best.pt`, `config.json`, `done.json`, `test_metrics.json` |
-| `results/` | `forecasting_results.csv`, `tables/`, `figures/`, `predictions/`, `analysis/`, `selection/`, `uncertainty/`, `routing/`, `severity/`, `ner/` |
+| `results/` | `forecasting_results.csv`, `tables/`, `figures/`, `predictions/`, `analysis/`, `ablation/`, `selection/`, `uncertainty/`, `routing/`, `severity/`, `ner/` |
 | `LICENSE` | MIT License for source code + CC BY-NC-SA 4.0 notice for US Accidents–derived artifacts |
 | `docs/DATA_LICENSES.md` | Dataset licensing and attribution notes |
 | `notebooks/` | Dataset exploration notebook and its figures |

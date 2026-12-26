@@ -1,4 +1,4 @@
-"""Stored outputs: predictions (npz, float16 mph) and one CSV row per (dataset, model, config, seed, horizon).
+"""Stored outputs: predictions (npz, float32 mph) and one CSV row per (dataset, model, config, seed, horizon).
 Honest-reporting rule 1 (blueprint 19.6): no number is reported without its stored prediction file."""
 from __future__ import annotations
 

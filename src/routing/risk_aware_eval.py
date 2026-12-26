@@ -158,15 +158,21 @@ def replay_risk_queries(
         tt_true = travel_time_s(L, sp_true)
         sp_mean = edge_speeds_fn(rsb.slices("STGCN mean", an))
         tt_mean = travel_time_s(L, sp_mean)
-        _, path_mean = td_dijkstra(net, int(r.origin), int(r.dest), tt_mean)
+        _, path_mean = td_earliest_arrival(net, int(r.origin), int(r.dest), tt_mean)
+        if path_mean is None:
+            raise RuntimeError(f"Unreachable OD for qid={r.qid} ({network_name}, STGCN mean)")
         realised_mean_s, _ = replay(path_mean, tt_true)
         for s in STRATEGIES:
             tt_s = tt_true if s == "oracle" else (tt_mean if s == "STGCN mean" else travel_time_s(L, edge_speeds_fn(rsb.slices(s, an))))
-            budget_s, path = td_dijkstra(net, int(r.origin), int(r.dest), tt_s)
+            budget_s, path = td_earliest_arrival(net, int(r.origin), int(r.dest), tt_s)
+            if path is None:
+                raise RuntimeError(f"Unreachable OD for qid={r.qid} ({network_name}, {s})")
             realised_s, legs = replay(path, tt_true)
             mean_eta_s, _ = replay(path, tt_mean)
             mean_path_budget_s, _ = replay(path_mean, tt_s)
             cong_s = sum(d for (k, d), eid in zip(legs, path) if sp_true[k, eid] < 0.5 * ff_edge[eid])
+            planned_buf = float(100.0 * (budget_s - mean_eta_s) / mean_eta_s) if (s.startswith("STGCN") and mean_eta_s > 0) else np.nan
+            realised_margin = float(100.0 * (budget_s - realised_s) / realised_s) if realised_s > 0 else 0.0
             rows.append({
                 "network": network_name,
                 "qid": int(r.qid),
@@ -176,9 +182,9 @@ def replay_risk_queries(
                 "realised_s": float(realised_s),
                 "lateness_s": float(max(0.0, realised_s - budget_s)),
                 "on_time": int(realised_s <= budget_s + 1e-9),
-                "planned_buffer_pct": float(100.0 * (budget_s - mean_eta_s) / mean_eta_s) if mean_eta_s > 0 else 0.0,
-                "realised_margin_pct": float(100.0 * (budget_s - realised_s) / realised_s) if realised_s > 0 else 0.0,
-                "buffer_pct": float(100.0 * (budget_s - realised_s) / realised_s) if realised_s > 0 else 0.0,
+                "planned_buffer_pct": planned_buf,
+                "realised_margin_pct": realised_margin,
+                "buffer_pct": realised_margin,
                 "mean_path_budget_s": float(mean_path_budget_s),
                 "mean_path_on_time_same_budget": int(realised_mean_s <= mean_path_budget_s + 1e-9),
                 "mean_path_lateness_same_budget_s": float(max(0.0, realised_mean_s - mean_path_budget_s)),
@@ -336,7 +342,11 @@ def write_md(summ: pd.DataFrame, paired: pd.DataFrame, n_boot: int, out_prefix: 
         "`budget_s` is the conservative travel time planned under the strategy's speed profile; "
         "`realised_s` is the replayed travel time through true recorded speeds. "
         "OTAR = On-Time Arrival Reliability (% of trips with `realised_s <= budget_s`). "
-        "CVaR-95 = mean of the worst 5 % realised travel times. "
+        "CVaR-95 = mean of the worst 5 % realised travel times. All strategies use exact time-expanded "
+        "`td_earliest_arrival` (safe under piecewise-constant non-FIFO slice jumps). "
+        "`mean_planned_buffer_pct` reports budget padding vs `STGCN mean` ETA (`NaN` for non-STGCN strategies); "
+        "`mean_realised_margin_pct` reports `(budget_s - realised_s) / realised_s` (`mean_buffer_pct` is retained "
+        "as a legacy alias of `mean_realised_margin_pct`). "
         f"Paired 95 % intervals use {n_boot} day-block bootstrap resamples.",
         "",
         "> **Methodological note:** Raw `otar_gain_pp` vs `STGCN mean` conflates **budget padding** "
@@ -417,17 +427,25 @@ def main() -> None:
     net_fw = Net(e_fw.u.to_numpy(), e_fw.v.to_numpy())
     ff_fw = edge_free_flow()
     if args.audit_fifo:
-        inv_counts, max_arr_diff, n_diff = 0, 0.0, 0
+        audit_strats = ("oracle", "STGCN mean", "STGCN risk (tod 90%)", "STGCN risk (regime 90%)")
+        stats = {st: {"inv": 0, "max_inv": 0.0, "diff": 0, "max_diff": 0.0} for st in audit_strats}
         for r in q.itertuples():
-            tt_true = travel_time_s(L_fw, edge_speeds(rsb.slices("oracle", int(r.anchor))))
-            inv_counts += audit_fifo(net_fw, tt_true)["violations"]
-            t_d, _ = td_dijkstra(net_fw, int(r.origin), int(r.dest), tt_true)
-            t_lc, _ = td_earliest_arrival(net_fw, int(r.origin), int(r.dest), tt_true)
-            diff = abs(t_d - t_lc)
-            if diff > 1e-6:
-                n_diff += 1
-                max_arr_diff = max(max_arr_diff, diff)
-        print(f"[FIFO check] edge_inversions={inv_counts}, queries_differ={n_diff}/{len(q)}, max_diff_s={max_arr_diff:.3f}", flush=True)
+            an = int(r.anchor)
+            for st in audit_strats:
+                tt_s = travel_time_s(L_fw, edge_speeds(rsb.slices(st, an)))
+                fi = audit_fifo(net_fw, tt_s)
+                stats[st]["inv"] += fi["violations"]
+                stats[st]["max_inv"] = max(stats[st]["max_inv"], fi["max_inversion_s"])
+                t_d, _ = td_dijkstra(net_fw, int(r.origin), int(r.dest), tt_s)
+                t_lc, _ = td_earliest_arrival(net_fw, int(r.origin), int(r.dest), tt_s)
+                diff = abs(t_d - t_lc)
+                if diff > 1e-6:
+                    stats[st]["diff"] += 1
+                    stats[st]["max_diff"] = max(stats[st]["max_diff"], diff)
+        for st in audit_strats:
+            sv = stats[st]
+            print(f"[FIFO check] {st}: edge_inversions={sv['inv']}, max_inv_s={sv['max_inv']:.3f}, "
+                  f"queries_differ={sv['diff']}/{len(q)}, max_diff_s={sv['max_diff']:.3f}", flush=True)
     print("Evaluating risk-aware routing on freeway network...", flush=True)
     df_fw = replay_risk_queries("freeway", q, net_fw, L_fw, edge_speeds, ff_fw, rsb)
     df_fw.to_csv(OUT / f"{out_prefix}_routes_freeway.csv", index=False)

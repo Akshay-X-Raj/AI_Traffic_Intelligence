@@ -244,6 +244,8 @@ def main() -> None:
             "bay_raw": {**calibration_metrics(y["bay_incidents"], p_deb),
                         "macro_f1": bay_raw_m["macro_f1"],
                         "weighted_f1": bay_raw_m["weighted_f1"],
+                        "high_recall": bay_raw_m["per_class"]["High"]["recall"],
+                        "high_f1": bay_raw_m["per_class"]["High"]["f1"],
                         "supports": {c: bay_raw_m["per_class"][c]["support"] for c in CLASSES},
                         "mean_severity_expected": round(float(np.mean(p_deb @ sev_w)), 4),
                         "mean_class_shares": [round(float(x), 4) for x in p_deb.mean(axis=0)]},
@@ -268,6 +270,8 @@ def main() -> None:
                 **calibration_metrics(y["bay_incidents"], p_deb_cal),
                 "macro_f1": bay_cal_m["macro_f1"],
                 "weighted_f1": bay_cal_m["weighted_f1"],
+                "high_recall": bay_cal_m["per_class"]["High"]["recall"],
+                "high_f1": bay_cal_m["per_class"]["High"]["f1"],
                 "supports": {c: bay_cal_m["per_class"][c]["support"] for c in CLASSES},
                 "mean_severity_expected": round(float(np.mean(p_deb_cal @ sev_w)), 4),
                 "mean_class_shares": [round(float(x), 4) for x in p_deb_cal.mean(axis=0)],
@@ -279,10 +283,14 @@ def main() -> None:
                 te_cal_m = metrics(y["test"], p_deb_te_cal.argmax(1))
                 deb_ens["test_raw"] = {**calibration_metrics(y["test"], p_deb_te),
                                        "macro_f1": te_raw_m["macro_f1"],
-                                       "weighted_f1": te_raw_m["weighted_f1"]}
+                                       "weighted_f1": te_raw_m["weighted_f1"],
+                                       "high_recall": te_raw_m["per_class"]["High"]["recall"],
+                                       "high_f1": te_raw_m["per_class"]["High"]["f1"]}
                 deb_ens["test_calibrated"] = {**calibration_metrics(y["test"], p_deb_te_cal),
                                               "macro_f1": te_cal_m["macro_f1"],
-                                              "weighted_f1": te_cal_m["weighted_f1"]}
+                                              "weighted_f1": te_cal_m["weighted_f1"],
+                                              "high_recall": te_cal_m["per_class"]["High"]["recall"],
+                                              "high_f1": te_cal_m["per_class"]["High"]["f1"]}
         res["deberta_ensemble_calibration"] = deb_ens
 
     # Multi-seed mean ± std summaries for every family with >= 2 seeds
@@ -338,17 +346,24 @@ def main() -> None:
     if "deberta_ensemble_calibration" in res:
         ec = res["deberta_ensemble_calibration"]
         md += ["", "## Probability calibration (validation-fitted temperature + class bias)", "",
-               "| Split / variant | ECE (10-bin) | Brier | NLL | Macro-F1 | Weighted-F1 | Mean expected severity |",
-               "|---|---|---|---|---|---|---|"]
+               "| Split / variant | ECE (10-bin) | Brier | NLL | Macro-F1 | Weighted-F1 | High Recall | High F1 | Mean expected severity |",
+               "|---|---|---|---|---|---|---|---|---|"]
         br = ec["bay_raw"]
-        md.append(f"| DeBERTa ensemble — Bay 2017 (raw) | {br['ece']:.4f} | {br['brier']:.4f} | {br['nll']:.4f} | {br['macro_f1']:.4f} | {br['weighted_f1']:.4f} | {br['mean_severity_expected']:.4f} |")
+        md.append(f"| DeBERTa ensemble — Bay 2017 (raw) | {br['ece']:.4f} | {br['brier']:.4f} | {br['nll']:.4f} | {br['macro_f1']:.4f} | {br['weighted_f1']:.4f} | {br['high_recall']:.4f} | {br['high_f1']:.4f} | {br['mean_severity_expected']:.4f} |")
         if "bay_calibrated" in ec:
             bc = ec["bay_calibrated"]
-            md.append(f"| DeBERTa ensemble — Bay 2017 (calibrated, T={ec['temperature']:.4f}) | {bc['ece']:.4f} | {bc['brier']:.4f} | {bc['nll']:.4f} | {bc['macro_f1']:.4f} | {bc['weighted_f1']:.4f} | {bc['mean_severity_expected']:.4f} |")
+            md.append(f"| DeBERTa ensemble — Bay 2017 (calibrated, T={ec['temperature']:.4f}) | {bc['ece']:.4f} | {bc['brier']:.4f} | {bc['nll']:.4f} | {bc['macro_f1']:.4f} | {bc['weighted_f1']:.4f} | {bc['high_recall']:.4f} | {bc['high_f1']:.4f} | {bc['mean_severity_expected']:.4f} |")
         if "test_raw" in ec and "test_calibrated" in ec:
             tr_, tc_ = ec["test_raw"], ec["test_calibrated"]
-            md.append(f"| DeBERTa ensemble — test (raw) | {tr_['ece']:.4f} | {tr_['brier']:.4f} | {tr_['nll']:.4f} | {tr_['macro_f1']:.4f} | {tr_['weighted_f1']:.4f} | — |")
-            md.append(f"| DeBERTa ensemble — test (calibrated) | {tc_['ece']:.4f} | {tc_['brier']:.4f} | {tc_['nll']:.4f} | {tc_['macro_f1']:.4f} | {tc_['weighted_f1']:.4f} | — |")
+            md.append(f"| DeBERTa ensemble — test (raw) | {tr_['ece']:.4f} | {tr_['brier']:.4f} | {tr_['nll']:.4f} | {tr_['macro_f1']:.4f} | {tr_['weighted_f1']:.4f} | {tr_['high_recall']:.4f} | {tr_['high_f1']:.4f} | — |")
+            md.append(f"| DeBERTa ensemble — test (calibrated) | {tc_['ece']:.4f} | {tc_['brier']:.4f} | {tc_['nll']:.4f} | {tc_['macro_f1']:.4f} | {tc_['weighted_f1']:.4f} | {tc_['high_recall']:.4f} | {tc_['high_f1']:.4f} | — |")
+        md += ["",
+               "> **Calibration trade-off note:** Validation-fitted vector calibration corrects class-weighted training "
+               "logits back toward natural imbalanced priors, improving probability calibration and weighted-F1 while "
+               "reducing argmax `High`-class recall on the test split. Use calibrated probabilities for continuous "
+               "expected-severity estimation (`severity_probs_deberta_calibrated.npz`) and raw class-weighted logits "
+               "when maximizing argmax macro-F1. On Bay 2017 (`bay_incidents`), `High` has only n=3 records, contributing "
+               "one third of 3-class macro-F1."]
     (OUT / "severity_results.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print("\n".join(md))
 

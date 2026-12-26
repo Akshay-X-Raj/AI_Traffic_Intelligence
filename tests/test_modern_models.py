@@ -106,6 +106,18 @@ def test_chronos_label_matches_table_order():
     assert "Chronos-Bolt" in MODERN_ORDER
 
 
+def test_p2b_fusion_labels_match_table_order():
+    from pathlib import Path
+    import yaml
+    from src.training.make_tables import MODEL_INPUTS, MODERN_ORDER
+    exp_dir = Path(__file__).resolve().parents[1] / "experiments"
+    for p in sorted(exp_dir.glob("P2B_fusion_*.yaml")):
+        cfg = yaml.safe_load(p.read_text(encoding="utf-8"))
+        for label in cfg.get("labels", {}).values():
+            assert label in MODERN_ORDER, (p.name, label)
+            assert label in MODEL_INPUTS, (p.name, label)
+
+
 def test_train_and_eval_smoke_modern(monkeypatch, tmp_path):
     monkeypatch.setenv("TRAFFIC_SMOKE_ANCHORS", "16")
     monkeypatch.setattr(train_mod, "CHECKPOINTS", tmp_path)

@@ -542,10 +542,17 @@ def query(request: Request, body: QueryIn):
 
 # ------------------------------------------------------------------------------------------------- METR-LA view
 # Read-only replay of the METR-LA test split (src/api/la_state.py): no routing, incidents or NLP (no incident data).
+def _la_state():
+    from src.api.la_state import la_state
+    try:
+        return la_state()
+    except FileNotFoundError as exc:
+        raise APIError(503, "NOT_AVAILABLE", f"METR-LA replay data unavailable on this machine: {exc}")
+
+
 @app.get("/api/la/health")
 def la_health():
-    from src.api.la_state import la_state
-    s = la_state()
+    s = _la_state()
     return {"status": "ok", "dataset": "metr_la", "mode": "historical replay (read-only: forecasts only)",
             "replay_range": [str(s.ts[s.anchors[0]]), str(s.ts[s.anchors[-1]])], "step_min": 5, "sensors": len(s.sensors),
             "conformal_modes": ["regime", "standard"] if s.reg_q_lo is not None else ["standard"],
@@ -557,8 +564,7 @@ def la_health():
 
 @app.get("/api/la/sensors")
 def la_sensors():
-    from src.api.la_state import la_state
-    s = la_state()
+    s = _la_state()
     feats = [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [r.longitude, r.latitude]},
               "properties": {"sensor_id": r.sensor_id, "node_idx": int(r.node_idx), "free_flow_mph": round(float(s.ff[r.node_idx]), 1)}}
              for r in s.sensors.itertuples()]
@@ -567,8 +573,7 @@ def la_sensors():
 
 @app.get("/api/la/traffic/current")
 def la_traffic(sim_time: str):
-    from src.api.la_state import la_state
-    s = la_state()
+    s = _la_state()
     r = s.row(sim_time)
     return {"sim_time": str(s.ts[r]), "unit": "mph",
             "sensors": [{"sensor_id": sid, "speed": round(float(s.filled[r, i]), 1), "observed": bool(s.mask[r, i]),
@@ -578,8 +583,7 @@ def la_traffic(sim_time: str):
 @app.get("/api/la/forecast")
 def la_forecast(sim_time: str, horizon_min: int = Query(15, ge=5, le=60, multiple_of=5),
                 model: Literal["stgcn", "stid", "gwnet", "patchstg", "staeformer", "lstm", "arima", "ha"] = "stgcn"):
-    from src.api.la_state import la_state
-    s = la_state()
+    s = _la_state()
     r = s.row(sim_time)
     h = horizon_min // 5
     arr = {"stgcn": s.stgcn, "lstm": s.lstm, "arima": s.arima, **s.extra_preds}.get(model)
@@ -594,8 +598,7 @@ def la_forecast(sim_time: str, horizon_min: int = Query(15, ge=5, le=60, multipl
 @app.get("/api/la/sensor/{sensor_id}/series")
 def la_series(sensor_id: str, sim_time: str, ground_truth: bool = False,
               conformal_mode: Literal["standard", "regime"] = "standard"):
-    from src.api.la_state import la_state
-    s = la_state()
+    s = _la_state()
     r, i = s.row(sim_time), s.index_of(sensor_id)
     past, fut = range(r - 11, r + 1), list(range(r + 1, r + 13))
     fcs = {"stgcn": [{"t": str(s.ts[k]), "speed": round(float(v), 1)} for k, v in zip(fut, s.stgcn[s.arow[r], :, i])]}
