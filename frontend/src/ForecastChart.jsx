@@ -44,7 +44,7 @@ export default function ForecastChart({ series, model, conformalMode = "regime" 
       <div className="chart-meta">
         <figcaption>Sensor {series.sensor_id} · ff {series.free_flow_mph} mph</figcaption>
         <div className="chart-badges">
-          {curRegime && (
+          {bounds && curRegime && (
             <span className={`pill regime-${curRegime}`}>{REGIME_LABELS[curRegime] ?? curRegime}</span>
           )}
           {bounds && wActive != null && (
