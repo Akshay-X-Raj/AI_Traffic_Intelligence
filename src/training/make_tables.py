@@ -32,6 +32,7 @@ PUBLISHED = {
 HORIZONS = ("15min", "30min", "60min")  # 60 min added 27 Nov 2026 (review: long-horizon gap is largest)
 ORDER = ["HA", "Persistence", "ARIMA(6,1,2)", "ARIMA(3,0,1)", "Ridge (12 lags + HA)", "LSTM (shared)", "GRU (shared)",
          "LSTM (shared, wide grid)", "GRU (shared, wide grid)", "STGCN"]
+MODERN_ORDER = ["STID", "Graph WaveNet", "PatchSTG", "STAEformer", "STAEformer-FiLM", "Chronos-Bolt"]
 # "wide grid" = X1 (Nov 2026): wider lr / hidden grid plus a 16-d per-sensor embedding; the strongest RNN baselines
 
 
@@ -55,7 +56,7 @@ def main() -> None:
     md = []
     for tid, ds, title in (("R1", "metr_la", "METR-LA"), ("R2", "pems_bay", "PeMS-BAY")):
         rows = []
-        for model in ORDER:
+        for model in ORDER + [m for m in MODERN_ORDER if any((ds, m, hz) in s.index for hz in HORIZONS)]:
             for hz in HORIZONS:
                 if (ds, model, hz) not in s.index:
                     rows.append({"Model": model, "Horizon": hz, "MAE": "pending", "RMSE": "", "MAPE (%)": "", "R²": "", "Seeds": 0})

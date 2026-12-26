@@ -19,7 +19,7 @@ export default function ForecastChart({ series, model, conformalMode = "regime" 
   const obs = series.observed.map((p, i) => [(i - 11) * 5, p.speed]);
   const last = obs[obs.length - 1];
   const fc = (k) => [last, ...series.forecasts[k].map((p, i) => [(i + 1) * 5, p.speed])];
-  const main = model === "ha" || !series.forecasts[model] ? "stgcn" : model;
+  const main = series.forecasts[model] ? model : "stgcn";
   const gt = series.ground_truth ? [last, ...series.ground_truth.map((p, i) => [(i + 1) * 5, p.speed])] : null;
 
   const isRegime = conformalMode === "regime";
@@ -62,7 +62,7 @@ export default function ForecastChart({ series, model, conformalMode = "regime" 
         <line x1={x(0)} x2={x(0)} y1={P.t} y2={H - P.b} className="now" />
         <line x1={P.l} x2={W - P.r} y1={y(0.6 * series.free_flow_mph)} y2={y(0.6 * series.free_flow_mph)} className="thr" />
         {band && <path d={band} className={activeIv?.method === "regime_asymmetric" ? "band-regime" : "band-std"} />}
-        <path d={line(fc("ha"))} className="ha" />
+        {main !== "ha" && series.forecasts.ha && <path d={line(fc("ha"))} className="ha" />}
         <path d={line(fc(main))} className="fc" />
         {gt && <path d={line(gt)} className="gt" />}
         <path d={line(obs)} className="obs" />
@@ -76,7 +76,7 @@ export default function ForecastChart({ series, model, conformalMode = "regime" 
             90% {activeIv?.method === "regime_asymmetric" ? "regime" : "ToD"}
           </span>
         )}
-        <span><i className="k-ha" />HA</span>
+        {main !== "ha" && series.forecasts.ha && <span><i className="k-ha" />HA</span>}
         {gt && <span><i className="k-gt" />actual</span>}
         <span><i className="k-thr" />congestion</span>
       </div>

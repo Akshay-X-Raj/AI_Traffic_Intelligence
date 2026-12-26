@@ -26,6 +26,10 @@ const HZ = ["15min", "30min", "60min"];
 let cached = null;   // one request for both views
 
 const num = (x) => parseFloat(String(x ?? "").split(" ")[0]);
+const fmtSignedPct = (v) => {
+  const n = Number(v);
+  return `${n > 0 ? "+" : ""}${n.toFixed(1)}%`;
+};
 
 export default function ResultsCard({ ds }) {
   const [m, setM] = useState(null);
@@ -64,6 +68,7 @@ export default function ResultsCard({ ds }) {
   const riskRows = (m?.risk_aware_routing ?? []).filter(
     (r) => r.network === "freeway" && r.subset === "all" && ["STGCN mean", "STGCN risk (tod 90%)", "STGCN risk (regime 90%)", "STGCN risk (regime 95%)"].includes(r.strategy)
   );
+  const showRouting = ds === "pems_bay" && riskRows.length > 0;
   const nTrips = riskRows[0]?.n;
   return (
     <>
@@ -98,7 +103,11 @@ export default function ResultsCard({ ds }) {
               {[["vs HA", "Historical average"], ["vs ARIMA(6,1,2)", "ARIMA(6,1,2)"], ["vs LSTM (shared)", "LSTM (original)"],
                 ["vs LSTM (shared, wide grid)", "LSTM (improved)"]].map(([col, label]) => (
                 <tr key={col} className={col.includes("wide") ? "best" : ""}>
-                  <td>{label}</td>{HZ.map((h) => <td key={h}>{gain(h, col)} %</td>)}
+                  <td>{label}</td>
+                  {HZ.map((h) => {
+                    const g = gain(h, col);
+                    return <td key={h}>{g != null && Number.isFinite(Number(g)) ? `${Number(g).toFixed(1)} %` : "—"}</td>;
+                  })}
                 </tr>
               ))}
             </tbody>
@@ -106,9 +115,9 @@ export default function ResultsCard({ ds }) {
           <p className="hint">Relative MAE reduction of STGCN over classical and recurrent baselines (Table R3); improved RNNs add a per-sensor embedding and wider tuning grid.</p>
         </section>
       )}
-      {m && (confRows.length > 0 || riskRows.length > 0) && (
+      {m && (confRows.length > 0 || showRouting) && (
         <section className="card">
-          <h2>Uncertainty &amp; risk-aware routing</h2>
+          <h2>{showRouting ? "Uncertainty & risk-aware routing" : "Uncertainty quantification"}</h2>
           {confRows.length > 0 && (
             <table className="res">
               <thead><tr><th>Conformal (30 min, 90%)</th><th>Cov.</th><th>Width</th></tr></thead>
@@ -123,7 +132,7 @@ export default function ResultsCard({ ds }) {
               </tbody>
             </table>
           )}
-          {ds === "pems_bay" && riskRows.length > 0 && (
+          {showRouting && (
             <table className="res">
               <thead><tr><th>Routing{nTrips ? ` (${Number(nTrips).toLocaleString()} trips)` : ""}</th><th>OTAR</th><th>Buf.</th></tr></thead>
               <tbody>
@@ -131,13 +140,17 @@ export default function ResultsCard({ ds }) {
                   <tr key={r.strategy} className={r.strategy.includes("regime 90") ? "best" : ""}>
                     <td>{r.strategy.replace("STGCN ", "")}</td>
                     <td>{Number(r.otar_pct).toFixed(1)}%</td>
-                    <td>+{Number(r.mean_buffer_pct).toFixed(1)}%</td>
+                    <td>{fmtSignedPct(r.mean_buffer_pct)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           )}
-          <p className="hint">Adaptive conformal prediction &amp; lower-bound routing reliability (OTAR = on-time arrival rate within conformal budget).</p>
+          <p className="hint">
+            {showRouting
+              ? "Adaptive conformal prediction & lower-bound routing reliability (OTAR = on-time arrival rate within conformal budget)."
+              : "Adaptive conformal prediction intervals on test-set forecasts (30 min horizon, 90% nominal coverage)."}
+          </p>
         </section>
       )}
     </>

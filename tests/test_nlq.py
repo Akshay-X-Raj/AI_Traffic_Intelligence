@@ -63,3 +63,13 @@ def test_missing_slot_asks_a_question():
 def test_freeway_is_not_a_route_end():
     f = validate_frame(parse("route from 101 to milpitas"))
     assert not f["valid"] and "freeway" in f["message"]
+
+
+def test_classify_intent_fallback_without_sklearn(monkeypatch):
+    import src.nlp.nl_query as nlq
+
+    def _missing():
+        raise ModuleNotFoundError("No module named 'sklearn'")
+
+    monkeypatch.setattr(nlq, "_classifier", _missing)
+    assert classify_intent("what is the weather on Mars?") == ("fallback", 0.0)

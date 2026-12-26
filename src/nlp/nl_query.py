@@ -119,7 +119,10 @@ def classify_intent(text: str, use_classifier: bool = True) -> tuple[str, float]
     if r:
         return r, 1.0
     if use_classifier:
-        clf = _classifier()
+        try:
+            clf = _classifier()
+        except ImportError:
+            return "fallback", 0.0
         p = clf.predict_proba([t])[0]
         k = int(p.argmax())
         if p[k] >= 0.6:
