@@ -74,6 +74,7 @@ function BayView({ switcher }) {
     const q = (text ?? question).trim();
     if (!q) return;
     setQuestion(q);
+    setErr(null);
     setBusy(true);
     api.query({ text: q, sim_time: simTime, default_origin: origin })
       .then((j) => {
@@ -359,7 +360,7 @@ function RouteResult({ r, evalView, riskMode }) {
               {showRisk && (
                 <td className={x.budget_time_s != null ? "buf" : ""}>
                   {x.budget_time_s != null ? (
-                    <>{fmtMin(x.budget_time_s)}<small>+{x.buffer_pct}% buf</small></>
+                    <>{fmtMin(x.budget_time_s)}<small>{x.buffer_pct > 0 ? "+" : ""}{x.buffer_pct}% buf</small></>
                   ) : "—"}
                 </td>
               )}

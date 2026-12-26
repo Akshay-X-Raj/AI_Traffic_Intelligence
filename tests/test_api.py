@@ -91,6 +91,10 @@ def test_query_and_metrics(c):
     k = c.post("/api/query", json={"text": "traffic on 101 in 30 minutes", "sim_time": T}).json()
     assert k["sim_time_used"] == "2017-06-01 08:30:00" and "moved" in k["answer"]   # clock moves; nothing after it is used
     assert c.post("/api/query", json={"text": "take me to sunnyvale", "sim_time": T}).json()["frame"]["valid"] is False
+    fb_r = c.post("/api/query", json={"text": "what is the weather on Mars?", "sim_time": T})
+    assert fb_r.status_code == 200
+    fb = fb_r.json()
+    assert fb["frame"]["intent"] == "fallback" and fb["frame"]["valid"] is False and fb["answer"]
     m = c.get("/api/metrics").json()
     assert "routing_E9_summary" in m and "R2_pems_bay" in m
 

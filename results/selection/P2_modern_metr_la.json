@@ -1,0 +1,102 @@
+{
+  "stid": {
+    "grid": [
+      {
+        "run": "stid_lr0.002_batch64_dropout0.15_embed_dim32_num_layers3_speed-tod-dow_s0",
+        "lr": 0.002,
+        "val_mae": 2.9345075826895837,
+        "best_epoch": 29,
+        "sec_per_epoch": 1.744492949509039
+      },
+      {
+        "run": "stid_lr0.001_batch64_dropout0.15_embed_dim32_num_layers3_speed-tod-dow_s0",
+        "lr": 0.001,
+        "val_mae": 2.936103276035984,
+        "best_epoch": 29,
+        "sec_per_epoch": 1.7184839481260719
+      }
+    ],
+    "selected": {
+      "run": "stid_lr0.002_batch64_dropout0.15_embed_dim32_num_layers3_speed-tod-dow_s0",
+      "lr": 0.002,
+      "val_mae": 2.9345075826895837,
+      "best_epoch": 29,
+      "sec_per_epoch": 1.744492949509039
+    }
+  },
+  "patchstg": {
+    "grid": [
+      {
+        "run": "patchstg_lr0.001_batch64_dropout0.1_d_model64_tree_depth4_num_layers3_speed-tod-dow_s0",
+        "lr": 0.001,
+        "val_mae": 2.799235096162593,
+        "best_epoch": 25,
+        "sec_per_epoch": 44.122466821928285
+      },
+      {
+        "run": "patchstg_lr0.0005_batch64_dropout0.1_d_model64_tree_depth4_num_layers3_speed-tod-dow_s0",
+        "lr": 0.0005,
+        "val_mae": 2.7954814444325544,
+        "best_epoch": 63,
+        "sec_per_epoch": 44.91492804209391
+      }
+    ],
+    "selected": {
+      "run": "patchstg_lr0.0005_batch64_dropout0.1_d_model64_tree_depth4_num_layers3_speed-tod-dow_s0",
+      "lr": 0.0005,
+      "val_mae": 2.7954814444325544,
+      "best_epoch": 63,
+      "sec_per_epoch": 44.91492804209391
+    }
+  },
+  "staeformer": {
+    "grid": [
+      {
+        "run": "staeformer_lr0.001_batch64_dropout0.1_adp_dim56_num_layers3_speed-tod-dow_s0",
+        "lr": 0.001,
+        "val_mae": 2.7658242378571094,
+        "best_epoch": 38,
+        "sec_per_epoch": 104.26497369289399
+      },
+      {
+        "run": "staeformer_lr0.0005_batch64_dropout0.1_adp_dim56_num_layers3_speed-tod-dow_s0",
+        "lr": 0.0005,
+        "val_mae": 2.773645638978689,
+        "best_epoch": 46,
+        "sec_per_epoch": 104.325075519496
+      }
+    ],
+    "selected": {
+      "run": "staeformer_lr0.001_batch64_dropout0.1_adp_dim56_num_layers3_speed-tod-dow_s0",
+      "lr": 0.001,
+      "val_mae": 2.7658242378571094,
+      "best_epoch": 38,
+      "sec_per_epoch": 104.26497369289399
+    }
+  },
+  "gwnet": {
+    "grid": [
+      {
+        "run": "gwnet_lr0.002_batch64_dropout0.3_residual_channels32_apt_dim10_K2_speed-tod-dow_s0",
+        "lr": 0.002,
+        "val_mae": 2.8014043541736258,
+        "best_epoch": 40,
+        "sec_per_epoch": 51.36764398904947
+      },
+      {
+        "run": "gwnet_lr0.001_batch64_dropout0.3_residual_channels32_apt_dim10_K2_speed-tod-dow_s0",
+        "lr": 0.001,
+        "val_mae": 2.8396502804013197,
+        "best_epoch": 51,
+        "sec_per_epoch": 51.32353126435053
+      }
+    ],
+    "selected": {
+      "run": "gwnet_lr0.002_batch64_dropout0.3_residual_channels32_apt_dim10_K2_speed-tod-dow_s0",
+      "lr": 0.002,
+      "val_mae": 2.8014043541736258,
+      "best_epoch": 40,
+      "sec_per_epoch": 51.36764398904947
+    }
+  }
+}
