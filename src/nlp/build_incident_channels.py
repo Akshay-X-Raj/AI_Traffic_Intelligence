@@ -122,7 +122,7 @@ def main() -> None:
     else:
         sev_name = a.severity_source
     sev_path = INC / f"severity_probs_{sev_name}.npz"
-    probs = np.load(sev_path, allow_pickle=True)
+    probs = np.load(sev_path, allow_pickle=False)
     sev = pd.DataFrame({"ID": probs["ids"].astype(str), "severity": probs["p"] @ np.array([1 / 3, 2 / 3, 1.0])})
     text_attrs = ner[["ID", "type_accident", "type_other", "lanes_blocked", "road_closed"]].merge(sev, on="ID", how="left")
     assert text_attrs.severity.notna().all(), "missing severity for some incidents"

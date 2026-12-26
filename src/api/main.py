@@ -21,7 +21,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from src.api.state import APIError, MODERN_MODELS, REGIME_NAMES, ReplayState, is_finite, metrics_tables
+from src.api.state import APIError, MODERN_MODELS, REGIME_NAMES, ReplayState, is_finite, last_observed_row, metrics_tables
 from src.routing.edge_speeds import edge_speeds, travel_time_s
 from src.routing.strategies import H_FCST
 from src.routing.td_dijkstra import replay, td_dijkstra
@@ -152,7 +152,8 @@ def _regime_interval(ts, fut, vals, x_last: float, q_lo, q_hi, levels, thresh, f
         return None
     li = int(np.argmin(np.abs(np.asarray(levels) - level)))
     ff_i = max(float(ff[node_idx]), 1.0)
-    cur_reg = int(np.digitize(float(x_last) / ff_i, thresh))
+    cur_ref = float(x_last) if np.isfinite(x_last) else float(vals[0])
+    cur_reg = int(np.digitize(cur_ref / ff_i, thresh))
     bounds = []
     for h, (k, v) in enumerate(zip(fut, vals)):
         ref = min(float(v), float(x_last)) if np.isfinite(x_last) else float(v)
@@ -185,7 +186,8 @@ def sensor_series(request: Request, sensor_id: str, sim_time: str, ground_truth:
                          + [("ha", s.ha_tab[s.tow[fut], i])]}}
     stgcn_vals = s.preds["stgcn"][s.arow[r], :, i]
     std_iv = _stgcn_interval(s.ts, fut, stgcn_vals, s.conf_q90, s.conf_blocks, i)
-    reg_iv = _regime_interval(s.ts, fut, stgcn_vals, float(s.filled[r, i]), s.reg_q_lo, s.reg_q_hi,
+    x_last_i = last_observed_row(s.speed, s.mask, r, i)
+    reg_iv = _regime_interval(s.ts, fut, stgcn_vals, x_last_i, s.reg_q_lo, s.reg_q_hi,
                               s.reg_levels, s.reg_thresh, s.reg_ff, i, level=0.9)
     if std_iv is not None:
         out["intervals_standard"] = std_iv
@@ -385,7 +387,7 @@ def route_core(s: ReplayState, body: RouteIn) -> dict:
         n_nodes = len(s.reg_ff)
         n_idx = np.arange(n_nodes)
         ff_safe = np.maximum(s.reg_ff, 1.0)
-        x_last = s.filled[r]
+        x_last = last_observed_row(s.speed, s.mask, r)
         ai = s.arow[r]
         for h in range(min(H_FCST, risk_slices.shape[0] - 1)):
             y_hat = np.asarray(s.preds["stgcn"][ai, h], dtype=np.float32)
@@ -609,7 +611,8 @@ def la_series(sensor_id: str, sim_time: str, ground_truth: bool = False,
            "forecasts": fcs}
     stgcn_vals = s.stgcn[s.arow[r], :, i]
     std_iv = _stgcn_interval(s.ts, fut, stgcn_vals, s.conf_q90, s.conf_blocks, i)
-    reg_iv = _regime_interval(s.ts, fut, stgcn_vals, float(s.filled[r, i]), s.reg_q_lo, s.reg_q_hi,
+    x_last_i = last_observed_row(s.speed, s.mask, r, i)
+    reg_iv = _regime_interval(s.ts, fut, stgcn_vals, x_last_i, s.reg_q_lo, s.reg_q_hi,
                               s.reg_levels, s.reg_thresh, s.reg_ff, i, level=0.9)
     if std_iv is not None:
         out["intervals_standard"] = std_iv

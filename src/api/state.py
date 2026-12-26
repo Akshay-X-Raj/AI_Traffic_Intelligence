@@ -79,6 +79,28 @@ def discover_modern_runs(ds: str) -> dict[str, str]:
     return found
 
 
+def last_observed_row(speed: np.ndarray, mask: np.ndarray, r: int, node_idx: int | None = None):
+    """Most recent observed speed in the 12-step input window ending at r; NaN if all 12 steps are masked.
+
+    Matches src.training.conformal_adaptive.last_observed for train/serve regime parity.
+    """
+    lo = max(0, int(r) - 11)
+    hi = int(r) + 1
+    if node_idx is not None:
+        w_m = np.asarray(mask[lo:hi, node_idx], dtype=bool)
+        if not w_m.any():
+            return float("nan")
+        last_i = int(np.flatnonzero(w_m)[-1])
+        return float(speed[lo + last_i, node_idx])
+    w_x = np.asarray(speed[lo:hi], dtype=np.float32)
+    w_m = np.asarray(mask[lo:hi], dtype=bool)
+    pos = np.where(w_m, np.arange(w_x.shape[0])[:, None], -1)
+    last_i = pos.max(axis=0)
+    has = last_i >= 0
+    picked = w_x[np.maximum(last_i, 0), np.arange(w_x.shape[1])]
+    return np.where(has, picked, np.nan).astype(np.float32)
+
+
 def _cached_pred(name: str) -> np.ndarray:
     CACHE.mkdir(parents=True, exist_ok=True)
     f = CACHE / f"{name}.npy"
@@ -94,6 +116,7 @@ class ReplayState:
     anchors: np.ndarray = None
     arow: dict = field(default_factory=dict)
     sensors: pd.DataFrame = None
+    speed: np.ndarray = None
     mask: np.ndarray = None
     filled: np.ndarray = None
     ha_tab: np.ndarray = None
@@ -126,6 +149,7 @@ class ReplayState:
         s = cls()
         d = PROC / "pems_bay"
         s.ts = pd.DatetimeIndex(np.load(d / "timestamps.npy"))
+        s.speed = np.load(d / "speed.npy", mmap_mode="r")
         s.mask = np.load(d / "mask.npy", mmap_mode="r")
         s.sensors = pd.read_parquet(d / "sensors.parquet")
         s.sensors["sensor_id"] = s.sensors.sensor_id.astype(str)
@@ -178,7 +202,7 @@ class ReplayState:
         raw = pd.read_parquet(INC / "incidents_bay_2017.parquet", columns=["ID", "Start_Lat", "Start_Lng"])
         deb_p = INC / "severity_probs_deberta.npz"
         if deb_p.exists():
-            sev = np.load(deb_p, allow_pickle=True)
+            sev = np.load(deb_p, allow_pickle=False)
             s.severity_source = "deberta_v3_small"
         else:
             sev = np.load(INC / "severity_probs_distilbert.npz")

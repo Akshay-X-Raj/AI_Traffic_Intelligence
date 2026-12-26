@@ -199,6 +199,33 @@ def test_discover_modern_runs_ignores_film_collision(tmp_path, monkeypatch):
     assert "staeformer" not in state_mod.discover_modern_runs("pems_bay")
 
 
+def test_last_observed_row_and_pickle_free_deberta():
+    import numpy as np
+    from pathlib import Path
+    from src.api.state import last_observed_row
+    from src.training.conformal_adaptive import forecast_regime, last_observed
+
+    speed = np.arange(30, dtype=np.float32)[:, None] * 2.0 + 10.0
+    mask = np.ones_like(speed, dtype=bool)
+    # 6-step gap ending at r=20 -> last observed is r=14 (38.0)
+    mask[15:21, 0] = False
+    assert last_observed_row(speed, mask, 20, 0) == 38.0
+    assert np.array_equal(last_observed_row(speed, mask, 20), last_observed(speed, mask, np.array([20]))[0])
+    # 15-step gap ending at r=20 -> all 12 input steps masked -> NaN
+    mask[6:21, 0] = False
+    assert np.isnan(last_observed_row(speed, mask, 20, 0))
+    xl = last_observed_row(speed, mask, 20)
+    assert np.isnan(xl[0])
+    y_hat = np.full((1, 1, 1), 30.0, dtype=np.float32)
+    ff = np.array([60.0], dtype=np.float32)
+    assert forecast_regime(y_hat, xl[None, :], ff)[0, 0, 0] == 0
+
+    deb_p = Path("datasets/processed/incidents_bay_2017/severity_probs_deberta.npz")
+    if deb_p.exists():
+        z = np.load(deb_p, allow_pickle=False)
+        assert z["ids"].dtype.kind == "U"
+
+
 def pd_ts(s):
     import pandas as pd
     return pd.Timestamp(s)
