@@ -35,7 +35,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from src import PROC, RESULTS
+from src import PROC, RESULTS, ROOT
 from src.training.conformal import BLOCKS, HZ, LABEL, LEVELS, MIN_CELLS, OUT, SELECTION, conf_q, input_vol
 from src.training.metrics import horizon_label
 

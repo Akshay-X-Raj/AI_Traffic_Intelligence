@@ -26,7 +26,7 @@ export default function LAView({ switcher }) {
   const [conformalMode, setConformalMode] = useState("regime");
   const [err, setErr] = useState(null);
   const [tab, setTab] = useState("forecast");
-  const player = usePlayer(health, setSimTime);
+  const player = usePlayer(health, simTime, setSimTime);
 
   useEffect(() => {
     let stop = false, t;

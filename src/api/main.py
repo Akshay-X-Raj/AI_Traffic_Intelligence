@@ -24,7 +24,7 @@ from pydantic import BaseModel, Field
 from src.api.state import APIError, MODERN_MODELS, REGIME_NAMES, ReplayState, is_finite, last_observed_row, metrics_tables
 from src.routing.edge_speeds import edge_speeds, travel_time_s
 from src.routing.strategies import H_FCST
-from src.routing.td_dijkstra import replay, td_dijkstra
+from src.routing.td_dijkstra import replay, td_earliest_arrival
 
 NOTE = "Estimates from historical replay for a single vehicle; not a measured saving."
 BETA = 1.0                        # incident penalty: edge time x (1 + BETA x expected severity) (blueprint 13.4)
@@ -348,7 +348,7 @@ def route_core(s: ReplayState, body: RouteIn) -> dict:
             if same_edge:
                 mid = []
             else:
-                _, mid = td_dijkstra(s.net, src_node, dst_node, TT)
+                _, mid = td_earliest_arrival(s.net, src_node, dst_node, TT)
                 if mid is None:
                     raise APIError(404, "NO_PATH", "no freeway path between the snapped origin and destination")
             used = {eo, ed, *mid}
