@@ -150,3 +150,37 @@ def test_quantile_grids_are_monotonic():
     assert np.all(np.diff(cal.q_reg_hi, axis=0) >= -1e-6)
     assert np.all(np.diff(cal.grid_reg_lo, axis=0) <= 1e-6)
     assert np.all(np.diff(cal.grid_reg_hi, axis=0) >= -1e-6)
+
+
+def test_regime_aci_per_regime_isolates_and_unbounded_emits_inf():
+    rng = np.random.default_rng(23)
+    n_cal, n_te, N = 600, 60, 1
+    yv = np.full((n_cal, 12, N), 50.0, dtype=np.float32)
+    Yv = yv + rng.normal(0.0, 1.5, size=yv.shape).astype(np.float32)
+    Mv = np.ones_like(Yv, dtype=bool)
+    blk_v = np.zeros((n_cal, 12), dtype=np.int64)
+    vol_v = np.ones((n_cal, N), dtype=np.float32)
+    reg_v = np.zeros((n_cal, 12, N), dtype=np.int8)
+    reg_v[300:] = 2
+    cal = AdaptiveCalib(yv, Yv, Mv, blk_v, vol_v, reg_v, horizons=(2,))
+
+    at = np.arange(n_te, dtype=np.int64)
+    yt_hat = np.full((n_te, N), 50.0, dtype=np.float64)
+    # Huge misses strictly in regime 0; evaluate regime 2 at the end
+    Yt = np.full((n_te, N), 50.0, dtype=np.float64)
+    Yt[:40] = 0.0
+    Mt = np.ones((n_te, N), dtype=bool)
+    blk_t = np.zeros((n_te, N), dtype=np.int64)
+    reg_t = np.zeros((n_te, N), dtype=np.int64)
+    reg_t[40:] = 2
+
+    lo_p, hi_p = cal.bounds_aci("regime_aci_per_regime", 0.10, 1, 0, at, yt_hat, Yt, Mt, blk_t, reg_t, gamma=0.05)
+    lo_s, hi_s = cal.bounds_static("regime_asym", 1, 0, yt_hat, blk_t[:, 0], vol_v[:n_te], reg_t)
+    # First step entering regime 2 (t=40) must remain at baseline alpha=0.10 (unaffected by regime-0 misses)
+    assert np.isclose(hi_p[40, 0] - lo_p[40, 0], hi_s[40, 0] - lo_s[40, 0], atol=0.15)
+
+    # Unbounded ACI drives alpha_t <= 0 under repeated misses and emits [0, +inf)
+    lo_u, hi_u = cal.bounds_aci(
+        "regime_aci", 0.10, 1, 0, at, yt_hat, np.zeros((n_te, N)), Mt, blk_t, reg_t, gamma=0.05, unbounded_aci=True
+    )
+    assert np.isinf(hi_u[-1, 0]) and lo_u[-1, 0] == 0.0
