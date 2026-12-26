@@ -8,7 +8,7 @@ expected by src.data.windows.TrafficData and src.graph.adjacency.build_graph:
   - day_of_week.npy  (T,)   int8    in 0..6 (0 = Monday)
   - timestamps.npy   (T,)   datetime64[ns]
   - adj_mx.npy       (N, N) float32
-  - adj_sym.npy      (N, N) float32 symmetric normalized D^-1/2 (A + I) D^-1/2
+  - adj_sym.npy      (N, N) float32 unnormalized symmetric max(A, A^T) (normalized once in src.graph.adjacency)
   - anchors_{train,val,test}.npy  int64
   - sensors.parquet  sensor_id, node_idx, latitude, longitude
   - scaler.json      mean, std (fitted on training split only), fit_rows, step_min, steps_per_day
@@ -49,15 +49,6 @@ def build_gaussian_adj(lat: np.ndarray, lon: np.ndarray, sigma_km: float | None 
     adj[adj < threshold] = 0.0
     np.fill_diagonal(adj, 1.0)
     return adj.astype(np.float32)
-
-
-def normalize_adj_sym(adj: np.ndarray) -> np.ndarray:
-    a = np.asarray(adj, dtype=np.float64).copy()
-    np.fill_diagonal(a, 1.0)
-    a = 0.5 * (a + a.T)
-    d = np.maximum(a.sum(axis=1), 1e-8)
-    d_inv_sqrt = np.diag(1.0 / np.sqrt(d))
-    return (d_inv_sqrt @ a @ d_inv_sqrt).astype(np.float32)
 
 
 def write_processed_dataset(

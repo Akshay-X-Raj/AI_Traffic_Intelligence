@@ -524,7 +524,14 @@ def main() -> None:
             p2a_sel = RESULTS / "selection" / f"P2_modern_{ds}.json"
             if p2a_sel.exists():
                 sel_files.append(p2a_sel)
-            sel_files.extend(sorted((RESULTS / "selection").glob("P2B_*.json")))
+            for sf in sorted((RESULTS / "selection").glob("P2B_*.json")):
+                exp_yaml = ROOT / "experiments" / f"{sf.stem}.yaml"
+                if exp_yaml.exists():
+                    import yaml
+                    exp_ds = yaml.safe_load(exp_yaml.read_text(encoding="utf-8")).get("dataset")
+                    if exp_ds != ds:
+                        continue
+                sel_files.append(sf)
         models = {"HA": ["ha"]} if (RESULTS / "predictions_val" / ds / "ha.npz").exists() else {}
         for sf in sel_files:
             sel = json.loads(sf.read_text())
@@ -541,9 +548,12 @@ def main() -> None:
                     seeds = [k for k in seeds if k == 0]
                 if not seeds:
                     continue
-                lab = LABEL.get(m, m.upper())
-                if lab in models and lab != LABEL.get(m):
-                    lab = f"{m} ({sf.stem})"
+                if m == "staeformer_film":
+                    lab = f"STAEformer-FiLM ({sf.stem})"
+                else:
+                    lab = LABEL.get(m, m.upper())
+                    if lab in models:
+                        lab = f"{lab} ({sf.stem})"
                 models[lab] = [f"{base}_s{k}" for k in seeds]
 
         for label, names in models.items():

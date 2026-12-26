@@ -36,8 +36,14 @@ def metrics(y: np.ndarray, p: np.ndarray) -> dict:
         rec = tp / (tp + fn) if tp + fn else 0.0
         per[c] = {"precision": round(float(prec), 4), "recall": round(float(rec), 4),
                   "f1": round(float(2 * prec * rec / (prec + rec)) if prec + rec else 0.0, 4), "support": int(cm[i].sum())}
+    total = int(cm.sum())
+    present = [v["f1"] for v in per.values() if v["support"] > 0]
+    weighted = sum(v["f1"] * v["support"] for v in per.values()) / max(total, 1)
     return {"macro_f1": round(float(np.mean([v["f1"] for v in per.values()])), 4),
-            "accuracy": round(float(np.trace(cm) / cm.sum()), 4), "per_class": per, "confusion": cm.tolist()}
+            "macro_f1_present": round(float(np.mean(present)) if present else 0.0, 4),
+            "weighted_f1": round(float(weighted), 4),
+            "accuracy": round(float(np.trace(cm) / max(total, 1)), 4),
+            "per_class": per, "confusion": cm.tolist()}
 
 
 def calibration_metrics(y: np.ndarray, p: np.ndarray, n_bins: int = 10) -> dict:
@@ -232,10 +238,13 @@ def main() -> None:
         np.savez_compressed(INC / "severity_probs_deberta.npz", ids=bay_ids, p=p_deb, y=y["bay_incidents"],
                             n_seeds=np.array(len(deberta_bay_probs), dtype=np.int32))
         sev_w = np.array([1.0 / 3.0, 2.0 / 3.0, 1.0], dtype=np.float64)
+        bay_raw_m = metrics(y["bay_incidents"], p_deb.argmax(1))
         deb_ens = {
             "n_seeds": len(deberta_bay_probs),
             "bay_raw": {**calibration_metrics(y["bay_incidents"], p_deb),
-                        "macro_f1": metrics(y["bay_incidents"], p_deb.argmax(1))["macro_f1"],
+                        "macro_f1": bay_raw_m["macro_f1"],
+                        "weighted_f1": bay_raw_m["weighted_f1"],
+                        "supports": {c: bay_raw_m["per_class"][c]["support"] for c in CLASSES},
                         "mean_severity_expected": round(float(np.mean(p_deb @ sev_w)), 4),
                         "mean_class_shares": [round(float(x), 4) for x in p_deb.mean(axis=0)]},
         }
@@ -254,16 +263,26 @@ def main() -> None:
             )
             deb_ens["temperature"] = round(T_e, 4)
             deb_ens["bias"] = [round(float(x), 4) for x in b_e]
+            bay_cal_m = metrics(y["bay_incidents"], p_deb_cal.argmax(1))
             deb_ens["bay_calibrated"] = {
                 **calibration_metrics(y["bay_incidents"], p_deb_cal),
-                "macro_f1": metrics(y["bay_incidents"], p_deb_cal.argmax(1))["macro_f1"],
+                "macro_f1": bay_cal_m["macro_f1"],
+                "weighted_f1": bay_cal_m["weighted_f1"],
+                "supports": {c: bay_cal_m["per_class"][c]["support"] for c in CLASSES},
                 "mean_severity_expected": round(float(np.mean(p_deb_cal @ sev_w)), 4),
                 "mean_class_shares": [round(float(x), 4) for x in p_deb_cal.mean(axis=0)],
             }
             if deberta_test_probs:
                 p_deb_te = np.mean(deberta_test_probs, axis=0).astype(np.float32)
-                deb_ens["test_raw"] = calibration_metrics(y["test"], p_deb_te)
-                deb_ens["test_calibrated"] = calibration_metrics(y["test"], apply_vector_calibration(p_deb_te, T_e, b_e))
+                p_deb_te_cal = apply_vector_calibration(p_deb_te, T_e, b_e)
+                te_raw_m = metrics(y["test"], p_deb_te.argmax(1))
+                te_cal_m = metrics(y["test"], p_deb_te_cal.argmax(1))
+                deb_ens["test_raw"] = {**calibration_metrics(y["test"], p_deb_te),
+                                       "macro_f1": te_raw_m["macro_f1"],
+                                       "weighted_f1": te_raw_m["weighted_f1"]}
+                deb_ens["test_calibrated"] = {**calibration_metrics(y["test"], p_deb_te_cal),
+                                              "macro_f1": te_cal_m["macro_f1"],
+                                              "weighted_f1": te_cal_m["weighted_f1"]}
         res["deberta_ensemble_calibration"] = deb_ens
 
     # Multi-seed mean ± std summaries for every family with >= 2 seeds
@@ -271,7 +290,7 @@ def main() -> None:
     for pref in FAMILY_PREFIXES:
         runs = [v for k, v in res["models"].items() if k.startswith(pref)]
         if len(runs) >= 2:
-            fam = pref.rstrip("_s")
+            fam = pref.removesuffix("_s")
             family_summaries[fam] = {}
             for s in ("test", "test_masked", "test_no_bay"):
                 f = [b[s]["macro_f1"] for b in runs]
@@ -287,18 +306,29 @@ def main() -> None:
 
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "severity_metrics.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+    bay_sup = {c: int((y["bay_incidents"] == lab[c]).sum()) for c in CLASSES}
+    bay_test_m = (d["bay_incidents"]["split"].to_numpy() == "test")
+    bay_test_sup = {c: int((y["bay_incidents"][bay_test_m] == lab[c]).sum()) for c in CLASSES}
     md = ["# Severity classifier results (3 real classes, template-disjoint test subset)", "",
           f"Test: {res['test_rows']:,} records (natural mix: " + ", ".join(f"{k} {v:.1%}" for k, v in res["test_label_share"].items()) +
           f"). Masked test: the same records with closure words replaced by [MASK] ({res['masked_rows_changed']:,} records changed). "
-          f"Leak-free subset check: 0 of 3,497 PeMS-BAY 2017 incidents in train/val; `test_no_bay` excludes the "
-          f"{res['test_rows'] - res['test_no_bay_rows']} Bay incidents present in the legacy test split.", "",
-          "| Model | Macro-F1 | Accuracy | F1 Low | F1 Medium | F1 High | Macro-F1 masked | Macro-F1 (`test_no_bay`) | Bay 2017 F1 (all) |",
-          "|---|---|---|---|---|---|---|---|---|"]
+          f"Leak-free subset check: 0 of {len(bay_all_ids):,} PeMS-BAY 2017 incidents in train/val; `test_no_bay` excludes the "
+          f"{res['test_rows'] - res['test_no_bay_rows']} Bay incidents present in the legacy test split.",
+          "",
+          f"Bay 2017 mapped subset (`bay_incidents`): {len(y['bay_incidents']):,} of {len(bay_all_ids):,} total Bay 2017 incidents "
+          f"(supports: Low={bay_sup['Low']:,}, Medium={bay_sup['Medium']:,}, High={bay_sup['High']:,}). "
+          f"Because High has only n={bay_sup['High']} overall (test split n={int(bay_test_m.sum())}: "
+          f"Low={bay_test_sup['Low']}, Medium={bay_test_sup['Medium']}, High={bay_test_sup['High']}), "
+          f"both 3-class macro-F1 and weighted-F1 / present-class macro-F1 are reported below.", "",
+          "| Model | Macro-F1 | Accuracy | F1 Low | F1 Medium | F1 High | Macro-F1 masked | Macro-F1 (`test_no_bay`) | Bay 2017 3-cls F1 | Bay 2017 w-F1 | Bay test 2-cls F1 |",
+          "|---|---|---|---|---|---|---|---|---|---|---|"]
     for k, v in res["models"].items():
         t, pc = v["test"], v["test"]["per_class"]
         bay_f1 = f"{v['bay_incidents']['all']['macro_f1']:.4f}" if "bay_incidents" in v else "—"
+        bay_wf1 = f"{v['bay_incidents']['all']['weighted_f1']:.4f}" if "bay_incidents" in v else "—"
+        bay_tf1 = f"{v['bay_incidents']['test']['macro_f1_present']:.4f}" if "bay_incidents" in v and "test" in v["bay_incidents"] else "—"
         md.append(f"| {k} | {t['macro_f1']:.4f} | {t['accuracy']:.4f} | {pc['Low']['f1']:.3f} | {pc['Medium']['f1']:.3f} | "
-                  f"{pc['High']['f1']:.3f} | {v['test_masked']['macro_f1']:.4f} | {v['test_no_bay']['macro_f1']:.4f} | {bay_f1} |")
+                  f"{pc['High']['f1']:.3f} | {v['test_masked']['macro_f1']:.4f} | {v['test_no_bay']['macro_f1']:.4f} | {bay_f1} | {bay_wf1} | {bay_tf1} |")
     if family_summaries:
         md.append("")
         for fam, fs in family_summaries.items():
@@ -308,17 +338,17 @@ def main() -> None:
     if "deberta_ensemble_calibration" in res:
         ec = res["deberta_ensemble_calibration"]
         md += ["", "## Probability calibration (validation-fitted temperature + class bias)", "",
-               "| Split / variant | ECE (10-bin) | Brier | NLL | Macro-F1 | Mean expected severity |",
-               "|---|---|---|---|---|---|"]
+               "| Split / variant | ECE (10-bin) | Brier | NLL | Macro-F1 | Weighted-F1 | Mean expected severity |",
+               "|---|---|---|---|---|---|---|"]
         br = ec["bay_raw"]
-        md.append(f"| DeBERTa ensemble — Bay 2017 (raw) | {br['ece']:.4f} | {br['brier']:.4f} | {br['nll']:.4f} | {br['macro_f1']:.4f} | {br['mean_severity_expected']:.4f} |")
+        md.append(f"| DeBERTa ensemble — Bay 2017 (raw) | {br['ece']:.4f} | {br['brier']:.4f} | {br['nll']:.4f} | {br['macro_f1']:.4f} | {br['weighted_f1']:.4f} | {br['mean_severity_expected']:.4f} |")
         if "bay_calibrated" in ec:
             bc = ec["bay_calibrated"]
-            md.append(f"| DeBERTa ensemble — Bay 2017 (calibrated, T={ec['temperature']:.4f}) | {bc['ece']:.4f} | {bc['brier']:.4f} | {bc['nll']:.4f} | {bc['macro_f1']:.4f} | {bc['mean_severity_expected']:.4f} |")
+            md.append(f"| DeBERTa ensemble — Bay 2017 (calibrated, T={ec['temperature']:.4f}) | {bc['ece']:.4f} | {bc['brier']:.4f} | {bc['nll']:.4f} | {bc['macro_f1']:.4f} | {bc['weighted_f1']:.4f} | {bc['mean_severity_expected']:.4f} |")
         if "test_raw" in ec and "test_calibrated" in ec:
             tr_, tc_ = ec["test_raw"], ec["test_calibrated"]
-            md.append(f"| DeBERTa ensemble — test (raw) | {tr_['ece']:.4f} | {tr_['brier']:.4f} | {tr_['nll']:.4f} | — | — |")
-            md.append(f"| DeBERTa ensemble — test (calibrated) | {tc_['ece']:.4f} | {tc_['brier']:.4f} | {tc_['nll']:.4f} | — | — |")
+            md.append(f"| DeBERTa ensemble — test (raw) | {tr_['ece']:.4f} | {tr_['brier']:.4f} | {tr_['nll']:.4f} | {tr_['macro_f1']:.4f} | {tr_['weighted_f1']:.4f} | — |")
+            md.append(f"| DeBERTa ensemble — test (calibrated) | {tc_['ece']:.4f} | {tc_['brier']:.4f} | {tc_['nll']:.4f} | {tc_['macro_f1']:.4f} | {tc_['weighted_f1']:.4f} | — |")
     (OUT / "severity_results.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print("\n".join(md))
 

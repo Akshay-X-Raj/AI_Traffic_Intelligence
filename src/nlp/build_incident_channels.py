@@ -95,8 +95,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check-only", action="store_true")
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--severity-source", choices=["auto", "deberta", "tfidf_clean", "distilbert"], default="auto",
-                    help="which severity_probs_<source>.npz file to load (auto prefers deberta, else distilbert)")
+    ap.add_argument("--severity-source", choices=["auto", "deberta_calibrated", "deberta", "tfidf_clean", "distilbert"], default="auto",
+                    help="which severity_probs_<source>.npz file to load (auto prefers deberta_calibrated, else deberta, else distilbert)")
     a = ap.parse_args()
     tbs = pd.read_parquet(INC / "incident_time_bins.parquet")
     mp = pd.read_parquet(INC / "incident_sensor_mapping.parquet")
@@ -118,7 +118,12 @@ def main() -> None:
     # 2) per-incident attributes
     ner = pd.read_parquet(INC / "incident_nlp_ner.parquet")
     if a.severity_source == "auto":
-        sev_name = "deberta" if (INC / "severity_probs_deberta.npz").exists() else "distilbert"
+        if (INC / "severity_probs_deberta_calibrated.npz").exists():
+            sev_name = "deberta_calibrated"
+        elif (INC / "severity_probs_deberta.npz").exists():
+            sev_name = "deberta"
+        else:
+            sev_name = "distilbert"
     else:
         sev_name = a.severity_source
     sev_path = INC / f"severity_probs_{sev_name}.npz"

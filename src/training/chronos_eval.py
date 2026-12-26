@@ -133,7 +133,7 @@ def main() -> None:
     mask = np.load(d / "mask.npy")
     short = args.model.split("/")[-1].replace("-", "_")
     run_name = f"{short}_ctx{args.context_len}_s0"
-    label = f"Chronos-Bolt ({args.context_len}w)"
+    label = "Chronos-Bolt"
     splits = ("val", "test") if args.split == "both" else (args.split,)
     for sp in splits:
         anchors = np.load(d / f"anchors_{sp}.npy").astype(np.int64)

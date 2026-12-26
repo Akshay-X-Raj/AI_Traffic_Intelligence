@@ -277,6 +277,50 @@ def test_atomic_mmap_cache_readonly_and_concurrency(tmp_path, monkeypatch):
     assert all(r.shape == (4, 3) and float(r[0, 0]) == 7.0 for r in results)
 
 
+def test_atomic_mmap_cache_invalidates_stale_source(tmp_path):
+    import os
+    import time
+    import numpy as np
+    from src.api.state import atomic_mmap_cache
+
+    src = tmp_path / "src.npz"
+    cache = tmp_path / "cache.npy"
+    np.savez(src, y_hat=np.array([1.0, 2.0], dtype=np.float32))
+    first = atomic_mmap_cache(cache, lambda: np.load(src)["y_hat"], src_path=src)
+    assert np.allclose(first, [1.0, 2.0])
+    # Rewrite source with strictly newer mtime so cache invalidates and reloads
+    np.savez(src, y_hat=np.array([9.0, 8.0], dtype=np.float32))
+    newer = time.time() + 5.0
+    os.utime(src, (newer, newer))
+    second = atomic_mmap_cache(cache, lambda: np.load(src)["y_hat"], src_path=src)
+    assert np.allclose(second, [9.0, 8.0])
+
+
+def test_metr_la_modern_discovery_and_conformal_standard(c):
+    import json
+    import numpy as np
+    from src import RESULTS
+    from src.api.la_state import la_state
+    from src.api.state import discover_modern_runs
+
+    sel_p = RESULTS / "selection" / "P2_modern_metr_la.json"
+    if not sel_p.exists():
+        pytest.skip("P2_modern_metr_la.json not present")
+    sel = json.loads(sel_p.read_text())
+    found = discover_modern_runs("metr_la")
+    expected_stae = sel["staeformer"]["selected"]["run"].rsplit("_s", 1)[0] + "_s0"
+    assert found.get("staeformer") == expected_stae
+
+    t_la = "2012-06-14 08:00:00"
+    f = c.get("/api/la/forecast", params={"sim_time": t_la, "horizon_min": 30, "model": "staeformer"}).json()
+    st = la_state()
+    r = st.ts.get_loc(pd_ts(t_la))
+    assert np.allclose([x["predicted"] for x in f["forecasts"]], st.extra_preds["staeformer"][st.arow[r], 5], atol=0.051)
+
+    j_std = c.get("/api/sensor/400001/series", params={"sim_time": T, "conformal_mode": "standard"}).json()
+    assert j_std["intervals"]["method"] == "sensor_tod"
+
+
 def pd_ts(s):
     import pandas as pd
     return pd.Timestamp(s)

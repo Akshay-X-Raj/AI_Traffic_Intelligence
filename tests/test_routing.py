@@ -74,7 +74,10 @@ def test_audit_fifo_and_label_correcting():
         [100.0, 160.0, 10.0],
     ])
     info = audit_fifo(net, TT)
-    assert info["violations"] == 1 and info["max_inversion_s"] == 190.0
+    assert info["violations"] == 1 and info["max_inversion_s"] == 490.0
+    # Any drop across a slice boundary (< 300 s too) violates piecewise-constant FIFO at t_b = 150 s
+    info_small = audit_fifo(net, np.array([[100.0, 160.0, 200.0], [100.0, 160.0, 10.0]]))
+    assert info_small["violations"] == 1 and info_small["max_inversion_s"] == 190.0
     t_d, _ = td_dijkstra(net, 0, 2, TT)
     t_lc, _ = td_earliest_arrival(net, 0, 2, TT)
     assert np.isclose(t_d, 600.0)

@@ -21,7 +21,7 @@ B.Tech CSE major project MP2026CSE176 (Akshay Raj, Aryan Kumar, Akshat Vashist; 
 | `docs/DATA_LICENSES.md` | Dataset licensing and attribution notes |
 | `notebooks/` | Dataset exploration notebook and its figures |
 | `run_training_queue.cmd` | Runs E1, then E2, then rebuilds the tables (resumes after interruptions) |
-| `requirements-*.txt` | Pinned Python packages (datasets, training, nlp, api) |
+| `requirements-*.txt` | Pinned Python packages (datasets, training, nlp, api, docker) |
 
 ## Common commands
 
@@ -41,7 +41,7 @@ On Windows PowerShell/CMD, replace `.venv/bin/python` with `.venv\Scripts\python
 .venv/bin/python -m src.nlp.ner_agreement <export A> <export B>   # annotator agreement
 .venv/bin/python -m src.nlp.ner_build_gold                        # gold set + template-disjoint split
 .venv/bin/python -m src.nlp.ner_train --split template --curve    # NER rules / statistical / hybrid
-.venv/bin/python -m src.nlp.severity_transformer --help           # leak-free severity fine-tuning (DeBERTa-v3-small / DistilBERT)
+.venv/bin/python -m src.training.severity_transformer --help      # leak-free severity fine-tuning (DeBERTa-v3-small / DistilBERT)
 .venv/bin/python -m src.nlp.severity_eval                         # severity evaluation -> results/severity/
 .venv/bin/python -m src.nlp.nlq_eval                              # E8: score query box on team-written test set
 .venv/bin/python -m src.training.incident_timing                  # report vs speed drop, clearance -> results/incident/timing.md

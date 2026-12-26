@@ -34,7 +34,7 @@ INC_FILES = (
     "channels/full.parquet",
     "channels/shuffled.parquet",
     "channels/structured.parquet",
-    "channels/summary.json",
+    "channels/channels_summary.json",
 )
 
 

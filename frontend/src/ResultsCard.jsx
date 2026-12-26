@@ -14,6 +14,7 @@ const ROWS = [
   ["LSTM (shared, wide grid)", "LSTM (improved)", "rnn2"],
   ["GRU (shared, wide grid)", "GRU (improved)", "rnn2"],
   ["STGCN", "STGCN", "best"],
+  ["STGCN + day of week", "STGCN (+ day of week)", "modern"],
   ["STID", "STID", "modern"],
   ["Graph WaveNet", "Graph WaveNet", "modern"],
   ["PatchSTG", "PatchSTG", "modern"],
@@ -140,7 +141,7 @@ export default function ResultsCard({ ds }) {
                   <tr key={r.strategy} className={r.strategy.includes("regime 90") ? "best" : ""}>
                     <td>{r.strategy.replace("STGCN ", "")}</td>
                     <td>{Number(r.otar_pct).toFixed(1)}%</td>
-                    <td>{fmtSignedPct(r.mean_buffer_pct)}</td>
+                    <td>{fmtSignedPct(r.mean_planned_buffer_pct ?? r.mean_buffer_pct)}</td>
                   </tr>
                 ))}
               </tbody>
