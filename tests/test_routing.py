@@ -62,3 +62,20 @@ def test_arterial_network_keeps_freeway_edges_first():
     assert n_fw == len(fw) and (e.iloc[:n_fw][["u", "v", "key"]].to_numpy() == fw[["u", "v", "key"]].to_numpy()).all()
     assert (e.kind.iloc[n_fw:] != "freeway").all() and e.posted_mph.iloc[n_fw:].between(5, 80).all()
     assert info["arterial_edges"] > 1000
+
+
+def test_audit_fifo_and_label_correcting():
+    from src.routing.td_dijkstra import audit_fifo, td_earliest_arrival
+    # Edge 0 (0->1): 100s in slice 0, edge 1 (0->1): 160s in slice 0 (enters slice 1 at 160s > 150s)
+    # Edge 2 (1->2): 500s in slice 0, drops sharply to 10s in slice 1 -> non-FIFO inversion!
+    net = Net(np.array([0, 0, 1]), np.array([1, 1, 2]))
+    TT = np.array([
+        [100.0, 160.0, 500.0],
+        [100.0, 160.0, 10.0],
+    ])
+    info = audit_fifo(net, TT)
+    assert info["violations"] == 1 and info["max_inversion_s"] == 190.0
+    t_d, _ = td_dijkstra(net, 0, 2, TT)
+    t_lc, _ = td_earliest_arrival(net, 0, 2, TT)
+    assert np.isclose(t_d, 600.0)
+    assert np.isclose(t_lc, 170.0)

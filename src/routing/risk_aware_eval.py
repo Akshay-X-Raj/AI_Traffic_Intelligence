@@ -29,7 +29,8 @@ from src.routing.edge_speeds import edge_free_flow, edge_speeds, mapping, sensor
 from src.routing.graph import load_graph
 from src.routing.replay_eval import PRED, boot_mean
 from src.routing.strategies import H_FCST, KMAX, MODELS, SliceBuilder
-from src.routing.td_dijkstra import Net, replay, td_dijkstra
+from src.routing.td_dijkstra import Net, audit_fifo, replay, td_dijkstra, td_earliest_arrival
+from src.training.conformal import BLOCKS
 from src.training.conformal_adaptive import forecast_regime, last_observed
 
 OUT = RESULTS / "routing"
@@ -72,6 +73,7 @@ class RiskSliceBuilder:
         reg_levels: np.ndarray,
         reg_thresh: np.ndarray,
         free_flow: np.ndarray,
+        post_horizon_margin_mph: float = 0.0,
     ):
         self.sb = sb
         self.y_hat_full = y_hat_full
@@ -82,6 +84,7 @@ class RiskSliceBuilder:
         self.q_reg_lo = q_reg_lo
         self.reg_levels = np.asarray(reg_levels, dtype=np.float64)
         self.cap = sb.cap
+        self.post_horizon_margin_mph = float(post_horizon_margin_mph)
         self.reg_all = forecast_regime(y_hat_full.astype(np.float32), x_last, free_flow, thresh=tuple(reg_thresh))
 
     def _level_idx(self, levels: np.ndarray, target: float) -> int:
@@ -124,16 +127,17 @@ class RiskSliceBuilder:
         rows = an + np.arange(kmax + 1)
         obs = self.sb.filled[an][None]
         haf = self.sb.ha_tab[self.sb.tow[rows]]
+        tail_ha = self._clip(haf - self.post_horizon_margin_mph) if self.post_horizon_margin_mph > 0 else haf
         if name == "STGCN risk (tod 90%)":
-            return np.vstack([obs, self._tod_low(an, 0.90, H_FCST), haf[H_FCST + 1:]])
+            return np.vstack([obs, self._tod_low(an, 0.90, H_FCST), tail_ha[H_FCST + 1:]])
         if name == "STGCN risk (regime 80%)":
-            return np.vstack([obs, self._regime_low(an, 0.80, H_FCST), haf[H_FCST + 1:]])
+            return np.vstack([obs, self._regime_low(an, 0.80, H_FCST), tail_ha[H_FCST + 1:]])
         if name == "STGCN risk (regime 90%)":
-            return np.vstack([obs, self._regime_low(an, 0.90, H_FCST), haf[H_FCST + 1:]])
+            return np.vstack([obs, self._regime_low(an, 0.90, H_FCST), tail_ha[H_FCST + 1:]])
         if name == "STGCN risk (regime 95%)":
-            return np.vstack([obs, self._regime_low(an, 0.95, H_FCST), haf[H_FCST + 1:]])
+            return np.vstack([obs, self._regime_low(an, 0.95, H_FCST), tail_ha[H_FCST + 1:]])
         if name == "STGCN risk 60m (regime 90%)":
-            return np.vstack([obs, self._regime_low(an, 0.90, 12), haf[13:]])
+            return np.vstack([obs, self._regime_low(an, 0.90, 12), tail_ha[13:]])
         raise KeyError(name)
 
 
@@ -200,6 +204,24 @@ def cvar(values: pd.Series, q: float = 0.95) -> float:
     return float(tail.mean()) if tail.size > 0 else float(thr)
 
 
+def boot_cvar_diff(ra: pd.Series, rb: pd.Series, days: pd.Series, n_boot: int, rng) -> tuple[float, float]:
+    """Day-block bootstrap 95 % CI for cvar95(ra) - cvar95(rb)."""
+    uniq = np.unique(days.to_numpy())
+    if len(uniq) == 0:
+        return float("nan"), float("nan")
+    groups_a = {d: ra.to_numpy(dtype=np.float64)[days.to_numpy() == d] for d in uniq}
+    groups_b = {d: rb.to_numpy(dtype=np.float64)[days.to_numpy() == d] for d in uniq}
+    diffs = np.empty(n_boot, dtype=np.float64)
+    for b in range(n_boot):
+        pick = rng.choice(uniq, size=len(uniq), replace=True)
+        sa = np.concatenate([groups_a[d] for d in pick])
+        sb = np.concatenate([groups_b[d] for d in pick])
+        ta, tb = np.quantile(sa, 0.95), np.quantile(sb, 0.95)
+        diffs[b] = float(sa[sa >= ta].mean() - sb[sb >= tb].mean())
+    lo, hi = np.percentile(diffs, [2.5, 97.5])
+    return float(lo), float(hi)
+
+
 def summarise_network(df: pd.DataFrame, q: pd.DataFrame, n_boot: int, seed: int):
     rng = np.random.default_rng(seed)
     network_name = df["network"].iloc[0]
@@ -257,6 +279,7 @@ def summarise_network(df: pd.DataFrame, q: pd.DataFrame, n_boot: int, seed: int)
             otar_gain_pp = 100.0 * (piv_o.loc[ids, alt] - piv_o.loc[ids, base])  # positive = higher OTAR
             buf_diff_pp = piv_b.loc[ids, alt] - piv_b.loc[ids, base]
             cvar95_diff_s = cvar(ra, 0.95) - cvar(rb, 0.95)
+            cv_lo, cv_hi = boot_cvar_diff(ra, rb, days, n_boot, rng)
             t_lo, t_hi = boot_mean(time_change_pct, days, n_boot, rng)
             l_lo, l_hi = boot_mean(lateness_red_s, days, n_boot, rng)
             o_lo, o_hi = boot_mean(otar_gain_pp, days, n_boot, rng)
@@ -271,6 +294,8 @@ def summarise_network(df: pd.DataFrame, q: pd.DataFrame, n_boot: int, seed: int)
                 "time_ci_low": t_lo,
                 "time_ci_high": t_hi,
                 "cvar95_diff_s": float(cvar95_diff_s),
+                "cvar95_ci_low": cv_lo,
+                "cvar95_ci_high": cv_hi,
                 "lateness_red_s": float(lateness_red_s.mean()),
                 "lateness_ci_low": l_lo,
                 "lateness_ci_high": l_hi,
@@ -299,7 +324,7 @@ def summarise_network(df: pd.DataFrame, q: pd.DataFrame, n_boot: int, seed: int)
     return pd.DataFrame(summ_rows), pd.DataFrame(pair_rows)
 
 
-def write_md(summ: pd.DataFrame, paired: pd.DataFrame, n_boot: int) -> None:
+def write_md(summ: pd.DataFrame, paired: pd.DataFrame, n_boot: int, out_prefix: str = "risk_aware") -> None:
     lines = [
         "# Risk-Aware Routing Replay (Conformal Lower Speed Bounds)",
         "",
@@ -326,10 +351,10 @@ def write_md(summ: pd.DataFrame, paired: pd.DataFrame, n_boot: int) -> None:
                 continue
             lines += [f"### `{net_name}` — {sname} (n = {int(sub['n'].iloc[0])})", "",
                       sub.drop(columns=["n"]).round(2).to_markdown(index=False), ""]
-        p_sub = paired[(paired.network == net_name) & (paired.subset.isin(("all", "weekday peak", "congested trips")))]
+        p_sub = paired[(paired.network == net_name) & (paired.subset.isin(("all", "weekday peak", "congested trips", "trips over 30 min")))]
         lines += [f"### `{net_name}` — Paired Comparisons (95 % day-bootstrap CI)", "",
                   p_sub.drop(columns=["network"]).round(2).to_markdown(index=False), ""]
-    (OUT / "risk_aware_eval.md").write_text("\n".join(lines), encoding="utf-8")
+    (OUT / f"{out_prefix}_eval.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
 
 
@@ -337,13 +362,20 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--n-boot", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--model", default="stgcn", help="Model key in strategies.MODELS or selection run stem")
+    ap.add_argument("--post-horizon-margin-mph", type=float, default=0.0,
+                    help="Conservative speed margin subtracted from HA slices beyond the forecast horizon")
+    ap.add_argument("--audit-fifo", action="store_true", help="Report non-FIFO inversions and label-correcting diffs")
+    ap.add_argument("--out-prefix", default="", help="Output filename prefix (default: risk_aware)")
     args = ap.parse_args()
 
+    out_prefix = args.out_prefix or ("risk_aware" if args.model == "stgcn" and args.post_horizon_margin_mph == 0.0 else f"risk_aware_{args.model}")
     OUT.mkdir(parents=True, exist_ok=True)
     q = pd.read_csv(OUT / "queries.csv", parse_dates=["depart", "day"])
 
     filled, ha_tab, ff_s, tow = sensor_tables()
-    z_stgcn = np.load(PRED / f"{MODELS['stgcn']}.npz")
+    model_run = MODELS.get(args.model, args.model)
+    z_stgcn = np.load(PRED / f"{model_run}.npz")
     anchors = z_stgcn["anchors"].astype(np.int64)
     y_hat_full = z_stgcn["y_hat"].astype(np.float64)
     sb = SliceBuilder(filled, ha_tab, tow, ff_s, {"stgcn": y_hat_full[:, :H_FCST]}, anchors)
@@ -352,11 +384,11 @@ def main() -> None:
     speed = np.load(d / "speed.npy").astype(np.float32)
     mask = np.load(d / "mask.npy")
     ts = pd.DatetimeIndex(np.load(d / "timestamps.npy"))
-    blk_row = np.digitize(np.asarray(ts.hour), (6, 10, 15, 19))
-    x_last = last_observed(speed, mask, anchors)
-
     qtod = np.load(UNC / "quantiles_pems_bay.npz")
     qreg = np.load(UNC / "quantiles_regime_pems_bay.npz")
+    block_edges = qtod["blocks"][1:-1] if "blocks" in qtod else BLOCKS[1:-1]
+    blk_row = np.digitize(np.asarray(ts.hour), block_edges)
+    x_last = last_observed(speed, mask, anchors)
 
     rsb = RiskSliceBuilder(
         sb=sb,
@@ -370,6 +402,7 @@ def main() -> None:
         reg_levels=qreg["levels"],
         reg_thresh=qreg["regime_thresh"],
         free_flow=qreg["free_flow"],
+        post_horizon_margin_mph=args.post_horizon_margin_mph,
     )
 
     all_summ, all_paired = [], []
@@ -379,9 +412,21 @@ def main() -> None:
     L_fw = e_fw.length.to_numpy()
     net_fw = Net(e_fw.u.to_numpy(), e_fw.v.to_numpy())
     ff_fw = edge_free_flow()
+    if args.audit_fifo:
+        inv_counts, max_arr_diff, n_diff = 0, 0.0, 0
+        for r in q.itertuples():
+            tt_true = travel_time_s(L_fw, edge_speeds(rsb.slices("oracle", int(r.anchor))))
+            inv_counts += audit_fifo(net_fw, tt_true)["violations"]
+            t_d, _ = td_dijkstra(net_fw, int(r.origin), int(r.dest), tt_true)
+            t_lc, _ = td_earliest_arrival(net_fw, int(r.origin), int(r.dest), tt_true)
+            diff = abs(t_d - t_lc)
+            if diff > 1e-6:
+                n_diff += 1
+                max_arr_diff = max(max_arr_diff, diff)
+        print(f"[FIFO check] edge_inversions={inv_counts}, queries_differ={n_diff}/{len(q)}, max_diff_s={max_arr_diff:.3f}", flush=True)
     print("Evaluating risk-aware routing on freeway network...", flush=True)
     df_fw = replay_risk_queries("freeway", q, net_fw, L_fw, edge_speeds, ff_fw, rsb)
-    df_fw.to_csv(OUT / "risk_aware_routes_freeway.csv", index=False)
+    df_fw.to_csv(OUT / f"{out_prefix}_routes_freeway.csv", index=False)
     s_fw, p_fw = summarise_network(df_fw, q, args.n_boot, args.seed)
     all_summ.append(s_fw)
     all_paired.append(p_fw)
@@ -400,7 +445,7 @@ def main() -> None:
         speeds_ar = lambda sp, c_ext=c_ext, W_ext=W_ext: sp @ W_ext.T + c_ext
         print("Evaluating risk-aware routing on freeway + arterial (f=0.65) network...", flush=True)
         df_ar = replay_risk_queries("freeway_arterial_f0.65", q, net_ar, L_ar, speeds_ar, ff_ar, rsb)
-        df_ar.to_csv(OUT / "risk_aware_routes_arterial_f0.65.csv", index=False)
+        df_ar.to_csv(OUT / f"{out_prefix}_routes_arterial_f0.65.csv", index=False)
         s_ar, p_ar = summarise_network(df_ar, q, args.n_boot, args.seed)
         all_summ.append(s_ar)
         all_paired.append(p_ar)
@@ -409,10 +454,6 @@ def main() -> None:
 
     summ = pd.concat(all_summ, ignore_index=True)
     paired = pd.concat(all_paired, ignore_index=True)
-    summ.to_csv(OUT / "risk_aware_summary.csv", index=False)
-    paired.to_csv(OUT / "risk_aware_paired.csv", index=False)
-    write_md(summ, paired, args.n_boot)
-
-
-if __name__ == "__main__":
-    main()
+    summ.to_csv(OUT / f"{out_prefix}_summary.csv", index=False)
+    paired.to_csv(OUT / f"{out_prefix}_paired.csv", index=False)
+    write_md(summ, paired, args.n_boot, out_prefix=out_prefix)
