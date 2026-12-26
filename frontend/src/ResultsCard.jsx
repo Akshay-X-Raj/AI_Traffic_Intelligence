@@ -25,7 +25,16 @@ const ROWS = [
   ["STAEformer-FiLM (shuffled)", "STAEformer-FiLM (shuffled)", "modern"],
   ["Chronos-Bolt", "Chronos-Bolt (zero-shot)", "modern"],
 ];
-const CONF_ORDER = ["sensor_tod", "adaptive_vol", "regime_sym", "regime_asym", "aci_sensor", "regime_aci"];
+const CONF_ORDER = ["sensor_tod", "adaptive_vol", "regime_sym", "regime_asym", "aci_sensor", "regime_aci", "regime_aci_per_regime"];
+const CONF_LABELS = {
+  sensor_tod: "Sensor ToD",
+  adaptive_vol: "Volatility",
+  regime_sym: "Regime (sym)",
+  regime_asym: "Regime (asym)",
+  aci_sensor: "ACI (ToD)",
+  regime_aci: "Regime ACI",
+  regime_aci_per_regime: "Regime ACI (split)",
+};
 const HZ = ["15min", "30min", "60min"];
 let cached = null;   // one request for both views
 
@@ -128,13 +137,13 @@ export default function ResultsCard({ ds }) {
           <h2>{showRouting ? "Uncertainty & risk-aware routing" : "Uncertainty quantification"}</h2>
           {confRows.length > 0 && (
             <table className="res">
-              <thead><tr><th>Conformal (30 min, 90%)</th><th>Cov.</th><th>Width</th></tr></thead>
+              <thead><tr><th>Conformal (30 min, 90%)</th><th>Cov.</th><th>Width (mph)</th></tr></thead>
               <tbody>
                 {confRows.map((r) => (
                   <tr key={r.method} className={r.method.includes("regime") ? "best" : ""}>
-                    <td>{r.method}</td>
+                    <td title={r.method}>{CONF_LABELS[r.method] ?? r.method}</td>
                     <td>{(100 * Number(r.coverage)).toFixed(1)}%</td>
-                    <td>{Number(r.width).toFixed(2)} mph</td>
+                    <td>{Number(r.width).toFixed(2)}</td>
                   </tr>
                 ))}
               </tbody>
