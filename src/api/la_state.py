@@ -10,8 +10,8 @@ src.routing.edge_speeds.sensor_tables: last valid reading within 15 min, else th
 from __future__ import annotations
 
 import json
+import threading
 from dataclasses import dataclass, field
-from functools import lru_cache
 
 import numpy as np
 import pandas as pd
@@ -19,6 +19,8 @@ import pandas as pd
 from src import PROC, RESULTS
 
 DS = "metr_la"
+_LA_LOCK = threading.Lock()
+_LA_CACHE: "LAState | None" = None
 
 
 @dataclass
@@ -70,8 +72,18 @@ class LAState:
         return int(self.sensors.node_idx.iat[idx[0]])
 
 
-@lru_cache(maxsize=1)
 def la_state() -> LAState:
+    global _LA_CACHE
+    if _LA_CACHE is not None:
+        return _LA_CACHE
+    with _LA_LOCK:
+        if _LA_CACHE is not None:
+            return _LA_CACHE
+        _LA_CACHE = _build_la_state()
+        return _LA_CACHE
+
+
+def _build_la_state() -> LAState:
     d = PROC / DS
     speed, mask = np.load(d / "speed.npy").astype(np.float64), np.load(d / "mask.npy").astype(bool)
     ts = pd.DatetimeIndex(np.load(d / "timestamps.npy"))
@@ -132,13 +144,9 @@ def la_state() -> LAState:
 
 
 def _pred(name: str):
-    """Stored test predictions [anchors, 12, N] (memory-mapped from api_cache when writable) and their anchors."""
-    cache = PROC / "api_cache" / f"metr_la_{name}.npy"
+    """Stored test predictions [anchors, 12, N] (atomic mmap cache with in-memory fallback) and their anchors."""
+    from src.api.state import atomic_mmap_cache
     z = np.load(RESULTS / "predictions" / DS / f"{name}.npz")
-    if not cache.exists():
-        try:
-            cache.parent.mkdir(parents=True, exist_ok=True)
-            np.save(cache, z["y_hat"].astype(np.float32))
-        except OSError:          # read-only data mount: keep it in memory instead
-            cache = None
-    return (np.load(cache, mmap_mode="r") if cache else z["y_hat"].astype(np.float32)), z["anchors"].astype(np.int64)
+    cache = PROC / "api_cache" / f"metr_la_{name}.npy"
+    arr = atomic_mmap_cache(cache, lambda: z["y_hat"])
+    return arr, z["anchors"].astype(np.int64)
