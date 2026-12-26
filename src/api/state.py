@@ -10,6 +10,9 @@ from __future__ import annotations
 
 import json
 import math
+import os
+import tempfile
+import threading
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -23,6 +26,7 @@ from src.routing.strategies import MODELS, SliceBuilder
 from src.routing.td_dijkstra import Net
 
 CACHE = PROC / "api_cache"
+_CACHE_LOCK = threading.Lock()
 INC = PROC / "incidents_bay_2017"
 SEV_LEVEL = np.array([1 / 3, 2 / 3, 1.0])          # Low, Medium, High (as in build_incident_channels)
 MODERN_MODELS = ("stid", "gwnet", "patchstg", "staeformer")
@@ -101,13 +105,36 @@ def last_observed_row(speed: np.ndarray, mask: np.ndarray, r: int, node_idx: int
     return np.where(has, picked, np.nan).astype(np.float32)
 
 
+def atomic_mmap_cache(cache_path, load_array_fn) -> np.ndarray:
+    """Thread-safe atomic cache writer with mmap read and OSError in-memory fallback."""
+    if cache_path.exists():
+        return np.load(cache_path, mmap_mode="r")
+    with _CACHE_LOCK:
+        if cache_path.exists():
+            return np.load(cache_path, mmap_mode="r")
+        arr = np.asarray(load_array_fn(), dtype=np.float32)
+        tmp_path = None
+        try:
+            cache_path.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(dir=cache_path.parent, prefix=".tmp_", suffix=".npy", delete=False) as tf:
+                tmp_path = tf.name
+                np.save(tf, arr)
+            os.replace(tmp_path, cache_path)
+            return np.load(cache_path, mmap_mode="r")
+        except OSError:
+            if tmp_path is not None:
+                try:
+                    os.unlink(tmp_path)
+                except OSError:
+                    pass
+            return arr
+
+
 def _cached_pred(name: str) -> np.ndarray:
-    CACHE.mkdir(parents=True, exist_ok=True)
-    f = CACHE / f"{name}.npy"
-    if not f.exists():
-        z = np.load(RESULTS / "predictions" / "pems_bay" / f"{name}.npz")
-        np.save(f, z["y_hat"].astype(np.float32))
-    return np.load(f, mmap_mode="r")
+    return atomic_mmap_cache(
+        CACHE / f"{name}.npy",
+        lambda: np.load(RESULTS / "predictions" / "pems_bay" / f"{name}.npz")["y_hat"],
+    )
 
 
 @dataclass

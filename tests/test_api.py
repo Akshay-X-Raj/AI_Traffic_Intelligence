@@ -226,6 +226,53 @@ def test_last_observed_row_and_pickle_free_deberta():
         assert z["ids"].dtype.kind == "U"
 
 
+def test_atomic_mmap_cache_readonly_and_concurrency(tmp_path, monkeypatch):
+    import threading
+    import numpy as np
+    from src.api.state import atomic_mmap_cache
+
+    # 1. Read-only fallback returns in-memory float32 array when mkdir raises OSError
+    ro_path = tmp_path / "ro" / "x.npy"
+    orig_mkdir = type(ro_path).mkdir
+
+    def fail_mkdir(self, *args, **kwargs):
+        if self == ro_path.parent:
+            raise OSError("read-only filesystem")
+        return orig_mkdir(self, *args, **kwargs)
+
+    monkeypatch.setattr(type(ro_path), "mkdir", fail_mkdir)
+    arr = atomic_mmap_cache(ro_path, lambda: np.arange(6, dtype=np.float64))
+    assert arr.dtype == np.float32 and np.array_equal(arr, np.arange(6, dtype=np.float32))
+    monkeypatch.setattr(type(ro_path), "mkdir", orig_mkdir)
+
+    # 2. Concurrent cold-start calls execute loader exactly once and all return valid arrays
+    calls = 0
+    calls_lock = threading.Lock()
+    out_path = tmp_path / "cc" / "y.npy"
+    results = []
+    errors = []
+
+    def loader():
+        nonlocal calls
+        with calls_lock:
+            calls += 1
+        return np.ones((4, 3), dtype=np.float32) * 7.0
+
+    def worker():
+        try:
+            results.append(atomic_mmap_cache(out_path, loader))
+        except Exception as exc:  # pragma: no cover
+            errors.append(exc)
+
+    threads = [threading.Thread(target=worker) for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert not errors and calls == 1 and len(results) == 8
+    assert all(r.shape == (4, 3) and float(r[0, 0]) == 7.0 for r in results)
+
+
 def pd_ts(s):
     import pandas as pd
     return pd.Timestamp(s)
