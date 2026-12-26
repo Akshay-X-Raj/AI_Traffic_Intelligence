@@ -12,6 +12,8 @@ import torch
 import torch.nn.functional as F
 from torch import Tensor, nn
 
+from src.models.layers import resolve_channel_layout
+
 
 class _AttentionLayer(nn.Module):
     def __init__(self, d_model: int, ffn_dim: int, num_heads: int = 4, dropout: float = 0.1):
@@ -61,15 +63,20 @@ class STAEformer(nn.Module):
         num_layers: int = 3,
         dropout: float = 0.1,
         steps_per_day: int = 288,
+        channels: tuple[str, ...] | list[str] | None = None,
     ):
         super().__init__()
         self.n_nodes = n_nodes
         self.n_in = n_in
         self.n_out = n_out
         self.steps_per_day = steps_per_day
-        self.has_tod = c_in >= 2
-        self.has_dow = c_in >= 9
-        self.c_cont = 1 + max(0, c_in - 9)
+        tod_idx, dow_slice, exog_indices = resolve_channel_layout(c_in, channels)
+        self.tod_idx = tod_idx
+        self.dow_slice = dow_slice
+        self.exog_indices = exog_indices
+        self.has_tod = self.tod_idx is not None
+        self.has_dow = self.dow_slice is not None
+        self.c_cont = 1 + len(self.exog_indices)
 
         self.input_proj = nn.Linear(self.c_cont, input_dim)
         d_model = input_dim
@@ -90,17 +97,17 @@ class STAEformer(nn.Module):
 
     def forward(self, x: Tensor, graph: dict | None = None) -> Tensor:
         B, T, N, C = x.shape
-        if C > 9:
-            cont = torch.cat([x[..., :1], x[..., 9:]], dim=-1)
+        if self.exog_indices:
+            cont = torch.cat([x[..., :1], x[..., self.exog_indices]], dim=-1)
         else:
             cont = x[..., :1]
         feats = [self.input_proj(cont)]
         if self.has_tod:
-            tod_idx = torch.round(x[..., 1] * self.steps_per_day).long().clamp(0, self.steps_per_day - 1)
-            tod_idx = tod_idx % self.steps_per_day
+            tod_idx = torch.round(x[..., self.tod_idx] * self.steps_per_day).long().clamp(0, self.steps_per_day - 1)
             feats.append(self.tod_emb(tod_idx))
         if self.has_dow:
-            dow_idx = x[..., 2:9].argmax(dim=-1)
+            d0, d1 = self.dow_slice
+            dow_idx = x[..., d0:d1].argmax(dim=-1)
             feats.append(self.dow_emb(dow_idx))
         feats.append(self.adp_emb.unsqueeze(0).expand(B, -1, -1, -1))
 

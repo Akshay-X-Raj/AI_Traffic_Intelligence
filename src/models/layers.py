@@ -93,3 +93,54 @@ class STConvBlock(nn.Module):
         h = torch.relu(self.g(h, graph) + self.g_align(h))
         h = self.t2(h)
         return self.drop(self.norm(h))
+
+
+def resolve_channel_layout(
+    c_in: int,
+    channels: tuple[str, ...] | list[str] | None = None,
+) -> tuple[int | None, tuple[int, int] | None, list[int]]:
+    """Return (tod_idx, dow_slice, exog_indices) matching src.data.windows.TrafficData channel order.
+
+    When `channels` is omitted, falls back to the legacy positional layout (0=speed, 1=tod, 2:9=dow, 9:=exog).
+    """
+    if channels is None:
+        tod_idx = 1 if c_in >= 2 else None
+        dow_slice = (2, 9) if c_in >= 9 else None
+        exog_indices = list(range(9, c_in)) if c_in > 9 else (list(range(2, c_in)) if 2 < c_in < 9 else [])
+        return tod_idx, dow_slice, exog_indices
+
+    ch = list(channels)
+    if not ch or ch[0] != "speed":
+        raise ValueError(f"Expected 'speed' as the first input channel, got {ch!r}")
+    pos = 0
+    tod_idx: int | None = None
+    dow_slice: tuple[int, int] | None = None
+    exog_indices: list[int] = []
+    for name in ch:
+        if name == "speed":
+            width = 1
+        elif name == "tod":
+            if tod_idx is not None:
+                raise ValueError(f"Duplicate 'tod' channel in {ch!r}")
+            tod_idx = pos
+            width = 1
+        elif name == "dow":
+            if dow_slice is not None:
+                raise ValueError(f"Duplicate 'dow' channel in {ch!r}")
+            dow_slice = (pos, pos + 7)
+            width = 7
+        elif name == "weather":
+            width = 3
+            exog_indices.extend(range(pos, pos + width))
+        elif name == "inc_flag":
+            width = 1
+            exog_indices.extend(range(pos, pos + width))
+        elif name.startswith("inc_"):
+            width = 9
+            exog_indices.extend(range(pos, pos + width))
+        else:
+            raise ValueError(f"Unknown channel {name!r} in {ch!r}")
+        pos += width
+    if pos != c_in:
+        raise ValueError(f"Channel layout {ch!r} has width {pos}, expected c_in={c_in}")
+    return tod_idx, dow_slice, exog_indices
