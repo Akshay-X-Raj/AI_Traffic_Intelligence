@@ -136,7 +136,8 @@ button.link.light { color: #e0f2fe; text-decoration: underline; font-size: 12.5p
 .route tr.hl-risk td { background: rgba(168, 85, 247, 0.11); }
 .route td.best { color: #34d399; font-weight: 700; }
 .route td.buf { color: #d8b4fe; font-weight: 600; }
-.res td + td, .res th + th { text-align: right; }
+.res td + td, .res th + th { text-align: right; white-space: nowrap; }
+.res td:first-child { overflow-wrap: anywhere; }
 .res tr.best td { font-weight: 700; color: var(--accent); }
 .tag-ok { display: inline-block; margin-left: 4px; font-size: 9.5px; font-weight: 700; color: #34d399; background: rgba(16, 185, 129, 0.15); border-radius: 4px; padding: 0 4px; }
 .tag-late { display: inline-block; margin-left: 4px; font-size: 9.5px; font-weight: 700; color: #f87171; background: rgba(239, 68, 68, 0.15); border-radius: 4px; padding: 0 4px; }
