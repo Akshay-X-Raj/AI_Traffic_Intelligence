@@ -144,9 +144,10 @@ def _build_la_state() -> LAState:
 
 
 def _pred(name: str):
-    """Stored test predictions [anchors, 12, N] (atomic mmap cache with in-memory fallback) and their anchors."""
-    from src.api.state import atomic_mmap_cache
-    z = np.load(RESULTS / "predictions" / DS / f"{name}.npz")
-    cache = PROC / "api_cache" / f"metr_la_{name}.npy"
-    arr = atomic_mmap_cache(cache, lambda: z["y_hat"])
+    """Stored test predictions [anchors, 12, N] (atomic mmap cache with staleness check and in-memory fallback) and their anchors."""
+    from src.api.state import CACHE, atomic_mmap_cache
+    src_path = RESULTS / "predictions" / DS / f"{name}.npz"
+    z = np.load(src_path)
+    cache = CACHE / f"metr_la_{name}.npy"
+    arr = atomic_mmap_cache(cache, lambda: z["y_hat"], src_path=src_path)
     return arr, z["anchors"].astype(np.int64)

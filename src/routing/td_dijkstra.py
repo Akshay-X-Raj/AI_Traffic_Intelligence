@@ -78,11 +78,16 @@ def replay(path: list[int], TT: np.ndarray):
 
 
 def audit_fifo(net: Net, TT: np.ndarray) -> dict:
-    """Count piecewise-constant entry-time FIFO inversions: SLICE_S + TT[k+1, e] < TT[k, e]."""
+    """Count piecewise-constant entry-time FIFO inversions at slice boundaries: TT[k+1, e] < TT[k, e].
+
+    Because slice_of(t) jumps from k to k+1 at t_b = SLICE_S * (k + 0.5), entering just before vs just after t_b
+    yields arrivals t_b^- + TT[k, e] vs t_b + TT[k+1, e], so any strict travel-time drop across adjacent slices
+    violates FIFO.
+    """
     K, E = TT.shape
     if K < 2 or E == 0:
         return {"pairs_checked": 0, "violations": 0, "violation_pct": 0.0, "max_inversion_s": 0.0}
-    inv = TT[:-1] - (SLICE_S + TT[1:])
+    inv = TT[:-1] - TT[1:]
     bad = inv > 1e-9
     n_bad = int(bad.sum())
     return {

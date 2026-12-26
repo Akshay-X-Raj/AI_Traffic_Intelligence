@@ -63,6 +63,7 @@ function BayView({ switcher }) {
   const [route, setRoute] = useState(null);
   const [routeOn, setRouteOn] = useState(false); // once routes are requested, re-route whenever conditions change
   const routeSeq = useRef(0);                    // drops responses that arrive after a newer request
+  const askSeq = useRef(0);
   const [busy, setBusy] = useState(false);
   const [question, setQuestion] = useState("");
   const [reply, setReply] = useState(null);
@@ -73,11 +74,13 @@ function BayView({ switcher }) {
     e?.preventDefault();
     const q = (text ?? question).trim();
     if (!q) return;
+    const seq = ++askSeq.current;
     setQuestion(q);
     setErr(null);
     setBusy(true);
     api.query({ text: q, sim_time: simTime, default_origin: origin })
       .then((j) => {
+        if (seq !== askSeq.current) return;
         setReply(j);
         if (j.sim_time_used && j.sim_time_used !== simTime) setSimTime(j.sim_time_used);
         if (j.route) {
@@ -91,8 +94,8 @@ function BayView({ switcher }) {
         }
         setErr(null);
       })
-      .catch((e2) => setErr(e2.message))
-      .finally(() => setBusy(false));
+      .catch((e2) => { if (seq === askSeq.current) setErr(e2.message); })
+      .finally(() => { if (seq === askSeq.current) setBusy(false); });
   };
 
   // static layers once
@@ -112,15 +115,21 @@ function BayView({ switcher }) {
   // everything that depends on the replay clock
   useEffect(() => {
     if (!health) return;
+    let cancelled = false;
     setErr(null);
     Promise.all([api.traffic(simTime), api.forecast(simTime, horizon, model), api.incidents(simTime)])
-      .then(([t, f, i]) => { setTraffic(t); setFc(f); setIncidents(i.incidents); })
-      .catch((e) => { setErr(e.message); player.setPlaying(false); });
+      .then(([t, f, i]) => { if (!cancelled) { setTraffic(t); setFc(f); setIncidents(i.incidents); } })
+      .catch((e) => { if (!cancelled) { setErr(e.message); player.setPlaying(false); } });
+    return () => { cancelled = true; };
   }, [health, simTime, horizon, model]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!health || !selected) return;
-    api.series(selected, simTime, evalView, conformalMode).then(setSeries).catch((e) => setErr(e.message));
+    let cancelled = false;
+    api.series(selected, simTime, evalView, conformalMode)
+      .then((res) => { if (!cancelled) setSeries(res); })
+      .catch((e) => { if (!cancelled) setErr(e.message); });
+    return () => { cancelled = true; };
   }, [health, selected, simTime, evalView, conformalMode]);
 
   const fcById = useMemo(() => Object.fromEntries((fc?.forecasts ?? []).map((x) => [x.sensor_id, x])), [fc]);
@@ -169,8 +178,9 @@ function BayView({ switcher }) {
                 <h2>Model</h2>
                 <ModelSelect value={model} onChange={setModel} loadedModels={health?.models} includeNlp />
                 <h2>Uncertainty bands (90%)</h2>
-                <Segmented label="Conformal mode" value={conformalMode} onChange={setConformalMode}
+                <Segmented label="Conformal mode" value={conformalMode} onChange={setConformalMode} disabled={model !== "stgcn"}
                            options={[["regime", "Regime-Adaptive"], ["standard", "Standard ToD"]]} />
+                {model !== "stgcn" && <p className="hint">90% conformal bands are shown for STGCN.</p>}
                 <h2>Horizon</h2>
                 <Segmented label="Forecast horizon" value={horizon} onChange={setHorizon} options={HORIZONS.map((h) => [h, `${h}`])} />
                 <p className="hint">minutes ahead of the replay clock</p>
@@ -263,16 +273,23 @@ function BayView({ switcher }) {
             {roads && <GeoJSON key={`roads-${simTime}-${traffic ? 1 : 0}`} data={roads} style={roadStyle} />}
           </Pane>
           <Pane name="routes" style={{ zIndex: 420 }}>
-            {route && <GeoJSON key={`r-${JSON.stringify(route.reactive.edges)}`} data={route.reactive.geometry}
-                               style={{ color: "#94a3b8", weight: 7, opacity: 0.65, dashArray: "8 8" }} />}
-            {route && <GeoJSON key={`pc-${JSON.stringify(route.predictive.edges)}`} data={route.predictive.geometry}
-                               style={{ color: "#0b1120", weight: 10, opacity: 0.85 }} />}
-            {route && <GeoJSON key={`p-${JSON.stringify(route.predictive.edges)}`} data={route.predictive.geometry}
-                               style={{ color: "#38bdf8", weight: 6.5, opacity: 1 }} />}
-            {route?.predictive_risk && riskMode !== "mean" && (
-              <GeoJSON key={`pr-${riskMode}-${JSON.stringify(route.predictive_risk.edges)}`} data={route.predictive_risk.geometry}
-                       style={{ color: "#a855f7", weight: 5, opacity: 0.95 }} />
-            )}
+            {route && (() => {
+              const snapKey = `${route.origin_node?.lat ?? ""},${route.origin_node?.lon ?? ""}-${route.destination_node?.lat ?? ""},${route.destination_node?.lon ?? ""}`;
+              return (
+                <>
+                  <GeoJSON key={`r-${snapKey}-${route.reactive.length_m}-${JSON.stringify(route.reactive.edges)}`} data={route.reactive.geometry}
+                           style={{ color: "#94a3b8", weight: 7, opacity: 0.65, dashArray: "8 8" }} />
+                  <GeoJSON key={`pc-${snapKey}-${route.predictive.length_m}-${JSON.stringify(route.predictive.edges)}`} data={route.predictive.geometry}
+                           style={{ color: "#0b1120", weight: 10, opacity: 0.85 }} />
+                  <GeoJSON key={`p-${snapKey}-${route.predictive.length_m}-${JSON.stringify(route.predictive.edges)}`} data={route.predictive.geometry}
+                           style={{ color: "#38bdf8", weight: 6.5, opacity: 1 }} />
+                  {route.predictive_risk && riskMode !== "mean" && (
+                    <GeoJSON key={`pr-${riskMode}-${snapKey}-${route.predictive_risk.length_m}-${JSON.stringify(route.predictive_risk.edges)}`} data={route.predictive_risk.geometry}
+                             style={{ color: "#a855f7", weight: 5, opacity: 0.95 }} />
+                  )}
+                </>
+              );
+            })()}
           </Pane>
           <Pane name="points" style={{ zIndex: 430 }}>
           {sensors && traffic && sensors.features.map((f, i) => {
@@ -311,7 +328,7 @@ function BayView({ switcher }) {
           <Kpis items={[
             { label: "congested now", value: traffic ? congested : "…", sub: n ? `of ${n} sensors (${Math.round(100 * congested / n)} %)` : "", tone: n && congested / n > 0.2 ? "bad" : "" },
             { label: `in ${horizon} min`, value: fc ? congestedFc : "…", sub: `forecast · ${MODEL_NAMES[model]}`, tone: congestedFc > congested ? "bad" : "good" },
-            { label: "mean speed", value: meanSpeed ? `${meanSpeed.toFixed(0)}` : "…", sub: "mph, all sensors" },
+            { label: "mean speed", value: meanSpeed != null ? `${meanSpeed.toFixed(0)}` : "…", sub: "mph, all sensors" },
             { label: "active incidents", value: incidents.length, sub: "US Accidents reports", tone: incidents.length ? "warn" : "" },
           ]} />
         </div>
@@ -367,11 +384,14 @@ function RouteResult({ r, evalView, riskMode }) {
               {evalView && (
                 <td>
                   {fmtMin(x.ground_truth_time_s)}
-                  {showRisk && x.on_time_within_budget != null && (
-                    <span className={x.on_time_within_budget ? "tag-ok" : "tag-late"}>
-                      {x.on_time_within_budget ? "ON-TIME" : "LATE"}
-                    </span>
-                  )}
+                  {showRisk && x.budget_time_s != null && x.ground_truth_time_s != null && (() => {
+                    const ok = x.on_time_within_budget ?? (x.ground_truth_time_s <= x.budget_time_s);
+                    return (
+                      <span className={ok ? "tag-ok" : "tag-late"}>
+                        {ok ? "ON-TIME" : "LATE"}
+                      </span>
+                    );
+                  })()}
                 </td>
               )}
               <td>{(x.length_m / 1000).toFixed(1)}</td>
@@ -385,6 +405,9 @@ function RouteResult({ r, evalView, riskMode }) {
       {(r.origin_snap_m > 500 || r.destination_snap_m > 500) && (
         <p className="hint">Routing runs on freeways only: {r.origin_snap_m > 500 && `A is ${(r.origin_snap_m / 1000).toFixed(1)} km from the nearest freeway`}
           {r.origin_snap_m > 500 && r.destination_snap_m > 500 && "; "}{r.destination_snap_m > 500 && `B is ${(r.destination_snap_m / 1000).toFixed(1)} km from the nearest freeway`}. Times cover the freeway part only.</p>
+      )}
+      {(r.predictive?.beyond_horizon || r.predictive_risk?.beyond_horizon) && (
+        <p className="hint warn">Trip exceeds the 30 min routing horizon; speeds beyond 30 min fall back to historical average.</p>
       )}
       <p className="hint">Sensor-based speeds on {Math.round(100 * (r.predictive.speed_source_share.sensor + r.predictive.speed_source_share.interpolated))} % of the route. {r.note}</p>
     </div>

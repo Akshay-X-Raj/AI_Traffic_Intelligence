@@ -31,8 +31,27 @@ PUBLISHED = {
 }
 HORIZONS = ("15min", "30min", "60min")  # 60 min added 27 Nov 2026 (review: long-horizon gap is largest)
 ORDER = ["HA", "Persistence", "ARIMA(6,1,2)", "ARIMA(3,0,1)", "Ridge (12 lags + HA)", "LSTM (shared)", "GRU (shared)",
-         "LSTM (shared, wide grid)", "GRU (shared, wide grid)", "STGCN"]
+         "LSTM (shared, wide grid)", "GRU (shared, wide grid)", "STGCN", "STGCN + day of week"]
 MODERN_ORDER = ["STID", "Graph WaveNet", "PatchSTG", "STAEformer", "STAEformer-FiLM", "Chronos-Bolt"]
+MODEL_INPUTS = {
+    "HA": "tow",
+    "Persistence": "speed",
+    "ARIMA(6,1,2)": "speed",
+    "ARIMA(3,0,1)": "speed",
+    "Ridge (12 lags + HA)": "speed+tow",
+    "LSTM (shared)": "speed+tod",
+    "GRU (shared)": "speed+tod",
+    "LSTM (shared, wide grid)": "speed+tod",
+    "GRU (shared, wide grid)": "speed+tod",
+    "STGCN": "speed+tod",
+    "STGCN + day of week": "speed+tod+dow",
+    "STID": "speed+tod+dow",
+    "Graph WaveNet": "speed+tod+dow",
+    "PatchSTG": "speed+tod+dow",
+    "STAEformer": "speed+tod+dow",
+    "STAEformer-FiLM": "speed+tod+dow+inc",
+    "Chronos-Bolt": "speed (zero-shot)",
+}
 # "wide grid" = X1 (Nov 2026): wider lr / hidden grid plus a 16-d per-sensor embedding; the strongest RNN baselines
 
 
@@ -59,18 +78,20 @@ def main() -> None:
         for model in ORDER + [m for m in MODERN_ORDER if any((ds, m, hz) in s.index for hz in HORIZONS)]:
             for hz in HORIZONS:
                 if (ds, model, hz) not in s.index:
-                    rows.append({"Model": model, "Horizon": hz, "MAE": "pending", "RMSE": "", "MAPE (%)": "", "R²": "", "Seeds": 0})
+                    rows.append({"Model": model, "Inputs": MODEL_INPUTS.get(model, ""), "Horizon": hz, "MAE": "pending", "RMSE": "", "MAPE (%)": "", "R²": "", "Seeds": 0})
                     continue
                 r = s.loc[(ds, model, hz)]
                 n = int(r[("MAE", "count")])
-                rows.append({"Model": model, "Horizon": hz, **{lab: fmt(r[(k, "mean")], r[(k, "std")], n, 2 if k == "MAPE" else 3)
+                rows.append({"Model": model, "Inputs": MODEL_INPUTS.get(model, ""), "Horizon": hz, **{lab: fmt(r[(k, "mean")], r[(k, "std")], n, 2 if k == "MAPE" else 3)
                              for k, lab in (("MAE", "MAE"), ("RMSE", "RMSE"), ("MAPE", "MAPE (%)"), ("R2", "R²"))}, "Seeds": n})
         t = pd.DataFrame(rows)
         t.to_csv(RESULTS / "tables" / f"{tid}_{ds}.csv", index=False)
         pub = pd.DataFrame([{"Model (published, lineage A)": m, "Horizon": hz, "MAE": v[0], "RMSE": v[1], "MAPE (%)": v[2]}
                             for m, d in PUBLISHED[ds].items() for hz, v in d.items()])
         md += [f"### Table {tid} — {title} (project results, test split)", "",
-               "All metric columns are means over seeds; ± is the standard deviation over seeds (neural models only).", "",
+               "All metric columns are means over seeds; ± is the standard deviation over seeds (neural models only). "
+               "Compare Phase 2A `speed+tod+dow` models against `STGCN + day of week` (same 9 input channels; 3 seeds) "
+               "as well as 2-channel `STGCN` (`speed+tod`, 10 seeds).", "",
                t.to_markdown(index=False), "",
                f"Published reference rows for {title} (not comparable row-by-row; different heads, losses and baselines):", "",
                pub.to_markdown(index=False), ""]

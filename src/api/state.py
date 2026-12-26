@@ -14,6 +14,7 @@ import os
 import tempfile
 import threading
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -25,7 +26,7 @@ from src.routing.graph import GDIR, load_graph
 from src.routing.strategies import MODELS, SliceBuilder
 from src.routing.td_dijkstra import Net
 
-CACHE = PROC / "api_cache"
+CACHE = Path(os.environ.get("TRAFFIC_API_CACHE_DIR", str(PROC / "api_cache")))
 _CACHE_LOCK = threading.Lock()
 INC = PROC / "incidents_bay_2017"
 SEV_LEVEL = np.array([1 / 3, 2 / 3, 1.0])          # Low, Medium, High (as in build_incident_channels)
@@ -105,12 +106,22 @@ def last_observed_row(speed: np.ndarray, mask: np.ndarray, r: int, node_idx: int
     return np.where(has, picked, np.nan).astype(np.float32)
 
 
-def atomic_mmap_cache(cache_path, load_array_fn) -> np.ndarray:
-    """Thread-safe atomic cache writer with mmap read and OSError in-memory fallback."""
-    if cache_path.exists():
+def _is_cache_fresh(cache_path: Path, src_path: Path | None) -> bool:
+    if not cache_path.exists():
+        return False
+    if src_path is not None and src_path.exists():
+        return cache_path.stat().st_mtime >= src_path.stat().st_mtime
+    return True
+
+
+def atomic_mmap_cache(cache_path, load_array_fn, src_path=None) -> np.ndarray:
+    """Thread-safe atomic cache writer with staleness check, mmap read, and OSError in-memory fallback."""
+    cache_path = Path(cache_path)
+    src = Path(src_path) if src_path is not None else None
+    if _is_cache_fresh(cache_path, src):
         return np.load(cache_path, mmap_mode="r")
     with _CACHE_LOCK:
-        if cache_path.exists():
+        if _is_cache_fresh(cache_path, src):
             return np.load(cache_path, mmap_mode="r")
         arr = np.asarray(load_array_fn(), dtype=np.float32)
         tmp_path = None
@@ -131,9 +142,11 @@ def atomic_mmap_cache(cache_path, load_array_fn) -> np.ndarray:
 
 
 def _cached_pred(name: str) -> np.ndarray:
+    src_path = RESULTS / "predictions" / "pems_bay" / f"{name}.npz"
     return atomic_mmap_cache(
         CACHE / f"{name}.npy",
-        lambda: np.load(RESULTS / "predictions" / "pems_bay" / f"{name}.npz")["y_hat"],
+        lambda: np.load(src_path)["y_hat"],
+        src_path=src_path,
     )
 
 
@@ -181,17 +194,31 @@ class ReplayState:
         s.sensors = pd.read_parquet(d / "sensors.parquet")
         s.sensors["sensor_id"] = s.sensors.sensor_id.astype(str)
         s.filled, s.ha_tab, s.ff_s, s.tow = sensor_tables()
+        z = np.load(RESULTS / "predictions" / "pems_bay" / f"{MODELS['stgcn']}.npz")
+        s.anchors = z["anchors"].astype(np.int64)
+        s.arow = {int(a): i for i, a in enumerate(s.anchors)}
+
+        def _check_anchors(label: str, name: str) -> None:
+            npz_p = RESULTS / "predictions" / "pems_bay" / f"{name}.npz"
+            ak = np.load(npz_p)["anchors"].astype(np.int64)
+            assert np.array_equal(ak, s.anchors), f"{label} ({name}) and STGCN test anchors differ"
+
         for key, name in {**MODELS}.items():
+            if key != "stgcn":
+                _check_anchors(key, name)
             s.preds[key] = _cached_pred(name)
             s.loaded[key] = name
         lstm = wide_lstm_run("pems_bay")      # display only (forecast map / chart); routing strategies use MODELS
         if lstm:
+            _check_anchors("lstm", lstm)
             s.preds["lstm"] = _cached_pred(lstm)
             s.loaded["lstm"] = lstm
         if (RESULTS / "predictions" / "pems_bay" / "arima612.npz").exists():   # classical baseline, display only
+            _check_anchors("arima", "arima612")
             s.preds["arima"] = _cached_pred("arima612")
             s.loaded["arima"] = "arima612"
         for key, name in discover_modern_runs("pems_bay").items():
+            _check_anchors(key, name)
             s.preds[key] = _cached_pred(name)
             s.loaded[key] = name
         qf = RESULTS / "uncertainty" / "quantiles_pems_bay.npz"
@@ -208,9 +235,6 @@ class ReplayState:
             s.reg_levels = rqz["levels"].astype(np.float64)
             s.reg_thresh = rqz["regime_thresh"].astype(np.float64)
             s.reg_ff = rqz["free_flow"].astype(np.float32)
-        z = np.load(RESULTS / "predictions" / "pems_bay" / f"{MODELS['stgcn']}.npz")
-        s.anchors = z["anchors"].astype(np.int64)
-        s.arow = {int(a): i for i, a in enumerate(s.anchors)}
         s.sb = SliceBuilder(s.filled, s.ha_tab, s.tow, s.ff_s, s.preds, s.anchors)
         _, e, n = load_graph()
         s.edges = e
@@ -227,8 +251,12 @@ class ReplayState:
         tb = pd.read_parquet(INC / "incident_time_bins.parquet")
         ner = pd.read_parquet(INC / "incident_nlp_ner.parquet")
         raw = pd.read_parquet(INC / "incidents_bay_2017.parquet", columns=["ID", "Start_Lat", "Start_Lng"])
+        deb_cal_p = INC / "severity_probs_deberta_calibrated.npz"
         deb_p = INC / "severity_probs_deberta.npz"
-        if deb_p.exists():
+        if deb_cal_p.exists():
+            sev = np.load(deb_cal_p, allow_pickle=False)
+            s.severity_source = "deberta_v3_small_calibrated"
+        elif deb_p.exists():
             sev = np.load(deb_p, allow_pickle=False)
             s.severity_source = "deberta_v3_small"
         else:

@@ -47,6 +47,15 @@ export function TimeBar({ simTime, setSimTime, range, playing, setPlaying, stepM
     const s = d.toISOString().slice(0, 19).replace("T", " ");
     if (range && s >= range[0] && s <= range[1]) setSimTime(s);
   };
+  const atStart = Boolean(range && simTime <= range[0]);
+  const atEnd = Boolean(range && simTime >= range[1]);
+  const stepBy = (m) => setSimTime((t) => {
+    const n = addMinutes(t, m);
+    if (!range) return n;
+    if (n < range[0]) return range[0];
+    if (n > range[1]) return range[1];
+    return n;
+  });
   return (
     <div className="timebar">
       <div className="tb-top">
@@ -56,10 +65,10 @@ export function TimeBar({ simTime, setSimTime, range, playing, setPlaying, stepM
           <span className={`tb-period ${p.cls}`}>{p.label}</span>
         </div>
         <div className="tb-ctl">
-          <button className="icon" title="Back 5 minutes" aria-label="Back 5 minutes" onClick={() => setSimTime((t) => addMinutes(t, -5))}>‹</button>
+          <button className="icon" title="Back 5 minutes" aria-label="Back 5 minutes" disabled={atStart} onClick={() => stepBy(-5)}>‹</button>
           <button className={`icon play ${playing ? "on" : ""}`} title={playing ? "Pause" : "Play"} aria-label={playing ? "Pause" : "Play"}
                   onClick={() => setPlaying((x) => !x)}>{playing ? "❚❚" : "▶"}</button>
-          <button className="icon" title="Forward 5 minutes" aria-label="Forward 5 minutes" onClick={() => setSimTime((t) => addMinutes(t, 5))}>›</button>
+          <button className="icon" title="Forward 5 minutes" aria-label="Forward 5 minutes" disabled={atEnd} onClick={() => stepBy(5)}>›</button>
           <div className="seg small" role="group" aria-label="Replay speed">
             {SPEEDS.map(([ms, lab]) => <button key={ms} className={stepMs === ms ? "on" : ""} onClick={() => setStepMs(ms)}>{lab}</button>)}
           </div>
@@ -118,10 +127,10 @@ export function Tabs({ tabs, value, onChange }) {
   );
 }
 
-export function Segmented({ options, value, onChange, label }) {
+export function Segmented({ options, value, onChange, label, disabled = false }) {
   return (
     <div className="seg" role="group" aria-label={label}>
-      {options.map(([v, lab]) => <button key={v} className={value === v ? "on" : ""} onClick={() => onChange(v)}>{lab}</button>)}
+      {options.map(([v, lab]) => <button key={v} disabled={disabled} className={value === v ? "on" : ""} onClick={() => onChange(v)}>{lab}</button>)}
     </div>
   );
 }

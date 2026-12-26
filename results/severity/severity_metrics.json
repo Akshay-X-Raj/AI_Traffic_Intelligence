@@ -12,6 +12,8 @@
     "TF-IDF + LR": {
       "test": {
         "macro_f1": 0.7765,
+        "macro_f1_present": 0.7765,
+        "weighted_f1": 0.9411,
         "accuracy": 0.9369,
         "per_class": {
           "Low": {
@@ -56,6 +58,8 @@
       },
       "test_masked": {
         "macro_f1": 0.7158,
+        "macro_f1_present": 0.7158,
+        "weighted_f1": 0.9386,
         "accuracy": 0.9349,
         "per_class": {
           "Low": {
@@ -97,6 +101,8 @@
       },
       "test_no_bay": {
         "macro_f1": 0.7765,
+        "macro_f1_present": 0.7765,
+        "weighted_f1": 0.9411,
         "accuracy": 0.937,
         "per_class": {
           "Low": {
@@ -141,6 +147,8 @@
       },
       "test_masked_no_bay": {
         "macro_f1": 0.7158,
+        "macro_f1_present": 0.7158,
+        "weighted_f1": 0.9387,
         "accuracy": 0.9349,
         "per_class": {
           "Low": {
@@ -183,6 +191,8 @@
       "bay_incidents": {
         "all": {
           "macro_f1": 0.7717,
+          "macro_f1_present": 0.7717,
+          "weighted_f1": 0.9195,
           "accuracy": 0.9182,
           "per_class": {
             "Low": {
@@ -224,6 +234,8 @@
         },
         "train": {
           "macro_f1": 0.6949,
+          "macro_f1_present": 0.6949,
+          "weighted_f1": 0.9109,
           "accuracy": 0.9091,
           "per_class": {
             "Low": {
@@ -265,6 +277,8 @@
         },
         "val": {
           "macro_f1": 0.8847,
+          "macro_f1_present": 0.8847,
+          "weighted_f1": 0.9427,
           "accuracy": 0.9409,
           "per_class": {
             "Low": {
@@ -306,6 +320,8 @@
         },
         "test": {
           "macro_f1": 0.6266,
+          "macro_f1_present": 0.9399,
+          "weighted_f1": 0.9508,
           "accuracy": 0.9507,
           "per_class": {
             "Low": {
@@ -369,6 +385,8 @@
       },
       "test_masked_strict": {
         "macro_f1": 0.7237,
+        "macro_f1_present": 0.7237,
+        "weighted_f1": 0.9426,
         "accuracy": 0.9395,
         "per_class": {
           "Low": {
@@ -410,6 +428,8 @@
       },
       "test_masked_strict_no_bay": {
         "macro_f1": 0.7236,
+        "macro_f1_present": 0.7236,
+        "weighted_f1": 0.9426,
         "accuracy": 0.9395,
         "per_class": {
           "Low": {
@@ -453,6 +473,8 @@
     "Majority (Low)": {
       "test": {
         "macro_f1": 0.3045,
+        "macro_f1_present": 0.3045,
+        "weighted_f1": 0.7679,
         "accuracy": 0.8407,
         "per_class": {
           "Low": {
@@ -494,6 +516,8 @@
       },
       "test_masked": {
         "macro_f1": 0.3045,
+        "macro_f1_present": 0.3045,
+        "weighted_f1": 0.7679,
         "accuracy": 0.8407,
         "per_class": {
           "Low": {
@@ -535,6 +559,8 @@
       },
       "test_no_bay": {
         "macro_f1": 0.3045,
+        "macro_f1_present": 0.3045,
+        "weighted_f1": 0.7683,
         "accuracy": 0.841,
         "per_class": {
           "Low": {
@@ -576,6 +602,8 @@
       },
       "test_masked_no_bay": {
         "macro_f1": 0.3045,
+        "macro_f1_present": 0.3045,
+        "weighted_f1": 0.7683,
         "accuracy": 0.841,
         "per_class": {
           "Low": {
@@ -618,6 +646,8 @@
       "bay_incidents": {
         "all": {
           "macro_f1": 0.273,
+          "macro_f1_present": 0.273,
+          "weighted_f1": 0.5678,
           "accuracy": 0.6933,
           "per_class": {
             "Low": {
@@ -659,6 +689,8 @@
         },
         "train": {
           "macro_f1": 0.2702,
+          "macro_f1_present": 0.2702,
+          "weighted_f1": 0.5523,
           "accuracy": 0.6814,
           "per_class": {
             "Low": {
@@ -700,6 +732,8 @@
         },
         "val": {
           "macro_f1": 0.2867,
+          "macro_f1_present": 0.2867,
+          "weighted_f1": 0.649,
           "accuracy": 0.7545,
           "per_class": {
             "Low": {
@@ -741,6 +775,8 @@
         },
         "test": {
           "macro_f1": 0.2777,
+          "macro_f1_present": 0.4165,
+          "weighted_f1": 0.5946,
           "accuracy": 0.7138,
           "per_class": {
             "Low": {
@@ -785,6 +821,8 @@
     "bert_s0": {
       "test": {
         "macro_f1": 0.8524,
+        "macro_f1_present": 0.8524,
+        "weighted_f1": 0.9554,
         "accuracy": 0.9542,
         "per_class": {
           "Low": {
@@ -829,6 +867,8 @@
       },
       "test_no_bay": {
         "macro_f1": 0.8524,
+        "macro_f1_present": 0.8524,
+        "weighted_f1": 0.9554,
         "accuracy": 0.9542,
         "per_class": {
           "Low": {
@@ -873,6 +913,8 @@
       },
       "test_masked": {
         "macro_f1": 0.7568,
+        "macro_f1_present": 0.7568,
+        "weighted_f1": 0.9509,
         "accuracy": 0.9503,
         "per_class": {
           "Low": {
@@ -914,6 +956,8 @@
       },
       "test_masked_no_bay": {
         "macro_f1": 0.7568,
+        "macro_f1_present": 0.7568,
+        "weighted_f1": 0.9509,
         "accuracy": 0.9503,
         "per_class": {
           "Low": {
@@ -960,6 +1004,8 @@
     "bert_s1": {
       "test": {
         "macro_f1": 0.8534,
+        "macro_f1_present": 0.8534,
+        "weighted_f1": 0.9539,
         "accuracy": 0.9525,
         "per_class": {
           "Low": {
@@ -1004,6 +1050,8 @@
       },
       "test_no_bay": {
         "macro_f1": 0.8534,
+        "macro_f1_present": 0.8534,
+        "weighted_f1": 0.9539,
         "accuracy": 0.9525,
         "per_class": {
           "Low": {
@@ -1048,6 +1096,8 @@
       },
       "test_masked": {
         "macro_f1": 0.7611,
+        "macro_f1_present": 0.7611,
+        "weighted_f1": 0.9496,
         "accuracy": 0.9487,
         "per_class": {
           "Low": {
@@ -1089,6 +1139,8 @@
       },
       "test_masked_no_bay": {
         "macro_f1": 0.761,
+        "macro_f1_present": 0.761,
+        "weighted_f1": 0.9496,
         "accuracy": 0.9487,
         "per_class": {
           "Low": {
@@ -1135,6 +1187,8 @@
     "bert_s2": {
       "test": {
         "macro_f1": 0.8514,
+        "macro_f1_present": 0.8514,
+        "weighted_f1": 0.954,
         "accuracy": 0.9526,
         "per_class": {
           "Low": {
@@ -1179,6 +1233,8 @@
       },
       "test_no_bay": {
         "macro_f1": 0.8514,
+        "macro_f1_present": 0.8514,
+        "weighted_f1": 0.954,
         "accuracy": 0.9526,
         "per_class": {
           "Low": {
@@ -1223,6 +1279,8 @@
       },
       "test_masked": {
         "macro_f1": 0.7548,
+        "macro_f1_present": 0.7548,
+        "weighted_f1": 0.9495,
         "accuracy": 0.9486,
         "per_class": {
           "Low": {
@@ -1264,6 +1322,8 @@
       },
       "test_masked_no_bay": {
         "macro_f1": 0.7547,
+        "macro_f1_present": 0.7547,
+        "weighted_f1": 0.9496,
         "accuracy": 0.9487,
         "per_class": {
           "Low": {
@@ -1310,6 +1370,8 @@
     "deberta_v3_small_s0": {
       "test": {
         "macro_f1": 0.8508,
+        "macro_f1_present": 0.8508,
+        "weighted_f1": 0.9534,
         "accuracy": 0.9519,
         "per_class": {
           "Low": {
@@ -1354,6 +1416,8 @@
       },
       "test_no_bay": {
         "macro_f1": 0.8508,
+        "macro_f1_present": 0.8508,
+        "weighted_f1": 0.9534,
         "accuracy": 0.952,
         "per_class": {
           "Low": {
@@ -1398,6 +1462,8 @@
       },
       "test_masked": {
         "macro_f1": 0.7566,
+        "macro_f1_present": 0.7566,
+        "weighted_f1": 0.949,
         "accuracy": 0.9481,
         "per_class": {
           "Low": {
@@ -1439,6 +1505,8 @@
       },
       "test_masked_no_bay": {
         "macro_f1": 0.7566,
+        "macro_f1_present": 0.7566,
+        "weighted_f1": 0.9491,
         "accuracy": 0.9481,
         "per_class": {
           "Low": {
@@ -1481,6 +1549,8 @@
       "bay_incidents": {
         "all": {
           "macro_f1": 0.9597,
+          "macro_f1_present": 0.9597,
+          "weighted_f1": 0.9488,
           "accuracy": 0.949,
           "per_class": {
             "Low": {
@@ -1522,6 +1592,8 @@
         },
         "train": {
           "macro_f1": 0.9551,
+          "macro_f1_present": 0.9551,
+          "weighted_f1": 0.9417,
           "accuracy": 0.9419,
           "per_class": {
             "Low": {
@@ -1563,6 +1635,8 @@
         },
         "val": {
           "macro_f1": 0.9794,
+          "macro_f1_present": 0.9794,
+          "weighted_f1": 0.9775,
           "accuracy": 0.9773,
           "per_class": {
             "Low": {
@@ -1604,6 +1678,8 @@
         },
         "test": {
           "macro_f1": 0.6397,
+          "macro_f1_present": 0.9595,
+          "weighted_f1": 0.967,
           "accuracy": 0.9671,
           "per_class": {
             "Low": {
@@ -1672,6 +1748,8 @@
     "deberta_v3_small_s1": {
       "test": {
         "macro_f1": 0.8499,
+        "macro_f1_present": 0.8499,
+        "weighted_f1": 0.9536,
         "accuracy": 0.9521,
         "per_class": {
           "Low": {
@@ -1716,6 +1794,8 @@
       },
       "test_no_bay": {
         "macro_f1": 0.8498,
+        "macro_f1_present": 0.8498,
+        "weighted_f1": 0.9536,
         "accuracy": 0.9521,
         "per_class": {
           "Low": {
@@ -1760,6 +1840,8 @@
       },
       "test_masked": {
         "macro_f1": 0.758,
+        "macro_f1_present": 0.758,
+        "weighted_f1": 0.9493,
         "accuracy": 0.9484,
         "per_class": {
           "Low": {
@@ -1801,6 +1883,8 @@
       },
       "test_masked_no_bay": {
         "macro_f1": 0.758,
+        "macro_f1_present": 0.758,
+        "weighted_f1": 0.9493,
         "accuracy": 0.9484,
         "per_class": {
           "Low": {
@@ -1843,6 +1927,8 @@
       "bay_incidents": {
         "all": {
           "macro_f1": 0.9594,
+          "macro_f1_present": 0.9594,
+          "weighted_f1": 0.9484,
           "accuracy": 0.9485,
           "per_class": {
             "Low": {
@@ -1884,6 +1970,8 @@
         },
         "train": {
           "macro_f1": 0.9542,
+          "macro_f1_present": 0.9542,
+          "weighted_f1": 0.9406,
           "accuracy": 0.9406,
           "per_class": {
             "Low": {
@@ -1925,6 +2013,8 @@
         },
         "val": {
           "macro_f1": 0.9834,
+          "macro_f1_present": 0.9834,
+          "weighted_f1": 0.982,
           "accuracy": 0.9818,
           "per_class": {
             "Low": {
@@ -1966,6 +2056,8 @@
         },
         "test": {
           "macro_f1": 0.6397,
+          "macro_f1_present": 0.9595,
+          "weighted_f1": 0.967,
           "accuracy": 0.9671,
           "per_class": {
             "Low": {
@@ -2034,6 +2126,8 @@
     "deberta_v3_small_s2": {
       "test": {
         "macro_f1": 0.8497,
+        "macro_f1_present": 0.8497,
+        "weighted_f1": 0.952,
         "accuracy": 0.9505,
         "per_class": {
           "Low": {
@@ -2078,6 +2172,8 @@
       },
       "test_no_bay": {
         "macro_f1": 0.8497,
+        "macro_f1_present": 0.8497,
+        "weighted_f1": 0.9521,
         "accuracy": 0.9505,
         "per_class": {
           "Low": {
@@ -2122,6 +2218,8 @@
       },
       "test_masked": {
         "macro_f1": 0.7571,
+        "macro_f1_present": 0.7571,
+        "weighted_f1": 0.9482,
         "accuracy": 0.947,
         "per_class": {
           "Low": {
@@ -2163,6 +2261,8 @@
       },
       "test_masked_no_bay": {
         "macro_f1": 0.7571,
+        "macro_f1_present": 0.7571,
+        "weighted_f1": 0.9482,
         "accuracy": 0.947,
         "per_class": {
           "Low": {
@@ -2205,6 +2305,8 @@
       "bay_incidents": {
         "all": {
           "macro_f1": 0.9604,
+          "macro_f1_present": 0.9604,
+          "weighted_f1": 0.9498,
           "accuracy": 0.9499,
           "per_class": {
             "Low": {
@@ -2246,6 +2348,8 @@
         },
         "train": {
           "macro_f1": 0.9551,
+          "macro_f1_present": 0.9551,
+          "weighted_f1": 0.9417,
           "accuracy": 0.9419,
           "per_class": {
             "Low": {
@@ -2287,6 +2391,8 @@
         },
         "val": {
           "macro_f1": 0.9794,
+          "macro_f1_present": 0.9794,
+          "weighted_f1": 0.9775,
           "accuracy": 0.9773,
           "per_class": {
             "Low": {
@@ -2328,6 +2434,8 @@
         },
         "test": {
           "macro_f1": 0.6449,
+          "macro_f1_present": 0.9673,
+          "weighted_f1": 0.9735,
           "accuracy": 0.9737,
           "per_class": {
             "Low": {
@@ -2396,6 +2504,8 @@
     "deberta_v3_small_s3": {
       "test": {
         "macro_f1": 0.8506,
+        "macro_f1_present": 0.8506,
+        "weighted_f1": 0.9533,
         "accuracy": 0.9518,
         "per_class": {
           "Low": {
@@ -2440,6 +2550,8 @@
       },
       "test_no_bay": {
         "macro_f1": 0.8506,
+        "macro_f1_present": 0.8506,
+        "weighted_f1": 0.9533,
         "accuracy": 0.9519,
         "per_class": {
           "Low": {
@@ -2484,6 +2596,8 @@
       },
       "test_masked": {
         "macro_f1": 0.7691,
+        "macro_f1_present": 0.7691,
+        "weighted_f1": 0.9495,
         "accuracy": 0.9484,
         "per_class": {
           "Low": {
@@ -2525,6 +2639,8 @@
       },
       "test_masked_no_bay": {
         "macro_f1": 0.769,
+        "macro_f1_present": 0.769,
+        "weighted_f1": 0.9495,
         "accuracy": 0.9484,
         "per_class": {
           "Low": {
@@ -2567,6 +2683,8 @@
       "bay_incidents": {
         "all": {
           "macro_f1": 0.9611,
+          "macro_f1_present": 0.9611,
+          "weighted_f1": 0.9507,
           "accuracy": 0.9508,
           "per_class": {
             "Low": {
@@ -2608,6 +2726,8 @@
         },
         "train": {
           "macro_f1": 0.956,
+          "macro_f1_present": 0.956,
+          "weighted_f1": 0.9429,
           "accuracy": 0.9431,
           "per_class": {
             "Low": {
@@ -2649,6 +2769,8 @@
         },
         "val": {
           "macro_f1": 0.9791,
+          "macro_f1_present": 0.9791,
+          "weighted_f1": 0.9774,
           "accuracy": 0.9773,
           "per_class": {
             "Low": {
@@ -2690,6 +2812,8 @@
         },
         "test": {
           "macro_f1": 0.6449,
+          "macro_f1_present": 0.9673,
+          "weighted_f1": 0.9735,
           "accuracy": 0.9737,
           "per_class": {
             "Low": {
@@ -2758,6 +2882,8 @@
     "deberta_v3_small_s4": {
       "test": {
         "macro_f1": 0.8529,
+        "macro_f1_present": 0.8529,
+        "weighted_f1": 0.9536,
         "accuracy": 0.9521,
         "per_class": {
           "Low": {
@@ -2802,6 +2928,8 @@
       },
       "test_no_bay": {
         "macro_f1": 0.8529,
+        "macro_f1_present": 0.8529,
+        "weighted_f1": 0.9536,
         "accuracy": 0.9521,
         "per_class": {
           "Low": {
@@ -2846,6 +2974,8 @@
       },
       "test_masked": {
         "macro_f1": 0.7615,
+        "macro_f1_present": 0.7615,
+        "weighted_f1": 0.9493,
         "accuracy": 0.9483,
         "per_class": {
           "Low": {
@@ -2887,6 +3017,8 @@
       },
       "test_masked_no_bay": {
         "macro_f1": 0.7615,
+        "macro_f1_present": 0.7615,
+        "weighted_f1": 0.9494,
         "accuracy": 0.9483,
         "per_class": {
           "Low": {
@@ -2929,6 +3061,8 @@
       "bay_incidents": {
         "all": {
           "macro_f1": 0.9608,
+          "macro_f1_present": 0.9608,
+          "weighted_f1": 0.9502,
           "accuracy": 0.9503,
           "per_class": {
             "Low": {
@@ -2970,6 +3104,8 @@
         },
         "train": {
           "macro_f1": 0.9555,
+          "macro_f1_present": 0.9555,
+          "weighted_f1": 0.9423,
           "accuracy": 0.9425,
           "per_class": {
             "Low": {
@@ -3011,6 +3147,8 @@
         },
         "val": {
           "macro_f1": 0.9794,
+          "macro_f1_present": 0.9794,
+          "weighted_f1": 0.9775,
           "accuracy": 0.9773,
           "per_class": {
             "Low": {
@@ -3052,6 +3190,8 @@
         },
         "test": {
           "macro_f1": 0.6449,
+          "macro_f1_present": 0.9673,
+          "weighted_f1": 0.9735,
           "accuracy": 0.9737,
           "per_class": {
             "Low": {
@@ -3120,6 +3260,8 @@
     "deberta_v3_small_s5": {
       "test": {
         "macro_f1": 0.8498,
+        "macro_f1_present": 0.8498,
+        "weighted_f1": 0.9523,
         "accuracy": 0.9507,
         "per_class": {
           "Low": {
@@ -3164,6 +3306,8 @@
       },
       "test_no_bay": {
         "macro_f1": 0.8497,
+        "macro_f1_present": 0.8497,
+        "weighted_f1": 0.9523,
         "accuracy": 0.9507,
         "per_class": {
           "Low": {
@@ -3208,6 +3352,8 @@
       },
       "test_masked": {
         "macro_f1": 0.7555,
+        "macro_f1_present": 0.7555,
+        "weighted_f1": 0.948,
         "accuracy": 0.9469,
         "per_class": {
           "Low": {
@@ -3249,6 +3395,8 @@
       },
       "test_masked_no_bay": {
         "macro_f1": 0.7555,
+        "macro_f1_present": 0.7555,
+        "weighted_f1": 0.948,
         "accuracy": 0.9469,
         "per_class": {
           "Low": {
@@ -3291,6 +3439,8 @@
       "bay_incidents": {
         "all": {
           "macro_f1": 0.9533,
+          "macro_f1_present": 0.9533,
+          "weighted_f1": 0.9404,
           "accuracy": 0.9402,
           "per_class": {
             "Low": {
@@ -3332,6 +3482,8 @@
         },
         "train": {
           "macro_f1": 0.9499,
+          "macro_f1_present": 0.9499,
+          "weighted_f1": 0.9347,
           "accuracy": 0.9346,
           "per_class": {
             "Low": {
@@ -3373,6 +3525,8 @@
         },
         "val": {
           "macro_f1": 0.9715,
+          "macro_f1_present": 0.9715,
+          "weighted_f1": 0.9687,
           "accuracy": 0.9682,
           "per_class": {
             "Low": {
@@ -3414,6 +3568,8 @@
         },
         "test": {
           "macro_f1": 0.6268,
+          "macro_f1_present": 0.9403,
+          "weighted_f1": 0.9509,
           "accuracy": 0.9507,
           "per_class": {
             "Low": {
@@ -3482,6 +3638,8 @@
     "deberta_v3_small_s6": {
       "test": {
         "macro_f1": 0.8538,
+        "macro_f1_present": 0.8538,
+        "weighted_f1": 0.9562,
         "accuracy": 0.9551,
         "per_class": {
           "Low": {
@@ -3526,6 +3684,8 @@
       },
       "test_no_bay": {
         "macro_f1": 0.8538,
+        "macro_f1_present": 0.8538,
+        "weighted_f1": 0.9562,
         "accuracy": 0.9551,
         "per_class": {
           "Low": {
@@ -3570,6 +3730,8 @@
       },
       "test_masked": {
         "macro_f1": 0.7704,
+        "macro_f1_present": 0.7704,
+        "weighted_f1": 0.9523,
         "accuracy": 0.9515,
         "per_class": {
           "Low": {
@@ -3611,6 +3773,8 @@
       },
       "test_masked_no_bay": {
         "macro_f1": 0.7703,
+        "macro_f1_present": 0.7703,
+        "weighted_f1": 0.9523,
         "accuracy": 0.9515,
         "per_class": {
           "Low": {
@@ -3653,6 +3817,8 @@
       "bay_incidents": {
         "all": {
           "macro_f1": 0.9663,
+          "macro_f1_present": 0.9663,
+          "weighted_f1": 0.9576,
           "accuracy": 0.9582,
           "per_class": {
             "Low": {
@@ -3694,6 +3860,8 @@
         },
         "train": {
           "macro_f1": 0.9638,
+          "macro_f1_present": 0.9638,
+          "weighted_f1": 0.9534,
           "accuracy": 0.954,
           "per_class": {
             "Low": {
@@ -3735,6 +3903,8 @@
         },
         "val": {
           "macro_f1": 0.9832,
+          "macro_f1_present": 0.9832,
+          "weighted_f1": 0.9818,
           "accuracy": 0.9818,
           "per_class": {
             "Low": {
@@ -3776,6 +3946,8 @@
         },
         "test": {
           "macro_f1": 0.6362,
+          "macro_f1_present": 0.9543,
+          "weighted_f1": 0.9632,
           "accuracy": 0.9638,
           "per_class": {
             "Low": {
@@ -3844,6 +4016,8 @@
     "deberta_v3_small_s7": {
       "test": {
         "macro_f1": 0.851,
+        "macro_f1_present": 0.851,
+        "weighted_f1": 0.9531,
         "accuracy": 0.9516,
         "per_class": {
           "Low": {
@@ -3888,6 +4062,8 @@
       },
       "test_no_bay": {
         "macro_f1": 0.851,
+        "macro_f1_present": 0.851,
+        "weighted_f1": 0.9531,
         "accuracy": 0.9517,
         "per_class": {
           "Low": {
@@ -3932,6 +4108,8 @@
       },
       "test_masked": {
         "macro_f1": 0.762,
+        "macro_f1_present": 0.762,
+        "weighted_f1": 0.9489,
         "accuracy": 0.9478,
         "per_class": {
           "Low": {
@@ -3973,6 +4151,8 @@
       },
       "test_masked_no_bay": {
         "macro_f1": 0.7619,
+        "macro_f1_present": 0.7619,
+        "weighted_f1": 0.9489,
         "accuracy": 0.9478,
         "per_class": {
           "Low": {
@@ -4015,6 +4195,8 @@
       "bay_incidents": {
         "all": {
           "macro_f1": 0.9594,
+          "macro_f1_present": 0.9594,
+          "weighted_f1": 0.9484,
           "accuracy": 0.9485,
           "per_class": {
             "Low": {
@@ -4056,6 +4238,8 @@
         },
         "train": {
           "macro_f1": 0.9543,
+          "macro_f1_present": 0.9543,
+          "weighted_f1": 0.9406,
           "accuracy": 0.9406,
           "per_class": {
             "Low": {
@@ -4097,6 +4281,8 @@
         },
         "val": {
           "macro_f1": 0.9751,
+          "macro_f1_present": 0.9751,
+          "weighted_f1": 0.9729,
           "accuracy": 0.9727,
           "per_class": {
             "Low": {
@@ -4138,6 +4324,8 @@
         },
         "test": {
           "macro_f1": 0.6449,
+          "macro_f1_present": 0.9673,
+          "weighted_f1": 0.9735,
           "accuracy": 0.9737,
           "per_class": {
             "Low": {
@@ -4206,6 +4394,8 @@
     "deberta_v3_small_s8": {
       "test": {
         "macro_f1": 0.8522,
+        "macro_f1_present": 0.8522,
+        "weighted_f1": 0.9537,
         "accuracy": 0.9524,
         "per_class": {
           "Low": {
@@ -4250,6 +4440,8 @@
       },
       "test_no_bay": {
         "macro_f1": 0.8522,
+        "macro_f1_present": 0.8522,
+        "weighted_f1": 0.9538,
         "accuracy": 0.9524,
         "per_class": {
           "Low": {
@@ -4294,6 +4486,8 @@
       },
       "test_masked": {
         "macro_f1": 0.7651,
+        "macro_f1_present": 0.7651,
+        "weighted_f1": 0.9497,
         "accuracy": 0.9487,
         "per_class": {
           "Low": {
@@ -4335,6 +4529,8 @@
       },
       "test_masked_no_bay": {
         "macro_f1": 0.765,
+        "macro_f1_present": 0.765,
+        "weighted_f1": 0.9497,
         "accuracy": 0.9487,
         "per_class": {
           "Low": {
@@ -4377,6 +4573,8 @@
       "bay_incidents": {
         "all": {
           "macro_f1": 0.9618,
+          "macro_f1_present": 0.9618,
+          "weighted_f1": 0.9516,
           "accuracy": 0.9517,
           "per_class": {
             "Low": {
@@ -4418,6 +4616,8 @@
         },
         "train": {
           "macro_f1": 0.9564,
+          "macro_f1_present": 0.9564,
+          "weighted_f1": 0.9435,
           "accuracy": 0.9437,
           "per_class": {
             "Low": {
@@ -4459,6 +4659,8 @@
         },
         "val": {
           "macro_f1": 0.9834,
+          "macro_f1_present": 0.9834,
+          "weighted_f1": 0.982,
           "accuracy": 0.9818,
           "per_class": {
             "Low": {
@@ -4500,6 +4702,8 @@
         },
         "test": {
           "macro_f1": 0.6449,
+          "macro_f1_present": 0.9673,
+          "weighted_f1": 0.9735,
           "accuracy": 0.9737,
           "per_class": {
             "Low": {
@@ -4568,6 +4772,8 @@
     "deberta_v3_small_s9": {
       "test": {
         "macro_f1": 0.8515,
+        "macro_f1_present": 0.8515,
+        "weighted_f1": 0.9531,
         "accuracy": 0.9516,
         "per_class": {
           "Low": {
@@ -4612,6 +4818,8 @@
       },
       "test_no_bay": {
         "macro_f1": 0.8515,
+        "macro_f1_present": 0.8515,
+        "weighted_f1": 0.9532,
         "accuracy": 0.9516,
         "per_class": {
           "Low": {
@@ -4656,6 +4864,8 @@
       },
       "test_masked": {
         "macro_f1": 0.7621,
+        "macro_f1_present": 0.7621,
+        "weighted_f1": 0.9489,
         "accuracy": 0.9479,
         "per_class": {
           "Low": {
@@ -4697,6 +4907,8 @@
       },
       "test_masked_no_bay": {
         "macro_f1": 0.7621,
+        "macro_f1_present": 0.7621,
+        "weighted_f1": 0.949,
         "accuracy": 0.9479,
         "per_class": {
           "Low": {
@@ -4739,6 +4951,8 @@
       "bay_incidents": {
         "all": {
           "macro_f1": 0.957,
+          "macro_f1_present": 0.957,
+          "weighted_f1": 0.9453,
           "accuracy": 0.9453,
           "per_class": {
             "Low": {
@@ -4780,6 +4994,8 @@
         },
         "train": {
           "macro_f1": 0.9506,
+          "macro_f1_present": 0.9506,
+          "weighted_f1": 0.9358,
           "accuracy": 0.9358,
           "per_class": {
             "Low": {
@@ -4821,6 +5037,8 @@
         },
         "val": {
           "macro_f1": 0.9834,
+          "macro_f1_present": 0.9834,
+          "weighted_f1": 0.982,
           "accuracy": 0.9818,
           "per_class": {
             "Low": {
@@ -4862,6 +5080,8 @@
         },
         "test": {
           "macro_f1": 0.6423,
+          "macro_f1_present": 0.9634,
+          "weighted_f1": 0.9702,
           "accuracy": 0.9704,
           "per_class": {
             "Low": {
@@ -4930,6 +5150,8 @@
     "distilbert_clean_s0": {
       "test": {
         "macro_f1": 0.8495,
+        "macro_f1_present": 0.8495,
+        "weighted_f1": 0.9529,
         "accuracy": 0.9514,
         "per_class": {
           "Low": {
@@ -4974,6 +5196,8 @@
       },
       "test_no_bay": {
         "macro_f1": 0.8495,
+        "macro_f1_present": 0.8495,
+        "weighted_f1": 0.953,
         "accuracy": 0.9514,
         "per_class": {
           "Low": {
@@ -5018,6 +5242,8 @@
       },
       "test_masked": {
         "macro_f1": 0.7549,
+        "macro_f1_present": 0.7549,
+        "weighted_f1": 0.9485,
         "accuracy": 0.9474,
         "per_class": {
           "Low": {
@@ -5059,6 +5285,8 @@
       },
       "test_masked_no_bay": {
         "macro_f1": 0.7549,
+        "macro_f1_present": 0.7549,
+        "weighted_f1": 0.9485,
         "accuracy": 0.9475,
         "per_class": {
           "Low": {
@@ -5101,6 +5329,8 @@
       "bay_incidents": {
         "all": {
           "macro_f1": 0.9576,
+          "macro_f1_present": 0.9576,
+          "weighted_f1": 0.9461,
           "accuracy": 0.9462,
           "per_class": {
             "Low": {
@@ -5142,6 +5372,8 @@
         },
         "train": {
           "macro_f1": 0.9524,
+          "macro_f1_present": 0.9524,
+          "weighted_f1": 0.9381,
           "accuracy": 0.9382,
           "per_class": {
             "Low": {
@@ -5183,6 +5415,8 @@
         },
         "val": {
           "macro_f1": 0.9794,
+          "macro_f1_present": 0.9794,
+          "weighted_f1": 0.9775,
           "accuracy": 0.9773,
           "per_class": {
             "Low": {
@@ -5224,6 +5458,8 @@
         },
         "test": {
           "macro_f1": 0.6397,
+          "macro_f1_present": 0.9595,
+          "weighted_f1": 0.967,
           "accuracy": 0.9671,
           "per_class": {
             "Low": {
@@ -5292,6 +5528,8 @@
     "distilbert_s0": {
       "test": {
         "macro_f1": 0.8516,
+        "macro_f1_present": 0.8516,
+        "weighted_f1": 0.9543,
         "accuracy": 0.953,
         "per_class": {
           "Low": {
@@ -5336,6 +5574,8 @@
       },
       "test_no_bay": {
         "macro_f1": 0.8516,
+        "macro_f1_present": 0.8516,
+        "weighted_f1": 0.9544,
         "accuracy": 0.953,
         "per_class": {
           "Low": {
@@ -5380,6 +5620,8 @@
       },
       "test_masked": {
         "macro_f1": 0.7542,
+        "macro_f1_present": 0.7542,
+        "weighted_f1": 0.9498,
         "accuracy": 0.949,
         "per_class": {
           "Low": {
@@ -5421,6 +5663,8 @@
       },
       "test_masked_no_bay": {
         "macro_f1": 0.7542,
+        "macro_f1_present": 0.7542,
+        "weighted_f1": 0.9498,
         "accuracy": 0.949,
         "per_class": {
           "Low": {
@@ -5467,6 +5711,8 @@
     "distilbert_s0_runC": {
       "test": {
         "macro_f1": 0.8516,
+        "macro_f1_present": 0.8516,
+        "weighted_f1": 0.9543,
         "accuracy": 0.953,
         "per_class": {
           "Low": {
@@ -5511,6 +5757,8 @@
       },
       "test_no_bay": {
         "macro_f1": 0.8516,
+        "macro_f1_present": 0.8516,
+        "weighted_f1": 0.9544,
         "accuracy": 0.953,
         "per_class": {
           "Low": {
@@ -5555,6 +5803,8 @@
       },
       "test_masked": {
         "macro_f1": 0.7542,
+        "macro_f1_present": 0.7542,
+        "weighted_f1": 0.9498,
         "accuracy": 0.949,
         "per_class": {
           "Low": {
@@ -5596,6 +5846,8 @@
       },
       "test_masked_no_bay": {
         "macro_f1": 0.7542,
+        "macro_f1_present": 0.7542,
+        "weighted_f1": 0.9498,
         "accuracy": 0.949,
         "per_class": {
           "Low": {
@@ -5638,6 +5890,8 @@
       "bay_incidents": {
         "all": {
           "macro_f1": 0.959,
+          "macro_f1_present": 0.959,
+          "weighted_f1": 0.9479,
           "accuracy": 0.948,
           "per_class": {
             "Low": {
@@ -5679,6 +5933,8 @@
         },
         "train": {
           "macro_f1": 0.9537,
+          "macro_f1_present": 0.9537,
+          "weighted_f1": 0.9399,
           "accuracy": 0.94,
           "per_class": {
             "Low": {
@@ -5720,6 +5976,8 @@
         },
         "val": {
           "macro_f1": 0.9834,
+          "macro_f1_present": 0.9834,
+          "weighted_f1": 0.982,
           "accuracy": 0.9818,
           "per_class": {
             "Low": {
@@ -5761,6 +6019,8 @@
         },
         "test": {
           "macro_f1": 0.6395,
+          "macro_f1_present": 0.9592,
+          "weighted_f1": 0.9669,
           "accuracy": 0.9671,
           "per_class": {
             "Low": {
@@ -5816,6 +6076,12 @@
       "brier": 0.1063,
       "nll": 0.2174,
       "macro_f1": 0.9607,
+      "weighted_f1": 0.9502,
+      "supports": {
+        "Low": 1508,
+        "Medium": 664,
+        "High": 3
+      },
       "mean_severity_expected": 0.4636,
       "mean_class_shares": [
         0.6171,
@@ -5834,6 +6100,12 @@
       "brier": 0.0931,
       "nll": 0.1904,
       "macro_f1": 0.964,
+      "weighted_f1": 0.9548,
+      "supports": {
+        "Low": 1508,
+        "Medium": 664,
+        "High": 3
+      },
       "mean_severity_expected": 0.4252,
       "mean_class_shares": [
         0.7266,
@@ -5844,12 +6116,16 @@
     "test_raw": {
       "ece": 0.0405,
       "brier": 0.0875,
-      "nll": 0.1782
+      "nll": 0.1782,
+      "macro_f1": 0.8513,
+      "weighted_f1": 0.9535
     },
     "test_calibrated": {
       "ece": 0.0021,
       "brier": 0.0625,
-      "nll": 0.1182
+      "nll": 0.1182,
+      "macro_f1": 0.8263,
+      "weighted_f1": 0.9595
     }
   },
   "bert_mean_std_test": {

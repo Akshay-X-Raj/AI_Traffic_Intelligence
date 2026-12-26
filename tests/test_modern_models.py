@@ -98,6 +98,14 @@ def test_patchstg_kdtree_non_power_of_two(N: int):
     assert sorted(flat[inv_index].tolist()) == list(range(N))
 
 
+def test_chronos_label_matches_table_order():
+    from pathlib import Path
+    from src.training.make_tables import MODERN_ORDER
+    src = (Path(__file__).resolve().parents[1] / "src" / "training" / "chronos_eval.py").read_text(encoding="utf-8")
+    assert 'label = "Chronos-Bolt"' in src
+    assert "Chronos-Bolt" in MODERN_ORDER
+
+
 def test_train_and_eval_smoke_modern(monkeypatch, tmp_path):
     monkeypatch.setenv("TRAFFIC_SMOKE_ANCHORS", "16")
     monkeypatch.setattr(train_mod, "CHECKPOINTS", tmp_path)

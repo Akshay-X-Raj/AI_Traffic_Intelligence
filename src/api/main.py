@@ -69,7 +69,7 @@ def rs(request: Request) -> ReplayState:
 
 
 def _severity_label(severity_source: str | None) -> str:
-    return "DeBERTa-v3-small" if severity_source == "deberta_v3_small" else "DistilBERT"
+    return "DeBERTa-v3-small" if "deberta" in (severity_source or "") else "DistilBERT"
 
 
 # ------------------------------------------------------------------------------------------------- read endpoints

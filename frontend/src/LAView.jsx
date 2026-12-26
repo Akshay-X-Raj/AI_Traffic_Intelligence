@@ -39,14 +39,20 @@ export default function LAView({ switcher }) {
 
   useEffect(() => {
     if (!health) return;
+    let cancelled = false;
     Promise.all([laApi.traffic(simTime), laApi.forecast(simTime, horizon, model)])
-      .then(([t, f]) => { setTraffic(t); setFc(f); setErr(null); })
-      .catch((e) => { setErr(e.message); player.setPlaying(false); });
+      .then(([t, f]) => { if (!cancelled) { setTraffic(t); setFc(f); setErr(null); } })
+      .catch((e) => { if (!cancelled) { setErr(e.message); player.setPlaying(false); } });
+    return () => { cancelled = true; };
   }, [health, simTime, horizon, model]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!health || !selected) return;
-    laApi.series(selected, simTime, evalView, conformalMode).then(setSeries).catch((e) => setErr(e.message));
+    let cancelled = false;
+    laApi.series(selected, simTime, evalView, conformalMode)
+      .then((res) => { if (!cancelled) setSeries(res); })
+      .catch((e) => { if (!cancelled) setErr(e.message); });
+    return () => { cancelled = true; };
   }, [health, selected, simTime, evalView, conformalMode]);
 
   const fcById = useMemo(() => Object.fromEntries((fc?.forecasts ?? []).map((x) => [x.sensor_id, x])), [fc]);
@@ -70,8 +76,9 @@ export default function LAView({ switcher }) {
                 <h2>Model</h2>
                 <ModelSelect value={model} onChange={setModel} loadedModels={health?.models} />
                 <h2>Uncertainty bands (90%)</h2>
-                <Segmented label="Conformal mode" value={conformalMode} onChange={setConformalMode}
+                <Segmented label="Conformal mode" value={conformalMode} onChange={setConformalMode} disabled={model !== "stgcn"}
                            options={[["regime", "Regime-Adaptive"], ["standard", "Standard ToD"]]} />
+                {model !== "stgcn" && <p className="hint">90% conformal bands are shown for STGCN.</p>}
                 <h2>Horizon</h2>
                 <Segmented label="Forecast horizon" value={horizon} onChange={setHorizon} options={HORIZONS.map((h) => [h, `${h}`])} />
                 <p className="hint">minutes ahead of the replay clock</p>
@@ -142,7 +149,7 @@ export default function LAView({ switcher }) {
           <Kpis items={[
             { label: "congested now", value: traffic ? congested : "…", sub: n ? `of ${n} sensors (${Math.round(100 * congested / n)} %)` : "", tone: n && congested / n > 0.2 ? "bad" : "" },
             { label: `in ${horizon} min`, value: fc ? congestedFc : "…", sub: `forecast · ${MODEL_NAMES[model]}`, tone: congestedFc > congested ? "bad" : "good" },
-            { label: "mean speed", value: meanSpeed ? `${meanSpeed.toFixed(0)}` : "…", sub: "mph, all sensors" },
+            { label: "mean speed", value: meanSpeed != null ? `${meanSpeed.toFixed(0)}` : "…", sub: "mph, all sensors" },
           ]} />
         </div>
         <Legend routes={false} />

@@ -176,6 +176,8 @@ def replay_risk_queries(
                 "realised_s": float(realised_s),
                 "lateness_s": float(max(0.0, realised_s - budget_s)),
                 "on_time": int(realised_s <= budget_s + 1e-9),
+                "planned_buffer_pct": float(100.0 * (budget_s - mean_eta_s) / mean_eta_s) if mean_eta_s > 0 else 0.0,
+                "realised_margin_pct": float(100.0 * (budget_s - realised_s) / realised_s) if realised_s > 0 else 0.0,
                 "buffer_pct": float(100.0 * (budget_s - realised_s) / realised_s) if realised_s > 0 else 0.0,
                 "mean_path_budget_s": float(mean_path_budget_s),
                 "mean_path_on_time_same_budget": int(realised_mean_s <= mean_path_budget_s + 1e-9),
@@ -255,6 +257,8 @@ def summarise_network(df: pd.DataFrame, q: pd.DataFrame, n_boot: int, seed: int)
                 "otar_pct": float(100.0 * g["on_time"].mean()),
                 "mean_lateness_s": float(g["lateness_s"].mean()),
                 "p95_lateness_s": float(g["lateness_s"].quantile(0.95)),
+                "mean_planned_buffer_pct": float(g["planned_buffer_pct"].mean()),
+                "mean_realised_margin_pct": float(g["realised_margin_pct"].mean()),
                 "mean_buffer_pct": float(g["buffer_pct"].mean()),
                 "eta_mae_s": float(g["eta_abs_err_s"].mean()),
             })
@@ -457,3 +461,7 @@ def main() -> None:
     summ.to_csv(OUT / f"{out_prefix}_summary.csv", index=False)
     paired.to_csv(OUT / f"{out_prefix}_paired.csv", index=False)
     write_md(summ, paired, args.n_boot, out_prefix=out_prefix)
+
+
+if __name__ == "__main__":
+    main()
