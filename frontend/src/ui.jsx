@@ -96,7 +96,11 @@ export function usePlayer(health, setSimTime) {
     if (!playing) return;
     timer.current = setInterval(() => setSimTime((t) => {
       const n = addMinutes(t, 5);
-      return health && n > health.replay_range[1] ? t : n;
+      if (health && n > health.replay_range[1]) {
+        setPlaying(false);
+        return t;
+      }
+      return n;
     }), stepMs);
     return () => clearInterval(timer.current);
   }, [playing, health, stepMs, setSimTime]);

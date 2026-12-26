@@ -32,7 +32,9 @@ PUBLISHED = {
 HORIZONS = ("15min", "30min", "60min")  # 60 min added 27 Nov 2026 (review: long-horizon gap is largest)
 ORDER = ["HA", "Persistence", "ARIMA(6,1,2)", "ARIMA(3,0,1)", "Ridge (12 lags + HA)", "LSTM (shared)", "GRU (shared)",
          "LSTM (shared, wide grid)", "GRU (shared, wide grid)", "STGCN", "STGCN + day of week"]
-MODERN_ORDER = ["STID", "Graph WaveNet", "PatchSTG", "STAEformer", "STAEformer-FiLM", "Chronos-Bolt"]
+MODERN_ORDER = ["STID", "Graph WaveNet", "PatchSTG", "STAEformer", "STAEformer-FiLM",
+                "STAEformer-FiLM (DeBERTa+NER)", "STAEformer-FiLM (flag)", "STAEformer-FiLM (shuffled)",
+                "Chronos-Bolt"]
 MODEL_INPUTS = {
     "HA": "tow",
     "Persistence": "speed",
@@ -50,6 +52,9 @@ MODEL_INPUTS = {
     "PatchSTG": "speed+tod+dow",
     "STAEformer": "speed+tod+dow",
     "STAEformer-FiLM": "speed+tod+dow+inc",
+    "STAEformer-FiLM (DeBERTa+NER)": "speed+tod+dow+inc",
+    "STAEformer-FiLM (flag)": "speed+tod+dow+inc",
+    "STAEformer-FiLM (shuffled)": "speed+tod+dow+inc",
     "Chronos-Bolt": "speed (zero-shot)",
 }
 # "wide grid" = X1 (Nov 2026): wider lr / hidden grid plus a 16-d per-sensor embedding; the strongest RNN baselines

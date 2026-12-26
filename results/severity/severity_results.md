@@ -30,9 +30,11 @@ Bay 2017 mapped subset (`bay_incidents`): 2,175 of 3,497 total Bay 2017 incident
 
 ## Probability calibration (validation-fitted temperature + class bias)
 
-| Split / variant | ECE (10-bin) | Brier | NLL | Macro-F1 | Weighted-F1 | Mean expected severity |
-|---|---|---|---|---|---|---|
-| DeBERTa ensemble — Bay 2017 (raw) | 0.0681 | 0.1063 | 0.2174 | 0.9607 | 0.9502 | 0.4636 |
-| DeBERTa ensemble — Bay 2017 (calibrated, T=1.2061) | 0.0367 | 0.0931 | 0.1904 | 0.9640 | 0.9548 | 0.4252 |
-| DeBERTa ensemble — test (raw) | 0.0405 | 0.0875 | 0.1782 | 0.8513 | 0.9535 | — |
-| DeBERTa ensemble — test (calibrated) | 0.0021 | 0.0625 | 0.1182 | 0.8263 | 0.9595 | — |
+| Split / variant | ECE (10-bin) | Brier | NLL | Macro-F1 | Weighted-F1 | High Recall | High F1 | Mean expected severity |
+|---|---|---|---|---|---|---|---|---|
+| DeBERTa ensemble — Bay 2017 (raw) | 0.0681 | 0.1063 | 0.2174 | 0.9607 | 0.9502 | 1.0000 | 1.0000 | 0.4636 |
+| DeBERTa ensemble — Bay 2017 (calibrated, T=1.2061) | 0.0367 | 0.0931 | 0.1904 | 0.9640 | 0.9548 | 1.0000 | 1.0000 | 0.4252 |
+| DeBERTa ensemble — test (raw) | 0.0405 | 0.0875 | 0.1782 | 0.8513 | 0.9535 | 0.8681 | 0.7156 | — |
+| DeBERTa ensemble — test (calibrated) | 0.0021 | 0.0625 | 0.1182 | 0.8263 | 0.9595 | 0.4703 | 0.6185 | — |
+
+> **Calibration trade-off note:** Validation-fitted vector calibration corrects class-weighted training logits back toward natural imbalanced priors, improving probability calibration and weighted-F1 while reducing argmax `High`-class recall on the test split. Use calibrated probabilities for continuous expected-severity estimation (`severity_probs_deberta_calibrated.npz`) and raw class-weighted logits when maximizing argmax macro-F1. On Bay 2017 (`bay_incidents`), `High` has only n=3 records, contributing one third of 3-class macro-F1.

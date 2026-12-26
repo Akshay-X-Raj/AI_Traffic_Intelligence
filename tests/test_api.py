@@ -321,6 +321,20 @@ def test_metr_la_modern_discovery_and_conformal_standard(c):
     assert j_std["intervals"]["method"] == "sensor_tod"
 
 
+def test_la_health_503_when_data_missing(monkeypatch):
+    import src.api.la_state as la_mod
+    from src.api.main import app
+    from fastapi.testclient import TestClient
+
+    def _missing():
+        raise FileNotFoundError("metr_la/speed.npy missing")
+
+    monkeypatch.setattr(la_mod, "la_state", _missing)
+    with TestClient(app) as client:
+        r = client.get("/api/la/health")
+    assert r.status_code == 503 and r.json()["code"] == "NOT_AVAILABLE"
+
+
 def pd_ts(s):
     import pandas as pd
     return pd.Timestamp(s)

@@ -85,4 +85,4 @@ def build_graph(name: str, K: int = 3, identity: bool = False, device: str = "cu
             "edge_weight": torch.from_numpy(Wn[src, dst].astype(np.float32)).to(device),
             "P_fwd": torch.from_numpy(P_fwd).to(device),
             "P_bwd": torch.from_numpy(P_bwd).to(device),
-            "coords": torch.from_numpy(coords).to(device) if coords is not None else None}
+            "coords": torch.from_numpy(coords.copy()).to(device) if coords is not None else None}

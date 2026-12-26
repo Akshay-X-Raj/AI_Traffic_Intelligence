@@ -41,4 +41,8 @@ export const addMinutes = (s, m) => {
   d.setUTCMinutes(d.getUTCMinutes() + m);
   return d.toISOString().slice(0, 19).replace("T", " ");
 };
-export const fmtMin = (sec) => `${Math.floor(sec / 60)} min ${Math.round(sec % 60)} s`;
+export const fmtMin = (sec) => {
+  if (sec == null || !Number.isFinite(sec)) return "—";
+  const s = Math.round(sec);
+  return `${Math.floor(s / 60)} min ${s % 60} s`;
+};

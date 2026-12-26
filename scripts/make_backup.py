@@ -1,4 +1,4 @@
-"""Dated backup of the project into D:\\Major Project\\backups\\ (two zip files):
+"""Dated backup of the project into ../backups/ (two zip files):
 
   AI_Traffic_Intelligence_backup_<date>.zip              everything needed to read, check and re-run the project:
                                                           code, processed data, trained models, results (without the
@@ -35,7 +35,7 @@ Not included (re-create or re-download):
 - datasets/processed/api_cache: rebuilt automatically on the API's first start
 - results/predictions: in the separate predictions zip; unzip it into the project root
 
-Restore: unzip the main zip into D:\\Major Project\\, then the predictions zip into the same folder.
+Restore: unzip the main zip into <project-parent>/, then the predictions zip into the same folder.
 """
 
 

@@ -26,7 +26,7 @@ def runs(ds: str) -> dict[str, list]:
     sel = json.loads((RESULTS / "selection" / f"{'E1_metr_la' if ds == 'metr_la' else 'E2_pems_bay'}.json").read_text())
     out = {"HA": ["ha"], "ARIMA(6,1,2)": ["arima612"], "ARIMA(3,0,1)": ["arima301"]}
     for key, label in (("lstm", "LSTM (shared)"), ("gru", "GRU (shared)"), ("stgcn", "STGCN")):
-        base = sel[key]["selected"]["run"][:-3]  # strip "_s0"
+        base = sel[key]["selected"]["run"].rsplit("_s", 1)[0]  # strip "_s<seed>"
         # every seed that has a stored test prediction (3 seeds originally, 10 after the extension)
         # exact match: "<base>_s*" would also catch ablation / incident runs named "<base>_speed-..._s0"
         files = sorted((p for p in (RESULTS / "predictions" / ds).glob(f"{base}_s*.npz") if re.fullmatch(re.escape(base) + r"_s\d+", p.stem)),
@@ -37,7 +37,7 @@ def runs(ds: str) -> dict[str, list]:
     if wf.exists():
         wide = json.loads(wf.read_text())
         for key, label in (("lstm", "LSTM (shared, wide grid)"), ("gru", "GRU (shared, wide grid)")):
-            base = wide[key]["selected"]["run"][:-3]
+            base = wide[key]["selected"]["run"].rsplit("_s", 1)[0]
             files = sorted((p for p in (RESULTS / "predictions" / ds).glob(f"{base}_s*.npz") if re.fullmatch(re.escape(base) + r"_s\d+", p.stem)),
                            key=lambda p: int(p.stem.rsplit("_s", 1)[1]))
             if files:

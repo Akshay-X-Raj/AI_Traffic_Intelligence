@@ -20,6 +20,9 @@ const ROWS = [
   ["PatchSTG", "PatchSTG", "modern"],
   ["STAEformer", "STAEformer", "modern"],
   ["STAEformer-FiLM", "STAEformer-FiLM", "modern"],
+  ["STAEformer-FiLM (DeBERTa+NER)", "STAEformer-FiLM (DeBERTa+NER)", "modern"],
+  ["STAEformer-FiLM (flag)", "STAEformer-FiLM (flag)", "modern"],
+  ["STAEformer-FiLM (shuffled)", "STAEformer-FiLM (shuffled)", "modern"],
   ["Chronos-Bolt", "Chronos-Bolt (zero-shot)", "modern"],
 ];
 const CONF_ORDER = ["sensor_tod", "adaptive_vol", "regime_sym", "regime_asym", "aci_sensor", "regime_aci"];
@@ -37,8 +40,12 @@ export default function ResultsCard({ ds }) {
   const [err, setErr] = useState(null);
   const [hz, setHz] = useState("30min");
   useEffect(() => {
+    let cancelled = false;
     cached = cached ?? api.metrics();
-    cached.then(setM).catch((e) => { cached = null; setErr(e.message); });
+    cached
+      .then((res) => { if (!cancelled) setM(res); })
+      .catch((e) => { cached = null; if (!cancelled) setErr(e.message); });
+    return () => { cancelled = true; };
   }, []);
   const table = m?.[ds === "metr_la" ? "R1_metr_la" : "R2_pems_bay"] ?? [];
   const cell = (model, h) => table.find((r) => r.Model === model && r.Horizon === h);
@@ -149,7 +156,7 @@ export default function ResultsCard({ ds }) {
           )}
           <p className="hint">
             {showRouting
-              ? "Adaptive conformal prediction & lower-bound routing reliability (OTAR = on-time arrival rate within conformal budget)."
+              ? "Adaptive conformal prediction & lower-bound routing reliability (OTAR = on-time arrival rate within planned conformal budget; OTAR gains come primarily from conformal budgeting rather than route diversion, see risk_aware_eval.md)."
               : "Adaptive conformal prediction intervals on test-set forecasts (30 min horizon, 90% nominal coverage)."}
           </p>
         </section>

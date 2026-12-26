@@ -41,7 +41,7 @@ def model_files(ds, seeds=None):
     out = {k: [v] for k, v in FIXED.items() if (RESULTS / "predictions" / ds / f"{v}.npz").exists()}
     todo = [(lab, sel[k]) for lab, k in NEURAL.items()] + [(lab, wide[k]) for lab, k in WIDE.items() if k in wide]
     for label, s in todo:
-        base = s["selected"]["run"][:-3]
+        base = s["selected"]["run"].rsplit("_s", 1)[0]
         # exact match: "<base>_s*" would also catch ablation / incident runs named "<base>_speed-..._s0"
         files = sorted((p for p in (RESULTS / "predictions" / ds).glob(f"{base}_s*.npz") if re.fullmatch(re.escape(base) + r"_s\d+", p.stem)),
                        key=lambda p: int(p.stem.rsplit("_s", 1)[1]))
