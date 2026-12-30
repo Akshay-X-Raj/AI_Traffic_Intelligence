@@ -43,7 +43,7 @@ def main() -> None:
     exp = yaml.safe_load(open(ROOT / a.experiment, encoding="utf-8"))
     log = setup_log(exp["id"])
     dev = "cuda" if torch.cuda.is_available() else "cpu"
-    if dev == "cpu" and os.environ.get("TRAFFIC_REQUIRE_GPU") == "1":   # set by kaggle/kaggle_jobs.py (round 2 on)
+    if dev == "cpu" and os.environ.get("TRAFFIC_REQUIRE_GPU") == "1":   # fail fast when GPU execution is required
         sys.exit("STOP: no CUDA GPU visible to this job; refusing to train on the CPU")
     ds = exp["dataset"]
     log.info(f"device: {torch.cuda.get_device_name(0) if dev == 'cuda' else 'cpu'}")

@@ -87,7 +87,7 @@ class TrafficData:
         self.y = torch.from_numpy(speed.astype(np.float32)).to(device)
         self.m = torch.from_numpy(mask).to(device)
         self.anchors = {k: np.load(d / f"anchors_{k}.npy").astype(np.int64) for k in ("train", "val", "test")}
-        if os.environ.get("TRAFFIC_SMOKE_ANCHORS"):  # kaggle/kaggle_jobs.py smoke test only: a few windows per split
+        if os.environ.get("TRAFFIC_SMOKE_ANCHORS"):  # optional smoke-test override: a few windows per split
             n = int(os.environ["TRAFFIC_SMOKE_ANCHORS"])
             self.anchors = {k: v[:n] for k, v in self.anchors.items()}
         self.timestamps = np.load(d / "timestamps.npy")

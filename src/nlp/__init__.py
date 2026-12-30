@@ -1,6 +1,6 @@
 """NLP stage: NER over US Accidents descriptions (blueprint 10.6) and the severity classifier (10.7).
 
-OpenMP rule (HANDOVER §3): Anaconda's MKL (numpy) and PyTorch each bring an OpenMP runtime, and loading both aborts
+OpenMP isolation: Anaconda's MKL (numpy) and PyTorch each bring an OpenMP runtime, and loading both aborts
 Python. spaCy's backend (thinc) silently imports torch when it is installed, which triggers exactly that crash. The CPU
 pipelines here do not need torch, so importing this package installs an import hook that makes "import torch" raise
 ImportError in this process (libraries then behave as if torch were not installed; a None entry in sys.modules is NOT

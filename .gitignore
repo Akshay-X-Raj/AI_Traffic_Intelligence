@@ -5,7 +5,7 @@ __pycache__/
 .pytest_cache/
 frontend/dist/
 
-# Bulk data: re-create from the backup zips (see BACKUP_MANIFEST.txt)
+# Bulk data (excluded from git)
 datasets/*
 !datasets/metadata/
 !datasets/annotations/
@@ -27,3 +27,4 @@ docs/*
 !docs/DATA_LICENSES.md
 logs/
 colab/
+kaggle/

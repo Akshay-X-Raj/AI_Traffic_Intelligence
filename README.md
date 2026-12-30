@@ -11,11 +11,10 @@ B.Tech CSE major project MP2026CSE176 (Akshay Raj, Aryan Kumar, Akshat Vashist; 
 | `tools/` | `ner_annotator.html` — offline annotation tool for the NER labels (open in Chrome/Edge) |
 | `scripts/` | Data-stage scripts (download, verify, preprocess, weather, OSM graph, incident mapping) |
 | `experiments/` | Experiment YAMLs: `E1`–`E6`, `X1`–`X2`, `P2_modern_*.yaml`, and `P2B_*.yaml` |
-| `kaggle/` | Runner and configs used for PeMS-BAY seeds 3–9 on Kaggle T4 GPUs |
 | `tests/` | Unit tests (`python tests/run_tests.py`) |
 | `datasets/` | Raw and processed data (gitignored), metadata, and annotation pools (`datasets/annotations/{ner,nlq,severity}/`) |
 | `models/` | Local trained run checkpoints (gitignored): `models/<dataset>/<run>/` with `best.pt`, `config.json`, `done.json`, `test_metrics.json` |
-| `results/` | `forecasting_results.csv`, `tables/`, `figures/`, `predictions/`, `analysis/`, `ablation/`, `selection/`, `uncertainty/`, `routing/`, `severity/`, `ner/` |
+| `results/` | `forecasting_results.csv`, `tables/`, `figures/`, `analysis/`, `ablation/`, `selection/`, `uncertainty/`, `routing/`, `severity/`, `ner/` (`predictions/` and `predictions_val/` are gitignored) |
 | `LICENSE` | MIT License for source code + CC BY-NC-SA 4.0 notice for US Accidents–derived artifacts |
 | `docs/DATA_LICENSES.md` | Dataset licensing and attribution notes |
 | `notebooks/` | Dataset exploration notebook and its figures |

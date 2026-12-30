@@ -25,8 +25,7 @@ SOFTWARE.
 Data & Derived Artifacts Notice
 
 The MIT License above applies to the original source code in this repository
-(`src/`, `frontend/`, `scripts/`, `tools/`, `tests/`, `experiments/`, `docker/`,
-`colab/`, `kaggle/`). It does NOT relicense third-party datasets or artifacts
+(`src/`, `frontend/`, `scripts/`, `tools/`, `tests/`, `experiments/`, `docker/`). It does NOT relicense third-party datasets or artifacts
 derived from them:
 
 - **US Accidents (Moosavi et al., 2019)** — CC BY-NC-SA 4.0 (non-commercial,

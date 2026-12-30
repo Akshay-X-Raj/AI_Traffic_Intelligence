@@ -1,8 +1,7 @@
 # What the project may do with its data and models (licensing note, 27 Nov 2026)
 
 This note covers how the licences apply to project work: sharing, publishing, the demo and a possible live system.
-The licences themselves are recorded in `datasets/metadata/dataset_sources.csv` and in Section 11 of the dataset
-report. This is a student summary, not legal advice. Check the licence texts linked there before any public or
+The licences themselves are recorded in `datasets/metadata/dataset_sources.csv`. This is a student summary, not legal advice. Check the licence texts linked there before any public or
 commercial use.
 
 ## 1. Licences and what they mean for us
