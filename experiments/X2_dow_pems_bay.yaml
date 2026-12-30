@@ -1,4 +1,4 @@
-# X2 - day-of-week input on PeMS-BAY (review point 2): the E2 STGCN with its selected configuration (lr 0.001,
+# X2 - day-of-week input on PeMS-BAY: the E2 STGCN with its selected configuration (lr 0.001,
 # batch 32, dropout 0) plus 7 one-hot day-of-week channels (0 = Monday); seeds 0-2 compare with E2 STGCN seeds 0-2.
 id: X2_dow_pems_bay
 dataset: pems_bay

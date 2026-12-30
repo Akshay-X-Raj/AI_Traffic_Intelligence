@@ -44,3 +44,9 @@ PatchSTG,speed+tod+dow,60min,3.438 ± 0.006,7.178 ± 0.013,10.05 ± 0.09,0.723 �
 STAEformer,speed+tod+dow,15min,2.687 ± 0.011,5.205 ± 0.033,6.96 ± 0.05,0.854 ± 0.002,10
 STAEformer,speed+tod+dow,30min,3.019 ± 0.016,6.175 ± 0.050,8.29 ± 0.09,0.795 ± 0.003,10
 STAEformer,speed+tod+dow,60min,3.391 ± 0.016,7.162 ± 0.059,9.77 ± 0.09,0.724 ± 0.005,10
+Chronos-Bolt (12w),"speed (zero-shot, 1h)",15min,3.550,7.370,8.61,0.708,1
+Chronos-Bolt (12w),"speed (zero-shot, 1h)",30min,4.707,9.743,11.80,0.490,1
+Chronos-Bolt (12w),"speed (zero-shot, 1h)",60min,6.726,13.369,17.39,0.039,1
+Chronos-Bolt (288w),"speed (zero-shot, 24h)",15min,3.231,6.234,8.55,0.791,1
+Chronos-Bolt (288w),"speed (zero-shot, 24h)",30min,3.949,7.825,11.09,0.671,1
+Chronos-Bolt (288w),"speed (zero-shot, 24h)",60min,5.043,9.879,14.80,0.476,1

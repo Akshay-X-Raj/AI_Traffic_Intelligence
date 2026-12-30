@@ -100,10 +100,12 @@ def test_patchstg_kdtree_non_power_of_two(N: int):
 
 def test_chronos_label_matches_table_order():
     from pathlib import Path
-    from src.training.make_tables import MODERN_ORDER
+    from src.training.make_tables import MODEL_INPUTS, MODERN_ORDER
     src = (Path(__file__).resolve().parents[1] / "src" / "training" / "chronos_eval.py").read_text(encoding="utf-8")
-    assert 'label = "Chronos-Bolt"' in src
-    assert "Chronos-Bolt" in MODERN_ORDER
+    assert 'label = f"Chronos-Bolt ({args.context_len}w)"' in src
+    for lab in ("Chronos-Bolt (12w)", "Chronos-Bolt (288w)"):
+        assert lab in MODERN_ORDER
+        assert lab in MODEL_INPUTS
 
 
 def test_p2b_fusion_labels_match_table_order():

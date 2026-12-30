@@ -1,4 +1,4 @@
-# X1 - wider LSTM/GRU tuning on metr_la (review points 1-2, 19 Nov 2026). Every E1/E2 RNN winner sat at the edge of the
+# X1 - wider LSTM/GRU tuning on metr_la (19 Nov 2026). Every E1/E2 RNN winner sat at the edge of the
 # original grid (highest lr, smallest batch, no dropout) and hidden size was never tuned; the shared RNN also had no
 # sensor identity. This grid widens lr and hidden size and adds an optional per-sensor embedding (emb, SharedRNN).
 # Batch 32 and dropout 0 are kept at their selected values to bound the cost. The point lr 0.001 / hidden 64 / emb 0

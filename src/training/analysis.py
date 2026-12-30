@@ -1,4 +1,4 @@
-"""Post-hoc analysis of stored test predictions (no retraining), added after the external review (19 Nov 2026).
+"""Post-hoc analysis of stored test predictions (no retraining; 19 Nov 2026).
 
 1. Block-bootstrap confidence intervals over TEST DAYS: whole calendar days (by target time) are resampled with
    replacement (2,000 resamples). For each resample the masked MAE of every model is recomputed (neural models:

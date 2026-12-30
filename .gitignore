@@ -26,3 +26,4 @@ reports/
 docs/*
 !docs/DATA_LICENSES.md
 logs/
+colab/

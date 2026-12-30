@@ -78,7 +78,7 @@ def _eval_split(pipeline, speed, mask, anchors, split_name: str, context_len: in
         for i in range(0, n_series, batch_size):
             b_ctx = torch.from_numpy(ctx_arr[i : i + batch_size])
             quantiles, _mean = pipeline.predict_quantiles(
-                context=b_ctx,
+                b_ctx,
                 prediction_length=N_OUT,
                 quantile_levels=[0.1, 0.5, 0.9],
             )
@@ -133,7 +133,7 @@ def main() -> None:
     mask = np.load(d / "mask.npy")
     short = args.model.split("/")[-1].replace("-", "_")
     run_name = f"{short}_ctx{args.context_len}_s0"
-    label = "Chronos-Bolt"
+    label = f"Chronos-Bolt ({args.context_len}w)"
     splits = ("val", "test") if args.split == "both" else (args.split,)
     for sp in splits:
         anchors = np.load(d / f"anchors_{sp}.npy").astype(np.int64)

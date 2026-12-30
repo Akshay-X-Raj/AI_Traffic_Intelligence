@@ -29,12 +29,12 @@ PUBLISHED = {
         "DGCRN (DGCRN T3)": {"15min": (1.28, 2.69, 2.66), "30min": (1.59, 3.63, 3.55), "60min": (1.89, 4.42, 4.43)},
     },
 }
-HORIZONS = ("15min", "30min", "60min")  # 60 min added 27 Nov 2026 (review: long-horizon gap is largest)
+HORIZONS = ("15min", "30min", "60min")  # 60 min added 27 Nov 2026 (long-horizon gap is largest)
 ORDER = ["HA", "Persistence", "ARIMA(6,1,2)", "ARIMA(3,0,1)", "Ridge (12 lags + HA)", "LSTM (shared)", "GRU (shared)",
          "LSTM (shared, wide grid)", "GRU (shared, wide grid)", "STGCN", "STGCN + day of week"]
 MODERN_ORDER = ["STID", "Graph WaveNet", "PatchSTG", "STAEformer", "STAEformer-FiLM",
                 "STAEformer-FiLM (DeBERTa+NER)", "STAEformer-FiLM (flag)", "STAEformer-FiLM (shuffled)",
-                "Chronos-Bolt"]
+                "Chronos-Bolt (12w)", "Chronos-Bolt (288w)", "Chronos-Bolt"]
 MODEL_INPUTS = {
     "HA": "tow",
     "Persistence": "speed",
@@ -55,6 +55,8 @@ MODEL_INPUTS = {
     "STAEformer-FiLM (DeBERTa+NER)": "speed+tod+dow+inc",
     "STAEformer-FiLM (flag)": "speed+tod+dow+inc",
     "STAEformer-FiLM (shuffled)": "speed+tod+dow+inc",
+    "Chronos-Bolt (12w)": "speed (zero-shot, 1h)",
+    "Chronos-Bolt (288w)": "speed (zero-shot, 24h)",
     "Chronos-Bolt": "speed (zero-shot)",
 }
 # "wide grid" = X1 (Nov 2026): wider lr / hidden grid plus a 16-d per-sensor embedding; the strongest RNN baselines

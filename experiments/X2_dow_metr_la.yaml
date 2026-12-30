@@ -1,4 +1,4 @@
-# X2 - day-of-week input on METR-LA (review point 2): the E1 STGCN with its selected configuration (lr 0.0005,
+# X2 - day-of-week input on METR-LA: the E1 STGCN with its selected configuration (lr 0.0005,
 # batch 32, dropout 0) plus 7 one-hot day-of-week channels (0 = Monday); seeds 0-2 compare with E1 STGCN seeds 0-2.
 id: X2_dow_metr_la
 dataset: metr_la

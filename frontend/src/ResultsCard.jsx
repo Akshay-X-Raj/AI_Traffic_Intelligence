@@ -23,6 +23,8 @@ const ROWS = [
   ["STAEformer-FiLM (DeBERTa+NER)", "STAEformer-FiLM (DeBERTa+NER)", "modern"],
   ["STAEformer-FiLM (flag)", "STAEformer-FiLM (flag)", "modern"],
   ["STAEformer-FiLM (shuffled)", "STAEformer-FiLM (shuffled)", "modern"],
+  ["Chronos-Bolt (12w)", "Chronos-Bolt (1h, zero-shot)", "modern"],
+  ["Chronos-Bolt (288w)", "Chronos-Bolt (24h, zero-shot)", "modern"],
   ["Chronos-Bolt", "Chronos-Bolt (zero-shot)", "modern"],
 ];
 const CONF_ORDER = ["sensor_tod", "adaptive_vol", "regime_sym", "regime_asym", "aci_sensor", "regime_aci", "regime_aci_per_regime"];
@@ -107,7 +109,7 @@ export default function ResultsCard({ ds }) {
                 );
               })}
             </div>
-            <p className="hint">Mean absolute error in mph on the whole test split (lower is better){seedLabel ? `; neural models average ${seedLabel} training seeds.` : "."}</p>
+            <p className="hint">Mean absolute error in mph on the whole test split (lower is better){seedLabel ? `; neural models average ${seedLabel} training seeds (zero-shot models: 1 run).` : "."}</p>
           </>
         )}
       </section>

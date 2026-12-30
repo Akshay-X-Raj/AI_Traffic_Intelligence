@@ -1,4 +1,4 @@
-"""Strong simple baselines requested in the external review (19 Nov 2026): persistence and ridge.
+"""Strong simple baselines (19 Nov 2026): persistence and ridge.
 
 Persistence: every horizon = the last observed (non-zero) speed at or before the window's anchor.
 Ridge: one linear model per sensor and per horizon on [last 12 speeds, historical average at the target time, 1].

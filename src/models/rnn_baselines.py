@@ -2,7 +2,7 @@
 (sensor as batch dimension), no spatial information. Not the published FC-LSTM encoder-decoder.
 Input (B, 12, N, C) -> (B*N, 12, C) -> last hidden state -> linear -> 12 outputs -> (B, 12, N).
 
-Optional sensor identity (experiment X1, review point 2): with emb > 0 a learned per-sensor vector of size emb is
+Optional sensor identity (experiment X1): with emb > 0 a learned per-sensor vector of size emb is
 appended to every input step, so the shared network can still adapt to each sensor. emb = 0 is the original model.
 """
 from __future__ import annotations

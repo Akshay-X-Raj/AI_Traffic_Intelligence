@@ -40,6 +40,7 @@ from src.training.conformal import BLOCKS, HZ, LABEL, LEVELS, MIN_CELLS, OUT, SE
 from src.training.metrics import horizon_label
 
 REGIME_THRESH = (0.65, 0.85)   # 0: congested (<0.65), 1: transitional ([0.65,0.85)), 2: free-flow (>=0.85)
+MODERN_LABELS = {"stid": "STID", "gwnet": "Graph WaveNet", "patchstg": "PatchSTG", "staeformer": "STAEformer"}
 N_REGIMES = len(REGIME_THRESH) + 1
 METHODS = ("sensor_tod", "adaptive_vol", "regime_sym", "regime_asym", "aci_sensor", "regime_aci", "regime_aci_per_regime")
 ACI_GAMMA = 0.02
@@ -553,7 +554,7 @@ def main() -> None:
                 if m == "staeformer_film":
                     lab = f"STAEformer-FiLM ({sf.stem})"
                 else:
-                    lab = LABEL.get(m, m.upper())
+                    lab = MODERN_LABELS.get(m, LABEL.get(m, m.upper()))
                     if lab in models:
                         lab = f"{lab} ({sf.stem})"
                 models[lab] = [f"{base}_s{k}" for k in seeds]
@@ -667,7 +668,7 @@ def write_md(df: pd.DataFrame, gamma: float, out_suffix: str = "") -> None:
         "unbounded `(-inf, +inf)` Gibbs & Candes asymptotic guarantees. "
         "Regimes are strictly causal (`min(y_hat, x_last) / free_flow`). "
         "Coverage = % of observed test cells inside `[lo, hi]`; width = mean `hi - lo` (mph); "
-        "Winkler = proper interval score (lower is better). Neural models: mean over seeds.",
+        "Winkler = proper interval score (lower is better). Neural models: mean over seeds (see seeds column; n=1 denotes seed 0).",
         "",
     ]
 
@@ -698,14 +699,15 @@ def write_md(df: pd.DataFrame, gamma: float, out_suffix: str = "") -> None:
             lines.append("")
 
         lines += [f"### {ds}: All models at 90 % (`sensor_tod` vs `regime_asym` vs `regime_aci`)", "",
-                  "| model | subset | method | " + " | ".join(f"{h} cov % (width / Wk)" for h in hz_cols) + f" | p05 sensor cov ({hz_cols[-1]}) |",
-                  "|" + "|".join(["---"] * (4 + len(hz_cols))) + "|"]
+                  "| model | seeds | subset | method | " + " | ".join(f"{h} cov % (width / Wk)" for h in hz_cols) + f" | p05 sensor cov ({hz_cols[-1]}) |",
+                  "|" + "|".join(["---"] * (5 + len(hz_cols))) + "|"]
         m_sub = agg[(agg.dataset == ds) & (agg.level == 0.9) & agg.subset.isin(("all", "congested")) & agg.method.isin(("sensor_tod", "regime_asym", "regime_aci"))]
         for (m, sname, meth), x in m_sub.groupby(["model", "subset", "method"], sort=False):
             x = x.set_index("horizon")
+            n_seeds = int(x["seeds"].iloc[0])
             cells = [f"{pct(x.loc[h, 'coverage'])} ({x.loc[h, 'width']:.1f} / {x.loc[h, 'winkler']:.1f})" for h in hz_cols if h in x.index]
             p05 = pct(x.loc[hz_cols[-1], "sensor_cov_p05"]) if sname == "all" and hz_cols[-1] in x.index else "—"
-            lines.append(f"| {m} | {sname} | `{meth}` | " + " | ".join(cells) + f" | {p05} |")
+            lines.append(f"| {m} | {n_seeds} | {sname} | `{meth}` | " + " | ".join(cells) + f" | {p05} |")
         lines.append("")
 
         lines += [f"### {ds}: STGCN `regime_aci` breakdown across 80 / 90 / 95 %", "",
